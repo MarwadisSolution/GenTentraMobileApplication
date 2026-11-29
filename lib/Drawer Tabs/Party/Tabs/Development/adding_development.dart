@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Development/development_bloc.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Development/development_model.dart';
@@ -16,12 +15,8 @@ import '../../../../Reusable Functions/sliver_app_bar_reusable.dart';
 import '../../party_page_data.dart';
 import '../../reusable_functions.dart';
 import '../Event Tab/event_modal.dart';
-import '../Event Tab/reusable_functions.dart';
 import '../Feed Tab/reusable_functions.dart';
 import '../Feed Tab/reusable_media_grid.dart';
-import '../tagged_people_helper.dart';
-import '../tagging peoples/tagging_people_model.dart';
-import '../tagging peoples/tagging_people_reusable.dart';
 import 'development_apis.dart';
 import 'development_events.dart';
 

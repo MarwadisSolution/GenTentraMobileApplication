@@ -262,8 +262,8 @@ class CountryProfileRepository {
     final leaders = <NationalLeader>[];
     for (var page = 0; ; page++) {
       final response = await _dio.get('$api/api/v1/civic/gov-posts', queryParameters: {
-        if (countryId != null) 'countryId': countryId,
-        if (stateId != null) 'stateId': stateId,
+        'countryId': ?countryId,
+        'stateId': ?stateId,
         'page': page,
       });
       final data = response.data['data'];

@@ -2,11 +2,7 @@ import 'civic_portrait.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../Reusable Functions/reusable_functions.dart';
-import 'Country_model.dart';
 import 'Country_page_data.dart';
-import 'State_model.dart';
-import 'reusable_functions.dart';
 
 class StateInfoPage extends StatelessWidget {
   final StateModel state;

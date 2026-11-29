@@ -15,7 +15,6 @@ import '../../../../Reusable Functions/reusable_functions.dart';
 import '../../party_page_data.dart';
 
 import '../../reusable_functions.dart';
-import '../Event Tab/event_modal.dart';
 import '../Feed Tab/functions.dart';
 import '../Feed Tab/reusable_functions.dart';
 import 'adding_development.dart';

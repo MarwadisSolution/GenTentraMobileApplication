@@ -1,6 +1,5 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../Favourite/favourite_api.dart';
@@ -56,8 +55,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
   late final TabController _tabController;
   final ValueNotifier<int> _selectedTabIndex = ValueNotifier<int>(0);
   final ValueNotifier<double> _sheetProgress = ValueNotifier<double>(0.0);
-  final ValueNotifier<bool> _showCountryDetails = ValueNotifier<bool>(true);
-  bool _isUserScrolling = false;
   late final ValueNotifier<Offset?> _draggableFabPosition = ValueNotifier<Offset?>(null);
 
   @override
@@ -82,7 +79,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
     _tabController.dispose();
     _selectedTabIndex.dispose();
     _sheetProgress.dispose();
-    _showCountryDetails.dispose();
     _draggableFabPosition.dispose();
     super.dispose();
   }
@@ -247,35 +243,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
             minChildSize: defaultSheetRatio,
             maxChildSize: 0.9,
             builder: (context, scrollController) {
-              return NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  if (!mounted || notification.depth != 0) {
-                    return false;
-                  }
-
-                  if (notification is ScrollStartNotification) {
-                    _isUserScrolling = notification.dragDetails != null;
-                  }
-
-                  if (notification is ScrollEndNotification) {
-                    _isUserScrolling = false;
-                  }
-
-                  if (notification is UserScrollNotification && _isUserScrolling) {
-                    if (notification.direction == ScrollDirection.reverse) {
-                      if (_showCountryDetails.value) {
-                        _showCountryDetails.value = false;
-                      }
-                    } else if (notification.direction == ScrollDirection.forward) {
-                      if (!_showCountryDetails.value) {
-                        _showCountryDetails.value = true;
-                      }
-                    }
-                  }
-
-                  return false;
-                },
-                child: Container(
+              return Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -295,23 +263,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                                             SliverToBoxAdapter(
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _showCountryDetails,
-                          builder: (context, showDetails, child) {
-                            return AnimatedSize(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOutCubic,
-                              alignment: Alignment.topCenter,
-                              child: ClipRect(
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  heightFactor: showDetails ? 1.0 : 0.0,
-                                  child: child,
-                                ),
-                              ),
-                            );
-                          },
-                          child: Column(
+                        child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               CountryDetailsSection(country: country),
@@ -321,7 +273,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                                 color: const Color(0xFFEBEBEB),
                               ),
                             ],
-                          ),
                         ),
                       ),
 
@@ -424,7 +375,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                       ),
                     ],
                   ),
-                ),
               );
             },
           ),
