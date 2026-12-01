@@ -271,6 +271,26 @@ class _TaggingPeopleReusableState extends State<TaggingPeopleReusable> {
                                     );
                                   },
                                 ),
+// <<<<<<< HEAD
+// =======
+//                               ),
+//                             ),
+//                             title: Text(person.fullName,style: TextStyle(
+//                               fontWeight: FontWeight.w700,
+//                               letterSpacing: 0.3
+//                             ),),
+//                             subtitle: Text( person.region?.isNotEmpty == true
+//                                 ? person.region!
+//                                 : "-",style: TextStyle(fontWeight: FontWeight.w300,letterSpacing: 0.3,color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6)),),
+//                             trailing: SvgPicture.asset(
+//                               isSelected
+//                                   ? PartyPageData.tickButtonColored
+//                                   :  PartyPageData.tickButtonUncolored,
+//                             ),
+//                             onTap: () {
+//                               context.read<TaggingPeopleBloc>().add(
+//                                 TogglePersonSelectionEvent(person),
+// >>>>>>> origin/Punit2
                               );
                             },
                           );
