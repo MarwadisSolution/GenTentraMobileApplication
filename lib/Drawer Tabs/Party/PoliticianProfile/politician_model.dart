@@ -20,8 +20,12 @@ class PoliticianPartyModel {
       id: (json['id'] as num?)?.toInt(),
       name: json['name'] as String?,
       imageUrl:
-          (json['imageUrl'] ?? json['photoUrl'] ?? json['symbolUrl'])
-              as String?,
+          [json['partySymbolUrl'], json['symbolUrl'], json['partyLogoUrl'],
+           json['imageUrl'], json['photoUrl']]
+              .whereType<String>()
+              .map((url) => url.trim())
+              .where((url) => url.isNotEmpty)
+              .firstOrNull,
       partyInitial: json['partyInitial'] as String?,
     );
   }

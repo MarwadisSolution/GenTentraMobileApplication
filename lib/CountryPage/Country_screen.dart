@@ -12,13 +12,11 @@ class CountryProfileScreen extends StatelessWidget {
 
   const CountryProfileScreen({
     super.key,
-    int? countryId,
-    int? politicianId,
+    required this.countryId,
     String? countryName,
     String? name,
     String? photoUrl,
-  })  : countryId = countryId ?? politicianId ?? 13,
-        countryName = countryName ?? name;
+  })  : countryName = countryName ?? name;
 
   @override
   Widget build(BuildContext context) {
@@ -393,9 +391,10 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                   final double minY = MediaQuery.of(context).padding.top + screenHeight * 0.02;
                   final double maxY = screenHeight - fabSize - MediaQuery.of(context).padding.bottom - screenHeight * 0.02;
 
+                  final current = _draggableFabPosition.value ?? pos;
                   _draggableFabPosition.value = Offset(
-                    (pos.dx + details.delta.dx).clamp(minX, maxX),
-                    (pos.dy + details.delta.dy).clamp(minY, maxY),
+                    (current.dx + details.delta.dx).clamp(minX, maxX),
+                    (current.dy + details.delta.dy).clamp(minY, maxY),
                   );
                 },
                 onTap: () {
@@ -403,44 +402,45 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                     context,
                     MaterialPageRoute(
                       builder: (_) => StateSelectionScreen(
-                        countryId: country.id > 0 ? country.id : 13,
-                        countryName: country.name.isNotEmpty ? country.name : 'INDIA',
+                        countryId: country.id,
+                        countryName: country.name,
                       ),
                     ),
                   );
                 },
-                child: Container(
-                  width: fabSize,
-                  height: fabSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFFFE3A31),
-                        Color(0xFFFF6B4A),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFE3A31).withValues(alpha: 0.38),
-                        blurRadius: screenWidth * 0.035,
-                        offset: Offset(0, screenHeight * 0.006),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: SvgPicture.asset(
-                      CountryPageData.orangeButtonLogo,
-                      width: fabSize * 0.52,
-                      height: fabSize * 0.52,
-                    ),
-                  ),
-                ),
+                child: child,
               ),
             );
           },
+          child: Container(
+            width: fabSize,
+            height: fabSize,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFFE3A31),
+                  Color(0xFFFF6B4A),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFE3A31).withValues(alpha: 0.38),
+                  blurRadius: screenWidth * 0.035,
+                  offset: Offset(0, screenHeight * 0.006),
+                ),
+              ],
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                CountryPageData.orangeButtonLogo,
+                width: fabSize * 0.52,
+                height: fabSize * 0.52,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -744,27 +744,6 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
         ? widget.country.capital!.trim()
         : '-';
 
-    final bool isState = widget.country.registrationCode != null &&
-        widget.country.registrationCode!.trim().isNotEmpty &&
-        widget.country.registrationCode != 'IND' &&
-        widget.country.registrationCode != 'IN';
-
-    final String statesValue = widget.country.statesCount?.trim().isNotEmpty == true
-        ? widget.country.statesCount!.trim()
-        : '-';
-
-    final String utValue = widget.country.unionTerritories != null
-        ? widget.country.unionTerritories!.toString().padLeft(2, '0')
-        : '-';
-
-    final String stateCodeValue = widget.country.numericCode != null
-        ? widget.country.numericCode.toString()
-        : '-';
-
-    final String regCodeValue = widget.country.registrationCode?.trim().isNotEmpty == true
-        ? widget.country.registrationCode!.trim()
-        : '-';
-
     return Container(
       padding: EdgeInsets.only(
         top: h * 0.015,
@@ -828,165 +807,11 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
           ),
           SizedBox(height: h * 0.018),
 
-          // Stats Row: DISTRICTS/STATES, STATE CODE/UT, REGISTRATION with vertical separators
-          if (isState)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Districts
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DISTRICTS',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      statesValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.045,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-                ),
-                // State Code
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'STATE CODE',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      stateCodeValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.045,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-                ),
-                // Registration
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'REGISTRATION',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      regCodeValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // States
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      CountryPageData.states,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      statesValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.052,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.07),
-                ),
-                // Union Territories
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      CountryPageData.unionTerritories,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      utValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          CivicProfileStats({
+            CountryPageData.states: widget.country.statesCount,
+            CountryPageData.unionTerritories: widget.country.unionTerritories?.toString(),
+            'REGISTRATION': widget.country.registrationCode,
+          }),
         ],
       ),
     );

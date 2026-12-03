@@ -661,14 +661,6 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
   }
 
   // Level Navigation
-  void _enterStateLevel(GeoState state) {
-    setState(() {
-      _selectedState = state;
-      _selectedDistrict = null;
-      _currentLevel = MapLevel.state;
-    });
-  }
-
   void _returnToCountryLevel() {
     setState(() {
       _currentLevel = MapLevel.country;
@@ -910,7 +902,7 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
                 ),
                 SizedBox(height: h * 0.003),
                 Text(
-                  '${state.districts.length} Districts  •  Code: ${state.code.isNotEmpty ? state.code : "-"}',
+                  '${state.districts.length} Districts',
                   style: TextStyle(
                     fontSize: (w * 0.035).clamp(12.0, 14.0),
                     fontWeight: FontWeight.w500,
@@ -918,35 +910,6 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
                   ),
                 ),
               ],
-            ),
-          ),
-          // Button to enter Level 2: State Map
-          GestureDetector(
-            onTap: () => _enterStateLevel(state),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: w * 0.032,
-                vertical: h * 0.01,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0D5C96),
-                borderRadius: BorderRadius.circular(w * 0.02),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Explore State',
-                    style: TextStyle(
-                      fontSize: (w * 0.035).clamp(12.0, 14.0),
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(width: w * 0.01),
-                  Icon(Icons.arrow_forward_ios, size: w * 0.025, color: Colors.white),
-                ],
-              ),
             ),
           ),
         ],

@@ -131,12 +131,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                 context.read<DrawerBloc>().add(
                                   SelectDrawerItemEvent(1),
                                 );
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const CountryProfileScreen(countryId: 13),
-                                  ),
-                                );
+                                CountryPageData.openCountryDirectory(context);
                               },
                             ),
                             drawerItem(

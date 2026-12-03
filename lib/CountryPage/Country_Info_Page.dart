@@ -1,7 +1,6 @@
 import 'civic_portrait.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../Reusable Functions/reusable_functions.dart';
 import 'Country_page_data.dart';
 
 /// [INFO TAB PAGE] Renders civic information, key details, national leadership,
@@ -17,28 +16,23 @@ class CountryInfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final bool isIndia = country.name.toLowerCase().contains('india') ||
-        country.name.isEmpty ||
-        country.registrationCode == 'IND';
-    final String countryName = country.name.isNotEmpty ? country.name : (isIndia ? 'India' : '');
-    final String descriptionText = country.info?.trim().isNotEmpty == true
-        ? country.info!.trim()
-        : (isIndia
-            ? 'officially the Republic of India, is a country in South Asia. It is the seventh-largest country by area; the most populous country since 2023; and, since its independence in 1947, the world\'s most populous democracy.'
-            : '');
+    final countryName = country.name.trim();
+    final descriptionText = country.info?.trim() ?? '';
 
     final offices = <String, List<NationalLeader>>{};
-    final cabinets = [...country.otherCabinets];
+    final cabinets = country.otherCabinets.where((m) => (m.firstName + m.lastName).trim().isNotEmpty).toList();
     for (final leader in country.leaders) {
+      if (leader.name.trim().isEmpty) continue;
       final role = leader.title.toLowerCase();
-      if (role.contains('cabinet') || role.contains('cabinate')) {
+      if (leader.isCabinetMinister) {
         cabinets.add(CabinetMinister.fromJson({
           'name': leader.name,
           'imageUrl': leader.imageUrl,
         }));
         continue;
       }
-      offices.putIfAbsent(leader.title, () => []).add(leader);
+      final office = role.trim() == 'president' ? 'President' : leader.title;
+      offices.putIfAbsent(office, () => []).add(leader);
     }
     // Profiles can also supply only the current holder's name.
     for (final entry in {
@@ -49,12 +43,28 @@ class CountryInfoPage extends StatelessWidget {
     }.entries) {
       final name = entry.value?.trim();
       if (name == null || name.isEmpty) continue;
-      if (country.leaders.any((leader) => leader.name.toLowerCase() == name.toLowerCase())) continue;
+      final candidates = entry.key == 'President'
+          ? offices['President'] ?? const <NationalLeader>[]
+          : country.leaders;
+      if (candidates.any((leader) => leader.name.trim().toLowerCase() == name.toLowerCase())) continue;
       offices.putIfAbsent(entry.key, () => []).add(
-        NationalLeader(title: entry.key, name: name, tenure: '', badge: '', imageUrl: ''),
+        NationalLeader(title: entry.key, name: name, tenure: '', badge: 'Current ${entry.key}', imageUrl: ''),
       );
     }
 
+
+    final presidents = offices['President'];
+    if (presidents != null) {
+      final currentName = country.president?.trim().toLowerCase();
+      var index = presidents.indexWhere((leader) => leader.badge.isNotEmpty);
+      if (index < 0) {
+        index = presidents.indexWhere((leader) => leader.name.trim().toLowerCase() == currentName);
+      }
+      if (index > 0) {
+        final current = presidents.removeAt(index);
+        presidents.insert(0, current);
+      }
+    }
 
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -128,6 +138,7 @@ class CountryInfoPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (country.capital?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
@@ -136,10 +147,9 @@ class CountryInfoPage extends StatelessWidget {
                     height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.capital,
-                  value: country.capital?.trim().isNotEmpty == true
-                      ? country.capital!.trim()
-                      : (isIndia ? 'New Delhi' : '-'),
+                  value: country.capital!.trim(),
                 ),
+                if (country.nationalAnthem?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
@@ -148,10 +158,9 @@ class CountryInfoPage extends StatelessWidget {
                     height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.nationalAnthem,
-                  value: country.nationalAnthem?.trim().isNotEmpty == true
-                      ? country.nationalAnthem!.trim()
-                      : (isIndia ? 'Jana Gana Mana' : '-'),
+                  value: country.nationalAnthem!.trim(),
                 ),
+                if (country.population?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
@@ -160,10 +169,9 @@ class CountryInfoPage extends StatelessWidget {
                     height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.population,
-                  value: country.population?.trim().isNotEmpty == true
-                      ? country.population!.trim()
-                      : (isIndia ? '1.4B' : '-'),
+                  value: country.population!.trim(),
                 ),
+                if (country.president?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
@@ -172,10 +180,9 @@ class CountryInfoPage extends StatelessWidget {
                     height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.president,
-                  value: country.president?.trim().isNotEmpty == true
-                      ? country.president!.trim()
-                      : (isIndia ? 'Droupadi Murmu' : '-'),
+                  value: country.president!.trim(),
                 ),
+                if (country.primeMinister?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
@@ -184,22 +191,18 @@ class CountryInfoPage extends StatelessWidget {
                     height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.primeMinister,
-                  value: country.primeMinister?.trim().isNotEmpty == true
-                      ? country.primeMinister!.trim()
-                      : (isIndia ? 'Shri Narendra Modi' : '-'),
+                  value: country.primeMinister!.trim(),
                 ),
+                if (country.independenceDay?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
                   icon: SvgPicture.asset(
                     CountryPageData.dateOfIndependenceIcon,
-                    width: screenWidth * 0.055,
-                    height: screenWidth * 0.055,
+                    width: screenWidth * 0.058,
+                    height: screenWidth * 0.058,
                   ),
                   label: CountryPageData.dateOfIndependence,
-                  value: country.independenceDay?.trim().isNotEmpty == true &&
-                          formatCountryDate(country.independenceDay) != '-'
-                      ? formatCountryDate(country.independenceDay)
-                      : (isIndia ? '15 August 1947' : '-'),
+                  value: formatCountryDate(country.independenceDay),
                 ),
               ],
             ),
@@ -214,22 +217,10 @@ class CountryInfoPage extends StatelessWidget {
             ),
           ],
 
-          if (!offices.keys.any((title) => title.toLowerCase().contains('home'))) ...[
+          if (cabinets.isNotEmpty) ...[
             buildSectionDivider(context),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('HOME MINISTER', style: TextStyle(fontWeight: FontWeight.w800)),
-                  SizedBox(height: 8),
-                  Text('No Home Minister record available.'),
-                ],
-              ),
-            ),
+            _buildOtherCabinetsSection(context, cabinets),
           ],
-          buildSectionDivider(context),
-          _buildOtherCabinetsSection(context, cabinets),
         ],
       ),
     );
@@ -303,7 +294,7 @@ class CountryInfoPage extends StatelessWidget {
     final double cardRadius = cardWidth * (20.0 / 280.0);
     final double cardMarginRight = screenWidth * (16.0 / 375.0);
     final double spacingBelowImage = cardWidth * (10.0 / 280.0);
-    final double partyLogoSize = cardWidth * (28.0 / 280.0);
+    final double partyLogoSize = cardWidth * (42.0 / 280.0);
     final double badgeBottom = cardImageHeight * (12.0 / 339.0);
     final double badgeRight = cardWidth * (12.0 / 280.0);
     final double badgeHorizontalPadding = cardWidth * (12.0 / 280.0);
@@ -357,7 +348,7 @@ class CountryInfoPage extends StatelessWidget {
                             child: leader.imageUrl.isNotEmpty
                                 ? CivicPortrait(
                                     leader.imageUrl,
-                                    fit: BoxFit.cover,
+                                    fit: BoxFit.contain,
                                   )
                                 : const SizedBox.shrink(),
                           ),
@@ -400,9 +391,9 @@ class CountryInfoPage extends StatelessWidget {
                               width: partyLogoSize,
                               height: partyLogoSize,
                               color: Colors.white,
-                              child: buildImageWidget(
+                              child: CivicPortrait(
                                 leader.partyLogo!,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.contain,
                               ),
                             ),
                           ),
@@ -426,6 +417,8 @@ class CountryInfoPage extends StatelessWidget {
                                 SizedBox(height: screenHeight * 0.003),
                                 Text(
                                   leader.tenure,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
                                     fontWeight: FontWeight.w600,
@@ -462,13 +455,15 @@ class CountryInfoPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'OTHER CABINET MINISTERS',
-                style: TextStyle(
-                  fontSize: (screenWidth * (16.0 / 375.0)).clamp(15.0, 18.0),
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
-                  color: const Color(0xFF1E1E1E),
+              Flexible(
+                child: Text(
+                  'OTHER CABINET MINISTERS',
+                  style: TextStyle(
+                    fontSize: (screenWidth * (16.0 / 375.0)).clamp(15.0, 18.0),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                    color: const Color(0xFF1E1E1E),
+                  ),
                 ),
               ),
               SvgPicture.asset(
@@ -483,10 +478,7 @@ class CountryInfoPage extends StatelessWidget {
             ],
           ),
           SizedBox(height: screenHeight * 0.003),
-          if (cabinets.isEmpty)
-            const Text('No cabinet members available.')
-          else
-            GridView.builder(
+          GridView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -515,7 +507,7 @@ class CountryInfoPage extends StatelessWidget {
                         child: minister.imageUrl.isNotEmpty
                             ? CivicPortrait(
                                 minister.imageUrl,
-                                fit: BoxFit.cover,
+                                fit: BoxFit.contain,
                               )
                             : const SizedBox.shrink(),
                       ),

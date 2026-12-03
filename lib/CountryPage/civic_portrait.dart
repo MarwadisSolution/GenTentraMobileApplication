@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../Reusable Functions/reusable_functions.dart' show api;
@@ -9,6 +10,7 @@ class CivicPortrait extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+  final Alignment alignment;
 
   const CivicPortrait(
     this.path, {
@@ -16,6 +18,7 @@ class CivicPortrait extends StatelessWidget {
     this.width,
     this.height,
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
   });
 
   @override
@@ -25,14 +28,28 @@ class CivicPortrait extends StatelessWidget {
     final blank = SizedBox(width: width, height: height);
     if (!uri.isScheme('https') && !uri.isScheme('http')) return blank;
 
-    Widget portrait(Map<String, String>? headers) => CachedNetworkImage(
-      imageUrl: uri.toString(),
-      httpHeaders: headers,
-      width: width,
-      height: height,
-      fit: fit,
-      errorWidget: (_, _, _) => blank,
-    );
+    Widget portrait(Map<String, String>? headers) {
+      if (uri.path.toLowerCase().endsWith('.svg')) {
+        return SvgPicture.network(
+          uri.toString(),
+          headers: headers,
+          width: width,
+          height: height,
+          fit: fit,
+          alignment: alignment,
+          errorBuilder: (_, _, _) => blank,
+        );
+      }
+      return CachedNetworkImage(
+        imageUrl: uri.toString(),
+        httpHeaders: headers,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        errorWidget: (_, _, _) => blank,
+      );
+    }
 
     if (uri.origin != base.origin) return portrait(null);
     return FutureBuilder<SharedPreferences>(

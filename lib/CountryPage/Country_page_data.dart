@@ -7,6 +7,7 @@ import 'Country_Geo_Page.dart';
 import 'Country_Info_Page.dart';
 import 'Country_PlacesToVisit_Page.dart';
 import 'Country_model.dart';
+import 'Country_api.dart';
 import 'Country_screen.dart';
 import 'State_screen.dart';
 
@@ -35,6 +36,35 @@ export 'State_list_screen.dart';
 class CountryPageData {
   static const String routeName = '/country-profile';
   static const String stateRouteName = '/state-profile';
+
+  static Future<void> openCountryDirectory(BuildContext context) async {
+    final countries = await CountryProfileRepository().fetchCountriesList();
+    if (!context.mounted) return;
+    if (countries.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No countries available.')),
+      );
+      return;
+    }
+    final country = countries.length == 1
+        ? countries.single
+        : await showDialog<CountryModel>(
+            context: context,
+            builder: (dialogContext) => SimpleDialog(
+              title: const Text('Select country'),
+              children: [
+                for (final entry in countries)
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(dialogContext, entry),
+                    child: Text(entry.name),
+                  ),
+              ],
+            ),
+          );
+    if (country != null && context.mounted) {
+      await navigateTo(context, countryId: country.id, name: country.name);
+    }
+  }
 
   /// [NAVIGATION HELPER] Convenient method to open the CountryProfileScreen
   /// from anywhere in the app (e.g. from drawer, cards, search).

@@ -37,7 +37,26 @@ String _portraitPath(Map<dynamic, dynamic> data) {
   return '';
 }
 
+String? _partyLogo(Map data) {
+  final holder = data['holder'];
+  for (final source in [data, holder, data['party'], if (holder is Map) holder['party']]) {
+    if (source is! Map) continue;
+    for (final key in ['partyLogoUrl', 'partySymbolUrl', 'partyLogo', 'partyImage', 'partySymbol',
+      if (source == data['party'] || (holder is Map && source == holder['party'])) ...['symbolUrl', 'logoUrl', 'imageUrl']]) {
+      final value = source[key];
+      final path = value is Map ? _portraitPath(value) : value is String ? value.trim() : '';
+      if (path.isNotEmpty) return path;
+    }
+  }
+  return null;
+}
+
 class NationalLeader {
+  bool get isCabinetMinister {
+    final role = title.toLowerCase();
+    return role.contains('cabinet') || role.contains('cabinate');
+  }
+
   final int? postId;
   final String title;
   final String name;
@@ -72,8 +91,8 @@ class NationalLeader {
   factory NationalLeader.fromJson(Map<String, dynamic> json) {
     final holder = json['holder'];
     final avatar = holder is Map ? holder['avatarUrl'] : null;
-    final from = json['validFrom'] ?? json['from'];
-    final to = json['validTo'] ?? json['to'];
+    final from = json['validFrom'] ?? json['from'] ?? json['startDate'];
+    final to = json['validTo'] ?? json['to'] ?? json['endDate'];
     final String name = (json['holderName'] ??
         (holder is Map ? holder['displayName'] : null) ??
         json['name'] ??
@@ -98,25 +117,32 @@ class NationalLeader {
         .toString()
         .trim();
 
-    final String badge = (json['badge'] ??
-        json['tag'] ??
-        json['label'] ??
-        (title.isNotEmpty ? title : ''))
-        .toString()
-        .trim();
+    final label = (json['badge'] ?? json['tag'] ?? json['label'] ?? '').toString().trim();
+    final term = (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? '').toString().trim();
+    final current = _parseBool(json['current'] ?? json['isCurrent'],
+        defaultValue: (from != null && to == null &&
+            ['validTo', 'to', 'endDate'].any(json.containsKey)) ||
+            RegExp(r'\bcurrent\b', caseSensitive: false).hasMatch(label) ||
+            RegExp(r'\bpresent\b', caseSensitive: false).hasMatch('$term $to'));
+    final years = RegExp(r'\b\d{4}\b');
+    final termYears = years.allMatches(term).map((m) => m.group(0)!).toList();
+    final start = years.firstMatch('$from')?.group(0) ?? termYears.firstOrNull;
+    final end = current ? 'Present' : years.firstMatch('$to')?.group(0) ?? (termYears.length > 1 ? termYears.last : null);
+    final tenure = [start, end].whereType<String>().join(' - ');
+    final badge = label.toLowerCase().startsWith('current') ? label : 'Current ${title.isEmpty ? label : title}'.trim();
 
     return NationalLeader(
       postId: int.tryParse('${json['id']}'),
       title: title,
       name: name,
-      tenure: (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? [from, to ?? (json['current'] == true ? 'Present' : null)].whereType<String>().join(' - ')).toString().trim(),
-      badge: badge,
+      tenure: tenure.isEmpty ? term : tenure,
+      badge: current ? badge : '',
       imageUrl: _portraitPath({
         ...json,
         'holderImageUrl': json['holderImageUrl'],
         'avatarUrl': avatar ?? json['avatarUrl'],
       }),
-      partyLogo: (json['partyLogo'] ?? json['partyImage'] ?? json['partySymbol'])?.toString().trim(),
+      partyLogo: _partyLogo(json),
     );
   }
 }
@@ -126,13 +152,19 @@ class CabinetMinister {
   final String firstName;
   final String lastName;
   final String imageUrl;
+  final String tenure;
+  final String badge;
   final Color backgroundColor;
+  final String? partyLogo;
 
   const CabinetMinister({
     required this.firstName,
     required this.lastName,
     required this.imageUrl,
+    this.tenure = '',
+    this.badge = '',
     required this.backgroundColor,
+    this.partyLogo,
   });
 
   factory CabinetMinister.fromJson(Map<String, dynamic> json) {
@@ -157,10 +189,14 @@ class CabinetMinister {
       last = parts.sublist(1).join(' ');
     }
 
+    final office = NationalLeader.fromJson(json);
     return CabinetMinister(
+      tenure: office.tenure,
+      badge: office.badge,
       firstName: first,
       lastName: last,
       imageUrl: _portraitPath(json),
+      partyLogo: _partyLogo(json),
       backgroundColor: parseColor(json['backgroundColor']),
     );
   }

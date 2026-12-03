@@ -13,8 +13,8 @@ class StateSelectionScreen extends StatefulWidget {
 
   const StateSelectionScreen({
     super.key,
-    this.countryId = 13,
-    this.countryName = 'INDIA',
+    required this.countryId,
+    required this.countryName,
   });
 
   @override

@@ -149,3 +149,29 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.dividerHeight != dividerHeight;
   }
 }
+
+class CivicProfileStats extends StatelessWidget {
+  const CivicProfileStats(this.fields, {super.key});
+  final Map<String, String?> fields;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleLarge!;
+    return Wrap(
+      spacing: style.fontSize!,
+      runSpacing: style.fontSize! / 2,
+      children: [
+        for (final field in fields.entries)
+          if (field.value?.trim().isNotEmpty == true)
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(field.key, style: style),
+                Text(field.value!.trim(), style: style.copyWith(fontWeight: FontWeight.bold)),
+              ],
+            ),
+      ],
+    );
+  }
+}

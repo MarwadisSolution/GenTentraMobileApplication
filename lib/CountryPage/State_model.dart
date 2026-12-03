@@ -13,6 +13,8 @@ class StateModel {
   final int id;
   final int? countryId;
   final String? code;
+  final String? registrationCode;
+  final String? urbanCreatorDescription;
   final String name;
   final String? nativeName;
   final String? capital;
@@ -41,6 +43,8 @@ class StateModel {
     required this.id,
     this.countryId,
     this.code,
+    this.registrationCode,
+    this.urbanCreatorDescription,
     required this.name,
     this.nativeName,
     this.capital,
@@ -128,6 +132,8 @@ class StateModel {
       id: _parseInt(json['id']) ?? 0,
       countryId: _parseInt(json['countryId']),
       code: json['code']?.toString().trim(),
+      registrationCode: (json['registrationNumber'] ?? json['registrationCode'])?.toString().trim(),
+      urbanCreatorDescription: json['urbanCreatorDescription']?.toString().trim(),
       name: rawName,
       nativeName: json['nativeName']?.toString().trim(),
       capital: json['capital']?.toString().trim(),
@@ -158,6 +164,8 @@ class StateModel {
     int? id,
     int? countryId,
     String? code,
+    String? registrationCode,
+    String? urbanCreatorDescription,
     String? name,
     String? nativeName,
     String? capital,
@@ -186,6 +194,8 @@ class StateModel {
       id: id ?? this.id,
       countryId: countryId ?? this.countryId,
       code: code ?? this.code,
+      registrationCode: registrationCode ?? this.registrationCode,
+      urbanCreatorDescription: urbanCreatorDescription ?? this.urbanCreatorDescription,
       name: name ?? this.name,
       nativeName: nativeName ?? this.nativeName,
       capital: capital ?? this.capital,
@@ -220,7 +230,7 @@ class StateModel {
       name: name,
       capital: capital,
       numericCode: _parseInt(code),
-      registrationCode: code,
+      registrationCode: registrationCode,
       unionTerritories: null,
       statesCount: districtsCount,
       population: population,
