@@ -521,7 +521,7 @@ class EventDateRangeField extends StatelessWidget {
                         child:  Text(
                           'Cancel',
                           style: TextStyle(
-                            color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                            color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6),
                             fontSize: MediaQuery.of(context).size.width*0.05,
                           ),
                         ),
@@ -786,7 +786,7 @@ class EventTimeRangeField extends StatelessWidget {
                         child:  Text(
                           'Cancel',
                           style: TextStyle(
-                            color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                            color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6),
                             fontSize: MediaQuery.of(context).size.width*0.05,
                           ),
                         ),
