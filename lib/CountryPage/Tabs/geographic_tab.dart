@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'Country_page_data.dart';
+import '../country_page_data.dart';
 
 /// [GEOGRAPHIC TAB PAGE] Responsive Geographic & Administrative Profile Section.
 /// Includes interactive Vector India Map, administrative stats, and geographic overview.
@@ -18,6 +18,21 @@ class CountryGeoPage extends StatefulWidget {
 
 class _CountryGeoPageState extends State<CountryGeoPage> {
   bool isExpanded = true;
+  final _toggleKey = GlobalKey();
+
+  void _toggleDescription() {
+    setState(() => isExpanded = !isExpanded);
+    if (isExpanded) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final toggle = _toggleKey.currentContext;
+      if (toggle != null && !isExpanded) {
+        Scrollable.ensureVisible(
+          toggle,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
+    });
+  }
 
   String _formatArea(String? area) {
     if (area != null && area.trim().isNotEmpty) {
@@ -199,9 +214,8 @@ class _CountryGeoPageState extends State<CountryGeoPage> {
           if (canToggle) ...[
             SizedBox(height: h * 0.012),
             GestureDetector(
-              onTap: () {
-                setState(() => isExpanded = !isExpanded);
-              },
+              key: _toggleKey,
+              onTap: _toggleDescription,
               child: Text(
                 isExpanded ? 'SHOW LESS' : 'SHOW MORE',
                 style: TextStyle(

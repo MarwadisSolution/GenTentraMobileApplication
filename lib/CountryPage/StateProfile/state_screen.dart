@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../Favourite/favourite_api.dart';
-import 'Country_page_data.dart';
-import 'urban_creators_page.dart';
+import '../../Favourite/favourite_api.dart';
+import '../country_page_data.dart';
+import 'Tabs/UrbanCreators/urban_creators_page.dart';
 
 class StateProfileScreen extends StatelessWidget {
   final int stateId;
@@ -12,10 +12,11 @@ class StateProfileScreen extends StatelessWidget {
 
   const StateProfileScreen({
     super.key,
-    required this.stateId,
+    int? stateId,
     String? stateName,
     String? name,
-  })  : stateName = stateName ?? name;
+  })  : stateId = stateId ?? 10,
+        stateName = stateName ?? name;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +52,6 @@ class _StateProfileViewState extends State<_StateProfileView>
   final ValueNotifier<double> _sheetProgress = ValueNotifier<double>(0.0);
   final ValueNotifier<bool> _showStateDetails = ValueNotifier<bool>(true);
   bool _isUserScrolling = false;
-  late final ValueNotifier<Offset?> _draggableFabPosition = ValueNotifier<Offset?>(null);
 
   @override
   void initState() {
@@ -75,7 +75,6 @@ class _StateProfileViewState extends State<_StateProfileView>
     _selectedTabIndex.dispose();
     _sheetProgress.dispose();
     _showStateDetails.dispose();
-    _draggableFabPosition.dispose();
     super.dispose();
   }
 
@@ -197,12 +196,6 @@ class _StateProfileViewState extends State<_StateProfileView>
                 : (218.0 / screenHeight).clamp(0.1, 0.85);
 
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double fabSize = screenWidth * (62.0 / 375.0);
-
-    _draggableFabPosition.value ??= Offset(
-      screenWidth - fabSize - screenWidth * 0.05,
-      screenHeight - fabSize - MediaQuery.of(context).padding.bottom - screenHeight * 0.06,
-    );
 
     final countryRepresentation = state.toCountryModel();
 
@@ -361,8 +354,8 @@ class _StateProfileViewState extends State<_StateProfileView>
                             tabs: const [
                               Tab(text: 'INFO'),
                               Tab(text: 'STATE/EMBLEM'),
-                              Tab(text: 'GEOGRAPHIC'),
                               Tab(text: 'PLACES TO VISIT'),
+                              Tab(text: 'GEOGRAPHIC'),
                               Tab(text: 'URBAN CREATORS'),
                             ],
                           ),
@@ -388,14 +381,14 @@ class _StateProfileViewState extends State<_StateProfileView>
                                     child: CountryFlagPage(country: countryRepresentation),
                                   ),
                                   Offstage(
-                                    offstage: selectedIndex != 3,
+                                    offstage: selectedIndex != 2,
                                     child: CountryPlacesToVisitPage(
                                       country: countryRepresentation,
-                                      isActive: selectedIndex == 3,
+                                      isActive: selectedIndex == 2,
                                     ),
                                   ),
                                   Offstage(
-                                    offstage: selectedIndex != 2,
+                                    offstage: selectedIndex != 3,
                                     child: CountryGeoPage(country: countryRepresentation),
                                   ),
                                   Offstage(
@@ -423,67 +416,15 @@ class _StateProfileViewState extends State<_StateProfileView>
         ),
 
         // 3. Draggable Orange Floating Action Button
-        ValueListenableBuilder<Offset?>(
-          valueListenable: _draggableFabPosition,
-          builder: (context, pos, child) {
-            if (pos == null) return const SizedBox.shrink();
-            return Positioned(
-              left: pos.dx,
-              top: pos.dy,
-              child: GestureDetector(
-                onPanUpdate: (details) {
-                  final double minX = screenWidth * 0.02;
-                  final double maxX = screenWidth - fabSize - screenWidth * 0.02;
-                  final double minY = MediaQuery.of(context).padding.top + screenHeight * 0.02;
-                  final double maxY = screenHeight - fabSize - MediaQuery.of(context).padding.bottom - screenHeight * 0.02;
-
-                  final current = _draggableFabPosition.value ?? pos;
-                  _draggableFabPosition.value = Offset(
-                    (current.dx + details.delta.dx).clamp(minX, maxX),
-                    (current.dy + details.delta.dy).clamp(minY, maxY),
-                  );
-                },
-                onTap: () {
-                  // On state page, tapping toggles to geographic or pops back
-                  if (_tabController.index != 3) {
-                    _tabController.animateTo(3);
-                  } else {
-                    Navigator.pop(context);
-                  }
-                },
-                child: child,
-              ),
-            );
+        DraggableProfileButton(
+          onTap: () {
+            // On state page, tapping toggles to geographic or pops back
+            if (_tabController.index != 3) {
+              _tabController.animateTo(3);
+            } else {
+              Navigator.pop(context);
+            }
           },
-          child: Container(
-            width: fabSize,
-            height: fabSize,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFFFE3A31),
-                  Color(0xFFFF6B4A),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFE3A31).withValues(alpha: 0.38),
-                  blurRadius: screenWidth * 0.035,
-                  offset: Offset(0, screenHeight * 0.006),
-                ),
-              ],
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                CountryPageData.orangeButtonLogo,
-                width: fabSize * 0.52,
-                height: fabSize * 0.52,
-              ),
-            ),
-          ),
         ),
       ],
     );
@@ -565,6 +506,18 @@ class _StateDetailsSectionState extends State<StateDetailsSection> {
 
     final String capitalCity = widget.state.capital?.trim() ?? '';
 
+    final String districtsValue = widget.state.districtsCount?.trim().isNotEmpty == true
+        ? widget.state.districtsCount!.trim()
+        : '-';
+
+    final String stateCodeValue = widget.state.code?.trim().isNotEmpty == true
+        ? widget.state.code!.trim()
+        : '-';
+
+    final String registrationValue = widget.state.code?.trim().isNotEmpty == true
+        ? widget.state.code!.trim().toUpperCase()
+        : '-';
+
     return Container(
       padding: EdgeInsets.only(
         top: h * 0.015,
@@ -629,11 +582,99 @@ class _StateDetailsSectionState extends State<StateDetailsSection> {
           ],
           SizedBox(height: h * 0.018),
 
-          CivicProfileStats({
-            'DISTRICTS': widget.state.districtsCount,
-            'STATE CODE': widget.state.code,
-            'REGISTRATION': widget.state.registrationCode,
-          }),
+          // 3 Stats: DISTRICTS | STATE CODE | REGISTRATION
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // DISTRICTS
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'DISTRICTS',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
+                      letterSpacing: 0.22,
+                      color: const Color(0xFF666666),
+                    ),
+                  ),
+                  SizedBox(height: h * 0.003),
+                  Text(
+                    districtsValue,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
+                      letterSpacing: 0.3,
+                      color: const Color(0xFF333333),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                height: h * 0.045,
+                width: w * 0.003,
+                color: const Color(0xFFE0E0E0),
+                margin: EdgeInsets.symmetric(horizontal: w * 0.05),
+              ),
+              // STATE CODE
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'STATE CODE',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
+                      letterSpacing: 0.22,
+                      color: const Color(0xFF666666),
+                    ),
+                  ),
+                  SizedBox(height: h * 0.003),
+                  Text(
+                    stateCodeValue,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
+                      letterSpacing: 0.3,
+                      color: const Color(0xFF333333),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                height: h * 0.045,
+                width: w * 0.003,
+                color: const Color(0xFFE0E0E0),
+                margin: EdgeInsets.symmetric(horizontal: w * 0.05),
+              ),
+              // REGISTRATION
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'REGISTRATION',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
+                      letterSpacing: 0.22,
+                      color: const Color(0xFF666666),
+                    ),
+                  ),
+                  SizedBox(height: h * 0.003),
+                  Text(
+                    registrationValue,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
+                      letterSpacing: 0.3,
+                      color: const Color(0xFF333333),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );

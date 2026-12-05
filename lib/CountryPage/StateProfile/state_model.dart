@@ -1,4 +1,4 @@
-import 'Country_model.dart';
+import '../country_model.dart';
 
 int? _parseInt(dynamic value) {
   if (value == null) return null;
@@ -13,7 +13,6 @@ class StateModel {
   final int id;
   final int? countryId;
   final String? code;
-  final String? registrationCode;
   final String? urbanCreatorDescription;
   final String name;
   final String? nativeName;
@@ -43,7 +42,6 @@ class StateModel {
     required this.id,
     this.countryId,
     this.code,
-    this.registrationCode,
     this.urbanCreatorDescription,
     required this.name,
     this.nativeName,
@@ -132,14 +130,13 @@ class StateModel {
       id: _parseInt(json['id']) ?? 0,
       countryId: _parseInt(json['countryId']),
       code: json['code']?.toString().trim(),
-      registrationCode: (json['registrationNumber'] ?? json['registrationCode'])?.toString().trim(),
       urbanCreatorDescription: json['urbanCreatorDescription']?.toString().trim(),
       name: rawName,
       nativeName: json['nativeName']?.toString().trim(),
       capital: json['capital']?.toString().trim(),
       population: json['population']?.toString().trim(),
-      chiefMinister: json['chiefMinister']?.toString().trim(),
-      governor: json['governor']?.toString().trim(),
+      chiefMinister: NationalLeader.profileHolderName(json['chiefMinister']),
+      governor: NationalLeader.profileHolderName(json['governor']),
       info: json['info']?.toString().trim(),
       cultureAndTradition: json['cultureAndTradition']?.toString().trim(),
       economy: json['economy']?.toString().trim(),
@@ -164,7 +161,6 @@ class StateModel {
     int? id,
     int? countryId,
     String? code,
-    String? registrationCode,
     String? urbanCreatorDescription,
     String? name,
     String? nativeName,
@@ -194,7 +190,6 @@ class StateModel {
       id: id ?? this.id,
       countryId: countryId ?? this.countryId,
       code: code ?? this.code,
-      registrationCode: registrationCode ?? this.registrationCode,
       urbanCreatorDescription: urbanCreatorDescription ?? this.urbanCreatorDescription,
       name: name ?? this.name,
       nativeName: nativeName ?? this.nativeName,
@@ -230,7 +225,7 @@ class StateModel {
       name: name,
       capital: capital,
       numericCode: _parseInt(code),
-      registrationCode: registrationCode,
+      registrationCode: code,
       unionTerritories: null,
       statesCount: districtsCount,
       population: population,

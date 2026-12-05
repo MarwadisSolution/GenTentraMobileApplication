@@ -10,7 +10,7 @@
 //                        boundaries. Each district is independently selectable.
 //   Level 3 – District : District level details and statistics information panel.
 //
-// GeoJSON Source: lib/CountryPage/india.geojson (760 features, 36 states/UTs).
+// GeoJSON Source: lib/CountryPage/Tabs/IndiaMap/india.geojson (760 features, 36 states/UTs).
 // Pure Flutter code without external map image files (no PNG/JPG/SVG map images).
 // =============================================================================
 
@@ -23,7 +23,7 @@ import 'package:flutter/services.dart';
 // CONSTANTS & ASSET PATH
 // ─────────────────────────────────────────────────────────────────────────────
 
-const String _kGeoJsonAsset = 'lib/CountryPage/india.geojson';
+const String _kGeoJsonAsset = 'lib/CountryPage/Tabs/IndiaMap/india.geojson';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ENUMS & MODELS
@@ -902,7 +902,7 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
                 ),
                 SizedBox(height: h * 0.003),
                 Text(
-                  '${state.districts.length} Districts',
+                  '${state.districts.length} Districts  •  Code: ${state.code.isNotEmpty ? state.code : "-"}',
                   style: TextStyle(
                     fontSize: (w * 0.035).clamp(12.0, 14.0),
                     fontWeight: FontWeight.w500,

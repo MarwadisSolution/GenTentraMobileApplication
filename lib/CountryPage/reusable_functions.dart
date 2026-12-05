@@ -1,6 +1,15 @@
-// Country Profile Reusable Functions & UI Components
+﻿// Country Profile Reusable Functions & UI Components
+import 'dart:math' as math;
 import 'dart:ui';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../Reusable Functions/reusable_functions.dart' show api;
+import 'country_page_data.dart' show CountryPageData;
 
 /// Formats date string from yyyy-MM-dd to a human-readable string (e.g. 15 August 1947)
 String formatCountryDate(String? rawDate) {
@@ -150,28 +159,158 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-class CivicProfileStats extends StatelessWidget {
-  const CivicProfileStats(this.fields, {super.key});
-  final Map<String, String?> fields;
+class DraggableProfileButton extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const DraggableProfileButton({super.key, required this.onTap});
+
+  @override
+  State<DraggableProfileButton> createState() => _DraggableProfileButtonState();
+}
+
+class _DraggableProfileButtonState extends State<DraggableProfileButton> {
+  final _position = ValueNotifier<Offset?>(null);
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleLarge!;
-    return Wrap(
-      spacing: style.fontSize!,
-      runSpacing: style.fontSize! / 2,
-      children: [
-        for (final field in fields.entries)
-          if (field.value?.trim().isNotEmpty == true)
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(field.key, style: style),
-                Text(field.value!.trim(), style: style.copyWith(fontWeight: FontWeight.bold)),
-              ],
+    final padding = MediaQuery.paddingOf(context);
+    return Positioned.fill(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final screenWidth = constraints.maxWidth;
+          final screenHeight = constraints.maxHeight;
+          final fabSize = constraints.biggest.shortestSide * (62 / 375);
+          final minX = screenWidth * 0.02;
+          final minY = padding.top + screenHeight * 0.02;
+          final maxX = math.max(minX, screenWidth - fabSize - minX);
+          final maxY = math.max(
+            minY,
+            screenHeight - padding.bottom - fabSize - screenHeight * 0.02,
+          );
+          final initial = Offset(
+            screenWidth - fabSize - screenWidth * 0.05,
+            screenHeight - padding.bottom - fabSize - screenHeight * 0.06,
+          );
+          Offset bounded(Offset p) =>
+              Offset(p.dx.clamp(minX, maxX), p.dy.clamp(minY, maxY));
+
+          return Align(
+            alignment: Alignment.topLeft,
+            child: ValueListenableBuilder<Offset?>(
+              valueListenable: _position,
+              builder: (context, position, child) => Transform.translate(
+                offset: bounded(position ?? initial),
+                child: child,
+              ),
+              child: GestureDetector(
+                dragStartBehavior: DragStartBehavior.down,
+                onPanUpdate: (details) {
+                  _position.value = bounded(
+                    bounded(_position.value ?? initial) + details.delta,
+                  );
+                },
+                onTap: widget.onTap,
+                child: RepaintBoundary(
+                  child: Container(
+                    width: fabSize,
+                    height: fabSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFFE3A31), Color(0xFFFF6B4A)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                            0xFFFE3A31,
+                          ).withValues(alpha: 0.38),
+                          blurRadius: screenWidth * 0.035,
+                          offset: Offset(0, screenHeight * 0.006),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: SvgPicture.asset(
+                        CountryPageData.orangeButtonLogo,
+                        width: fabSize * 0.52,
+                        height: fabSize * 0.52,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-      ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class CivicPortrait extends StatelessWidget {
+  final String path;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Alignment alignment;
+
+  const CivicPortrait(
+    this.path, {
+    super.key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final base = Uri.parse(api);
+    final uri = base.resolve(path.trim());
+    final blank = SizedBox(width: width, height: height);
+    if (!uri.isScheme('https') && !uri.isScheme('http')) return blank;
+
+    Widget portrait(Map<String, String>? headers) {
+      if (uri.path.toLowerCase().endsWith('.svg')) {
+        return SvgPicture.network(
+          uri.toString(),
+          headers: headers,
+          width: width,
+          height: height,
+          fit: fit,
+          alignment: alignment,
+          errorBuilder: (_, _, _) => blank,
+        );
+      }
+      return CachedNetworkImage(
+        imageUrl: uri.toString(),
+        httpHeaders: headers,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        errorWidget: (_, _, _) => blank,
+      );
+    }
+
+    if (uri.origin != base.origin) return portrait(null);
+    return FutureBuilder<SharedPreferences>(
+      future: SharedPreferences.getInstance(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return blank;
+        final token = snapshot.data!.getString('accessToken');
+        return portrait(
+          token == null ? null : {'Authorization': 'Bearer $token'},
+        );
+      },
     );
   }
 }

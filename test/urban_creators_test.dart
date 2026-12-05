@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gen_tentra_mobile_application/CountryPage/Country_page_data.dart';
-import 'package:gen_tentra_mobile_application/CountryPage/urban_creator_model.dart';
-import 'package:gen_tentra_mobile_application/CountryPage/urban_creators_page.dart';
+import 'package:gen_tentra_mobile_application/CountryPage/country_page_data.dart';
+import 'package:gen_tentra_mobile_application/CountryPage/StateProfile/Tabs/UrbanCreators/urban_creator_model.dart';
+import 'package:gen_tentra_mobile_application/CountryPage/StateProfile/Tabs/UrbanCreators/urban_creators_page.dart';
 
 class _Repository extends CountryProfileRepository {
   @override
@@ -51,30 +51,5 @@ void main() {
         ),
       );
     }
-  });
-
-  testWidgets('state statistics use 22 logical pixels and omit absent values', (
-    tester,
-  ) async {
-    final state = StateModel.fromJson({
-      'code': 'AB',
-      'urbanCreatorDescription': 'Intro',
-    }).copyWith();
-    expect(state.urbanCreatorDescription, 'Intro');
-    expect(state.registrationCode, isNull);
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: CivicProfileStats({
-            'STATE CODE': state.code,
-            'REGISTRATION': state.registrationCode,
-          }),
-        ),
-      ),
-    );
-    for (final text in ['STATE CODE', 'AB']) {
-      expect(tester.widget<Text>(find.text(text)).style?.fontSize, 22);
-    }
-    expect(find.text('REGISTRATION'), findsNothing);
   });
 }

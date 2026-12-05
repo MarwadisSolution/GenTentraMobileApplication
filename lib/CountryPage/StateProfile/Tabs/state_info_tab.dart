@@ -1,7 +1,6 @@
-import 'civic_portrait.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'Country_page_data.dart';
+import '../../country_page_data.dart';
 
 class StateInfoPage extends StatelessWidget {
   final StateModel state;
@@ -37,22 +36,10 @@ class StateInfoPage extends StatelessWidget {
         .toList();
 
     cmLeaders.removeWhere(deputyCmLeaders.contains);
-    if (cmLeaders.isEmpty && state.chiefMinister?.trim().isNotEmpty == true) {
-      cmLeaders.add(
-        NationalLeader(
-          title: 'CURRENT CM',
-          name: state.chiefMinister!.trim(),
-          tenure: 'Present',
-          badge: 'Current CM',
-          imageUrl: '',
-          partyLogo: null,
-        ),
-      );
-    }
-
     final otherPosts = leaders.where(
       (leader) => !cmLeaders.contains(leader) && !deputyCmLeaders.contains(leader),
-    );
+    ).toList();
+    NationalLeader.includeCurrentHolder(cmLeaders, state.chiefMinister, 'Chief Minister');
     // 3. Current Ministers (only from API data, no hardcoded fallback)
     final List<NationalLeader> currentMinistersList = state.otherCabinets.where((m) => (m.firstName + m.lastName).trim().isNotEmpty)
         .map((m) => NationalLeader(
@@ -222,7 +209,7 @@ class StateInfoPage extends StatelessWidget {
             buildSectionDivider(context, bottomMargin: headerGap),
             _buildLeaderHorizontalSection(
               context,
-              title: 'DEPTY CHIEF MINISTER',
+              title: 'DEPUTY CHIEF MINISTER',
               leaders: deputyCmLeaders,
               showPartyLogo: true,
             ),
@@ -404,7 +391,7 @@ class StateInfoPage extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (showPartyLogo && !leader.isCabinetMinister && leader.partyLogo != null && leader.partyLogo!.isNotEmpty) ...[
+                        if (showPartyLogo && !leader.isCabinetMinister && leader.name.trim().isNotEmpty && leader.partyLogo != null && leader.partyLogo!.isNotEmpty) ...[
                           ClipOval(
                             child: CivicPortrait(
                               leader.partyLogo!,

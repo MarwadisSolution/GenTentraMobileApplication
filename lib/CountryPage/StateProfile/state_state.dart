@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'State_model.dart';
+import 'state_model.dart';
 
 enum StateProfileStatus { initial, loading, success, failure }
 

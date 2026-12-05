@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'Country_api.dart';
-import 'State_item_model.dart';
-import 'State_screen.dart';
+import '../country_api.dart';
+import 'state_item_model.dart';
+import 'state_screen.dart';
 
 /// [STATE SELECTION SCREEN]
 /// Displays the list of states fetched live from `GET /api/v1/civic/countries/{countryId}/states`.
@@ -13,8 +13,8 @@ class StateSelectionScreen extends StatefulWidget {
 
   const StateSelectionScreen({
     super.key,
-    required this.countryId,
-    required this.countryName,
+    this.countryId = 13,
+    this.countryName = 'INDIA',
   });
 
   @override

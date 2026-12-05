@@ -1,8 +1,7 @@
-
 import 'package:flutter/material.dart';
 
-import '../Reusable Functions/reusable_functions.dart';
-import 'Country_model.dart';
+import '../../Reusable Functions/reusable_functions.dart' show api, buildImageWidget;
+import '../country_model.dart' show CountryModel, PlaceView;
 
 /// PLACES TO VISIT TAB PAGE
 /// Displays tourist attractions, landmarks,

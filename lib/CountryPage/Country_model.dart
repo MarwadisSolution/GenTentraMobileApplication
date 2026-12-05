@@ -61,12 +61,14 @@ class NationalLeader {
   final String title;
   final String name;
   final String tenure;
+  final bool? isCurrent;
   final String badge;
   final String imageUrl;
   final String? partyLogo;
 
   const NationalLeader({
     this.postId,
+    this.isCurrent,
     required this.title,
     required this.name,
     required this.tenure,
@@ -74,6 +76,43 @@ class NationalLeader {
     required this.imageUrl,
     this.partyLogo,
   });
+
+  static String currentBadge(String office) {
+    final role = office.trim();
+    return switch (role.toLowerCase()) {
+      'prime minister' || 'pm' => 'Current PM',
+      'chief minister' || 'cm' => 'Current CM',
+      '' => 'Current',
+      _ => 'Current $role',
+    };
+  }
+
+  // A profile may identify the incumbent by name even when post history omits status.
+  static void includeCurrentHolder(List<NationalLeader> posts, String? holder, String office) {
+    final name = holder?.trim() ?? '';
+    if (name.isEmpty || posts.any((post) => post.isCurrent == true)) return;
+    bool matches(NationalLeader post) => post.name.toLowerCase() == name.toLowerCase();
+    final index = posts.indexWhere((post) => matches(post) && post.isCurrent == null);
+    final previous = index < 0 ? null : posts.removeAt(index);
+    final start = previous?.tenure ?? '';
+    posts.insert(0, NationalLeader(
+      postId: previous?.postId,
+      title: previous?.title ?? office,
+      name: previous?.name ?? name,
+      isCurrent: true,
+      tenure: start.isEmpty ? 'Present' : '$start - Present',
+      badge: currentBadge(office),
+      imageUrl: previous?.imageUrl ?? '',
+      partyLogo: previous?.partyLogo,
+    ));
+  }
+
+  static String? profileHolderName(dynamic value) {
+    final name = value is Map
+        ? value['holderName'] ?? value['displayName'] ?? value['name'] ?? value['leaderName']
+        : value;
+    return name is String && name.trim().isNotEmpty ? name.trim() : null;
+  }
 
   static List<NationalLeader> fromGovPostGroups(dynamic groups) {
     if (groups is! List) return [];
@@ -91,8 +130,8 @@ class NationalLeader {
   factory NationalLeader.fromJson(Map<String, dynamic> json) {
     final holder = json['holder'];
     final avatar = holder is Map ? holder['avatarUrl'] : null;
-    final from = json['validFrom'] ?? json['from'] ?? json['startDate'];
-    final to = json['validTo'] ?? json['to'] ?? json['endDate'];
+    final from = json['validFrom'] ?? json['from'] ?? json['startDate'] ?? json['startYear'];
+    final to = json['validTo'] ?? json['to'] ?? json['endDate'] ?? json['endYear'];
     final String name = (json['holderName'] ??
         (holder is Map ? holder['displayName'] : null) ??
         json['name'] ??
@@ -119,24 +158,33 @@ class NationalLeader {
 
     final label = (json['badge'] ?? json['tag'] ?? json['label'] ?? '').toString().trim();
     final term = (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? '').toString().trim();
-    final current = _parseBool(json['current'] ?? json['isCurrent'],
-        defaultValue: (from != null && to == null &&
-            ['validTo', 'to', 'endDate'].any(json.containsKey)) ||
-            RegExp(r'\bcurrent\b', caseSensitive: false).hasMatch(label) ||
-            RegExp(r'\bpresent\b', caseSensitive: false).hasMatch('$term $to'));
     final years = RegExp(r'\b\d{4}\b');
     final termYears = years.allMatches(term).map((m) => m.group(0)!).toList();
     final start = years.firstMatch('$from')?.group(0) ?? termYears.firstOrNull;
-    final end = current ? 'Present' : years.firstMatch('$to')?.group(0) ?? (termYears.length > 1 ? termYears.last : null);
-    final tenure = [start, end].whereType<String>().join(' - ');
-    final badge = label.toLowerCase().startsWith('current') ? label : 'Current ${title.isEmpty ? label : title}'.trim();
+    final end = years.firstMatch('$to')?.group(0) ?? (termYears.length > 1 ? termYears.last : null);
+    final flag = json['current'] ?? json['isCurrent'];
+    final openEnd = from != null && (to == null || '$to'.trim().isEmpty) &&
+        ['validTo', 'to', 'endDate', 'endYear'].any(json.containsKey);
+    final markedCurrent = label.toLowerCase().startsWith('current') ||
+        RegExp(r'\b(present|current|ongoing)\b', caseSensitive: false).hasMatch('$term $to');
+    final bool? current;
+    if (flag != null) {
+      current = _parseBool(flag);
+    } else if (end != null) {
+      current = false;
+    } else {
+      current = openEnd || markedCurrent ? true : null;
+    }
+    final tenure = [start, current == true ? 'Present' : end].whereType<String>().join(' - ');
+    final badge = label.toLowerCase().startsWith('current') ? label : currentBadge(title);
 
     return NationalLeader(
       postId: int.tryParse('${json['id']}'),
       title: title,
       name: name,
-      tenure: tenure.isEmpty ? term : tenure,
-      badge: current ? badge : '',
+      isCurrent: current,
+      tenure: tenure,
+      badge: current == true ? badge : '',
       imageUrl: _portraitPath({
         ...json,
         'holderImageUrl': json['holderImageUrl'],
@@ -467,20 +515,11 @@ class CountryModel {
     }
 
 
-    // Safely extract leader names whether represented as String or Map
-    String? parseLeader(dynamic val) {
-      if (val == null) return null;
-      if (val is Map) {
-        return (val['name'] ?? val['title'] ?? val['leaderName'])?.toString();
-      }
-      return val.toString();
-    }
-
     final parsedName = json['name']?.toString() ?? '';
-    final parsedPresident = parseLeader(json['president']);
-    final parsedPrimeMinister = parseLeader(json['primeMinister']);
-    final parsedDefenceMinister = parseLeader(json['defenceMinister'] ?? json['defenseMinister']);
-    final parsedHomeMinister = parseLeader(json['homeMinister']);
+    final parsedPresident = NationalLeader.profileHolderName(json['president']);
+    final parsedPrimeMinister = NationalLeader.profileHolderName(json['primeMinister']);
+    final parsedDefenceMinister = NationalLeader.profileHolderName(json['defenceMinister'] ?? json['defenseMinister']);
+    final parsedHomeMinister = NationalLeader.profileHolderName(json['homeMinister']);
 
     // Parse leaders if present in json
     final leadersList = NationalLeader.fromGovPostGroups(json['govPosts']);

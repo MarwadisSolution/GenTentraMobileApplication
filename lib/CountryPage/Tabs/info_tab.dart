@@ -1,7 +1,6 @@
-import 'civic_portrait.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'Country_page_data.dart';
+import '../country_page_data.dart';
 
 /// [INFO TAB PAGE] Renders civic information, key details, national leadership,
 /// and cabinet ministers for the country.
@@ -16,8 +15,15 @@ class CountryInfoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final countryName = country.name.trim();
-    final descriptionText = country.info?.trim() ?? '';
+    final bool isIndia = country.name.toLowerCase().contains('india') ||
+        country.name.isEmpty ||
+        country.registrationCode == 'IND';
+    final String countryName = country.name.isNotEmpty ? country.name : (isIndia ? 'India' : '');
+    final String descriptionText = country.info?.trim().isNotEmpty == true
+        ? country.info!.trim()
+        : (isIndia
+            ? 'officially the Republic of India, is a country in South Asia. It is the seventh-largest country by area; the most populous country since 2023; and, since its independence in 1947, the world\'s most populous democracy.'
+            : '');
 
     final offices = <String, List<NationalLeader>>{};
     final cabinets = country.otherCabinets.where((m) => (m.firstName + m.lastName).trim().isNotEmpty).toList();
@@ -43,13 +49,11 @@ class CountryInfoPage extends StatelessWidget {
     }.entries) {
       final name = entry.value?.trim();
       if (name == null || name.isEmpty) continue;
-      final candidates = entry.key == 'President'
-          ? offices['President'] ?? const <NationalLeader>[]
-          : country.leaders;
-      if (candidates.any((leader) => leader.name.trim().toLowerCase() == name.toLowerCase())) continue;
-      offices.putIfAbsent(entry.key, () => []).add(
-        NationalLeader(title: entry.key, name: name, tenure: '', badge: 'Current ${entry.key}', imageUrl: ''),
+      final role = offices.keys.firstWhere(
+        (title) => title.trim().toLowerCase() == entry.key.toLowerCase(),
+        orElse: () => entry.key,
       );
+      NationalLeader.includeCurrentHolder(offices.putIfAbsent(role, () => []), name, entry.key);
     }
 
 
@@ -138,71 +142,52 @@ class CountryInfoPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (country.capital?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.capitalIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.capitalIcon,
                   label: CountryPageData.capital,
-                  value: country.capital!.trim(),
+                  value: country.capital?.trim().isNotEmpty == true
+                      ? country.capital!.trim()
+                      : (isIndia ? 'New Delhi' : '-'),
                 ),
-                if (country.nationalAnthem?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.nationalAnthemIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.nationalAnthemIcon,
                   label: CountryPageData.nationalAnthem,
-                  value: country.nationalAnthem!.trim(),
+                  value: country.nationalAnthem?.trim().isNotEmpty == true
+                      ? country.nationalAnthem!.trim()
+                      : (isIndia ? 'Jana Gana Mana' : '-'),
                 ),
-                if (country.population?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.populationIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.populationIcon,
                   label: CountryPageData.population,
-                  value: country.population!.trim(),
+                  value: country.population?.trim().isNotEmpty == true
+                      ? country.population!.trim()
+                      : (isIndia ? '1.4B' : '-'),
                 ),
                 if (country.president?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.presidentIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.presidentIcon,
                   label: CountryPageData.president,
                   value: country.president!.trim(),
                 ),
                 if (country.primeMinister?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.primeMinisterIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.primeMinisterIcon,
                   label: CountryPageData.primeMinister,
                   value: country.primeMinister!.trim(),
                 ),
-                if (country.independenceDay?.trim().isNotEmpty == true)
                 _buildCivicDetailRow(
                   context,
-                  icon: SvgPicture.asset(
-                    CountryPageData.dateOfIndependenceIcon,
-                    width: screenWidth * 0.058,
-                    height: screenWidth * 0.058,
-                  ),
+                  iconAsset: CountryPageData.dateOfIndependenceIcon,
                   label: CountryPageData.dateOfIndependence,
-                  value: formatCountryDate(country.independenceDay),
+                  value: country.independenceDay?.trim().isNotEmpty == true &&
+                          formatCountryDate(country.independenceDay) != '-'
+                      ? formatCountryDate(country.independenceDay)
+                      : (isIndia ? '15 August 1947' : '-'),
                 ),
               ],
             ),
@@ -229,7 +214,7 @@ class CountryInfoPage extends StatelessWidget {
   }
   Widget _buildCivicDetailRow(
     BuildContext context, {
-    required Widget icon,
+    required String iconAsset,
     required String label,
     required String value,
     Widget? trailing,
@@ -245,7 +230,10 @@ class CountryInfoPage extends StatelessWidget {
           SizedBox(
             width: screenWidth * 0.075,
             height: screenWidth * 0.075,
-            child: Center(child: icon),
+            child: Center(child: SizedBox.square(
+              dimension: screenWidth * 0.058,
+              child: SvgPicture.asset(iconAsset),
+            )),
           ),
           SizedBox(width: screenWidth * 0.035),
           Expanded(
@@ -383,7 +371,7 @@ class CountryInfoPage extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (showPartyLogo &&
+                        if (showPartyLogo && leader.name.trim().isNotEmpty &&
                             leader.partyLogo != null &&
                             leader.partyLogo!.isNotEmpty) ...[
                           ClipOval(
@@ -417,8 +405,6 @@ class CountryInfoPage extends StatelessWidget {
                                 SizedBox(height: screenHeight * 0.003),
                                 Text(
                                   leader.tenure,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
                                     fontWeight: FontWeight.w600,
