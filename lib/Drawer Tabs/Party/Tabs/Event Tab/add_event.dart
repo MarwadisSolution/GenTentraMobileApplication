@@ -1072,7 +1072,8 @@ class _AddEventState extends State<AddEvent> {
                                         barrierDismissible: false,
                                         builder: (_) {
                                           return const Center(
-                                            child: CircularProgressIndicator(),
+                                            child: CircularProgressIndicator( strokeWidth: 2.5,
+                                              color: Color(0xFFFE3A31),),
                                           );
                                         },
                                       );
@@ -1273,7 +1274,7 @@ class _AddEventState extends State<AddEvent> {
                                                 width: 22,
                                                 child: CircularProgressIndicator(
                                                   strokeWidth: 2.5,
-                                                  color: Colors.white,
+                                                  color: Color(0xFFFE3A31),
                                                 ),
                                               )
                                                   : Row(

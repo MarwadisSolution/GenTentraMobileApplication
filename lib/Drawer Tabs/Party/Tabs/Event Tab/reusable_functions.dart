@@ -428,7 +428,8 @@ class _ReusableMediaViewerState<T>
 
                   return const Center(
                     child: CircularProgressIndicator(
-                      color: Colors.white,
+                      strokeWidth: 2.5,
+                      color: Color(0xFFFE3A31),
                     ),
                   );
                 },
@@ -521,7 +522,7 @@ class EventDateRangeField extends StatelessWidget {
                         child:  Text(
                           'Cancel',
                           style: TextStyle(
-                            color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                            color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6),
                             fontSize: MediaQuery.of(context).size.width*0.05,
                           ),
                         ),
@@ -786,7 +787,7 @@ class EventTimeRangeField extends StatelessWidget {
                         child:  Text(
                           'Cancel',
                           style: TextStyle(
-                            color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                            color: ColorScheme.of(context).onSurface.withValues(alpha: 0.6),
                             fontSize: MediaQuery.of(context).size.width*0.05,
                           ),
                         ),
@@ -1871,8 +1872,7 @@ class ReusableEventCard extends StatelessWidget {
 
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-
-              color: ColorScheme.of(context).surface,
+              color: Color(0xFFFE3A31),
             ),
           )
 
@@ -2274,7 +2274,8 @@ class _ExistingVideoPreviewState
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
-              strokeWidth: 2,
+              strokeWidth: 2.5,
+              color: Color(0xFFFE3A31),
             ),
           ),
         ),

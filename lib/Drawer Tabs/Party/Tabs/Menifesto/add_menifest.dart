@@ -659,8 +659,8 @@ class _AddManifestState extends State<AddManifest> {
                                             width: 22,
                                             height: 22,
                                             child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Colors.white,
+                                              strokeWidth: 2.5,
+                                              color: Color(0xFFFE3A31),
                                             ),
                                           )
                                               : Row(

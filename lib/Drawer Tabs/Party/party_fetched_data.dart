@@ -276,11 +276,8 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
                                     child: Padding(
                                       padding: const EdgeInsets.all(30),
                                       child: CircularProgressIndicator(
-                                        color: ColorScheme
-                                            .of(
-                                          context,
-                                        )
-                                            .onSurface,
+                                        strokeWidth: 2.5,
+                                        color: Color(0xFFFE3A31),
                                       ),
                                     ),
                                   );

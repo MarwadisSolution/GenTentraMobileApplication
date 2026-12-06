@@ -639,8 +639,8 @@ class FeedMediaWidget<T> extends StatelessWidget {
             width: 24,
             height: 24,
             child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: Colors.black,
+              strokeWidth: 2.5,
+              color: Color(0xFFFE3A31),
             ),
           ),
         );
@@ -783,7 +783,7 @@ class VideoPreviewState extends State<VideoPreview> {
           height: 28,
           child: CircularProgressIndicator(
             strokeWidth: 2.5,
-            color: Colors.black,
+            color: Color(0xFFFE3A31),
           ),
         ),
       );
@@ -1044,7 +1044,8 @@ class _FullScreenVideoState extends State<FullScreenVideo> {
   Widget build(BuildContext context) {
     if (!controller.value.isInitialized) {
       return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
+        child: CircularProgressIndicator( strokeWidth: 2.5,
+          color: Color(0xFFFE3A31),),
       );
     }
 

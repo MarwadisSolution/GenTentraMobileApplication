@@ -10,7 +10,7 @@
 //                        boundaries. Each district is independently selectable.
 //   Level 3 – District : District level details and statistics information panel.
 //
-// GeoJSON Source: lib/CountryPage/india.geojson (760 features, 36 states/UTs).
+// GeoJSON Source: lib/CountryPage/Tabs/IndiaMap/india.geojson (760 features, 36 states/UTs).
 // Pure Flutter code without external map image files (no PNG/JPG/SVG map images).
 // =============================================================================
 
@@ -23,7 +23,7 @@ import 'package:flutter/services.dart';
 // CONSTANTS & ASSET PATH
 // ─────────────────────────────────────────────────────────────────────────────
 
-const String _kGeoJsonAsset = 'lib/CountryPage/india.geojson';
+const String _kGeoJsonAsset = 'lib/CountryPage/Tabs/IndiaMap/india.geojson';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ENUMS & MODELS
@@ -661,14 +661,6 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
   }
 
   // Level Navigation
-  void _enterStateLevel(GeoState state) {
-    setState(() {
-      _selectedState = state;
-      _selectedDistrict = null;
-      _currentLevel = MapLevel.state;
-    });
-  }
-
   void _returnToCountryLevel() {
     setState(() {
       _currentLevel = MapLevel.country;
@@ -693,7 +685,8 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
               height: w * 0.08,
               child: const CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: Color(0xFF0D5C96),
+
+                color: Color(0xFFFE3A31),
               ),
             ),
             SizedBox(height: h * 0.015),
@@ -918,35 +911,6 @@ class _IndiaMapWidgetState extends State<IndiaMapWidget> {
                   ),
                 ),
               ],
-            ),
-          ),
-          // Button to enter Level 2: State Map
-          GestureDetector(
-            onTap: () => _enterStateLevel(state),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: w * 0.032,
-                vertical: h * 0.01,
-              ),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0D5C96),
-                borderRadius: BorderRadius.circular(w * 0.02),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Explore State',
-                    style: TextStyle(
-                      fontSize: (w * 0.035).clamp(12.0, 14.0),
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                  SizedBox(width: w * 0.01),
-                  Icon(Icons.arrow_forward_ios, size: w * 0.025, color: Colors.white),
-                ],
-              ),
             ),
           ),
         ],

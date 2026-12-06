@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_data.dart';
-import '../../../Reusable Functions/reusable_functions.dart';
 import '../party_page_modal.dart';
 
 class JourneyTab extends StatefulWidget {

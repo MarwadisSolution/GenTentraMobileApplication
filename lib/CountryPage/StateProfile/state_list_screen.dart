@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'Country_api.dart';
-import 'State_item_model.dart';
-import 'State_screen.dart';
+import '../country_api.dart';
+import 'state_item_model.dart';
+import 'state_screen.dart';
 
 /// [STATE SELECTION SCREEN]
 /// Displays the list of states fetched live from `GET /api/v1/civic/countries/{countryId}/states`.
@@ -158,8 +158,8 @@ class _StateSelectionScreenState extends State<StateSelectionScreen> {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return Center(
                           child: CircularProgressIndicator(
-                            color: const Color(0xFFFE3A31),
-                            strokeWidth: (screenWidth * (3.0 / 375.0)).clamp(2.0, 4.0),
+                            strokeWidth: 2.5,
+                            color: Color(0xFFFE3A31),
                           ),
                         );
                       }

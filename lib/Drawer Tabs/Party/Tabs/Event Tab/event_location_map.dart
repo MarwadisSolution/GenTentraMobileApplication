@@ -114,7 +114,8 @@ class _EventLocationMapState extends State<EventLocationMap> {
             Positioned.fill(
               child: isLoading
                   ? const Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator( strokeWidth: 2.5,
+                  color: Color(0xFFFE3A31),),
               )
                   : location == null
                   ? Container(

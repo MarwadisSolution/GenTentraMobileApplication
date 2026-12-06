@@ -248,7 +248,8 @@ class _AttendanceCountPageState
 
                               return const Center(
                                 child:
-                                CircularProgressIndicator(),
+                                CircularProgressIndicator( strokeWidth: 2.5,
+                                  color: Color(0xFFFE3A31),),
                               );
                             }
 
@@ -348,7 +349,8 @@ class _AttendanceCountPageState
 
                                     child: Center(
                                       child:
-                                      CircularProgressIndicator(),
+                                      CircularProgressIndicator( strokeWidth: 2.5,
+                                        color: Color(0xFFFE3A31),),
                                     ),
                                   );
                                 }

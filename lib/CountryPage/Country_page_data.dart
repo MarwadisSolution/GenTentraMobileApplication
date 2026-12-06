@@ -2,35 +2,38 @@
 // Centralizes route strings, navigation helpers, UI label constants, and
 // barrel exports for the Country Profile module.
 import 'package:flutter/material.dart';
-import 'Country_Flag_Page.dart';
-import 'Country_Geo_Page.dart';
-import 'Country_Info_Page.dart';
-import 'Country_PlacesToVisit_Page.dart';
-import 'Country_model.dart';
-import 'Country_screen.dart';
-import 'State_screen.dart';
+import 'Tabs/flag_emblem_tab.dart';
+import 'Tabs/geographic_tab.dart';
+import 'Tabs/info_tab.dart';
+import 'Tabs/places_to_visit_tab.dart';
+import 'country_model.dart';
+import 'country_screen.dart';
+import 'StateProfile/state_screen.dart';
 
 // [BARREL EXPORTS] Allows external files to import all CountryPage components via this single file.
-export 'Country_api.dart';
-export 'Country_bloc.dart';
-export 'Country_event.dart';
-export 'Country_model.dart';
-export 'Country_screen.dart';
-export 'Country_state.dart';
-export 'india_map_widget.dart';
-export 'Country_Info_Page.dart';
-export 'Country_Flag_Page.dart';
-export 'Country_Geo_Page.dart';
-export 'Country_PlacesToVisit_Page.dart';
+export 'country_api.dart';
+export 'country_bloc.dart';
+export 'country_event.dart';
+export 'country_model.dart';
+export 'country_screen.dart';
+export 'country_state.dart';
 export 'reusable_functions.dart';
-export 'State_model.dart';
-export 'State_item_model.dart';
-export 'State_bloc.dart';
-export 'State_event.dart';
-export 'State_state.dart';
-export 'State_screen.dart';
-export 'State_Info_Page.dart';
-export 'State_list_screen.dart';
+export 'Tabs/info_tab.dart';
+export 'Tabs/flag_emblem_tab.dart';
+export 'Tabs/geographic_tab.dart';
+export 'Tabs/places_to_visit_tab.dart';
+export 'Tabs/IndiaMap/india_map_widget.dart';
+export 'StateProfile/state_model.dart';
+export 'StateProfile/state_item_model.dart';
+export 'StateProfile/state_bloc.dart';
+export 'StateProfile/state_event.dart';
+export 'StateProfile/state_state.dart';
+export 'StateProfile/state_screen.dart';
+export 'StateProfile/state_list_screen.dart';
+export 'StateProfile/Tabs/state_info_tab.dart';
+export 'StateProfile/Tabs/UrbanCreators/urban_creators_page.dart';
+export 'StateProfile/Tabs/UrbanCreators/urban_creator_card.dart';
+export 'StateProfile/Tabs/UrbanCreators/urban_creator_model.dart';
 
 class CountryPageData {
   static const String routeName = '/country-profile';

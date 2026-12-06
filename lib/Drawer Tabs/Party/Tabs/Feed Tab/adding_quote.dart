@@ -847,7 +847,7 @@ class _AddingQuoteState extends State<AddingQuote> {
                                                     width: 22,
                                                     child: CircularProgressIndicator(
                                                       strokeWidth: 2.5,
-                                                      color: Colors.white,
+                                                      color: Color(0xFFFE3A31),
                                                     ),
                                                   )
                                                       : Row(

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'Country_api.dart';
-import 'State_event.dart';
-import 'State_state.dart';
+import '../country_api.dart';
+import 'state_event.dart';
+import 'state_state.dart';
 
 class StateProfileBloc extends Bloc<StateProfileEvent, StateProfileState> {
   final CountryProfileRepository repository;

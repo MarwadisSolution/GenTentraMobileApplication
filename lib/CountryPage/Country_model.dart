@@ -37,17 +37,38 @@ String _portraitPath(Map<dynamic, dynamic> data) {
   return '';
 }
 
+String? _partyLogo(Map data) {
+  final holder = data['holder'];
+  for (final source in [data, holder, data['party'], if (holder is Map) holder['party']]) {
+    if (source is! Map) continue;
+    for (final key in ['partyLogoUrl', 'partySymbolUrl', 'partyLogo', 'partyImage', 'partySymbol',
+      if (source == data['party'] || (holder is Map && source == holder['party'])) ...['symbolUrl', 'logoUrl', 'imageUrl']]) {
+      final value = source[key];
+      final path = value is Map ? _portraitPath(value) : value is String ? value.trim() : '';
+      if (path.isNotEmpty) return path;
+    }
+  }
+  return null;
+}
+
 class NationalLeader {
+  bool get isCabinetMinister {
+    final role = title.toLowerCase();
+    return role.contains('cabinet') || role.contains('cabinate');
+  }
+
   final int? postId;
   final String title;
   final String name;
   final String tenure;
+  final bool? isCurrent;
   final String badge;
   final String imageUrl;
   final String? partyLogo;
 
   const NationalLeader({
     this.postId,
+    this.isCurrent,
     required this.title,
     required this.name,
     required this.tenure,
@@ -55,6 +76,43 @@ class NationalLeader {
     required this.imageUrl,
     this.partyLogo,
   });
+
+  static String currentBadge(String office) {
+    final role = office.trim();
+    return switch (role.toLowerCase()) {
+      'prime minister' || 'pm' => 'Current PM',
+      'chief minister' || 'cm' => 'Current CM',
+      '' => 'Current',
+      _ => 'Current $role',
+    };
+  }
+
+  // A profile may identify the incumbent by name even when post history omits status.
+  static void includeCurrentHolder(List<NationalLeader> posts, String? holder, String office) {
+    final name = holder?.trim() ?? '';
+    if (name.isEmpty || posts.any((post) => post.isCurrent == true)) return;
+    bool matches(NationalLeader post) => post.name.toLowerCase() == name.toLowerCase();
+    final index = posts.indexWhere((post) => matches(post) && post.isCurrent == null);
+    final previous = index < 0 ? null : posts.removeAt(index);
+    final start = previous?.tenure ?? '';
+    posts.insert(0, NationalLeader(
+      postId: previous?.postId,
+      title: previous?.title ?? office,
+      name: previous?.name ?? name,
+      isCurrent: true,
+      tenure: start.isEmpty ? 'Present' : '$start - Present',
+      badge: currentBadge(office),
+      imageUrl: previous?.imageUrl ?? '',
+      partyLogo: previous?.partyLogo,
+    ));
+  }
+
+  static String? profileHolderName(dynamic value) {
+    final name = value is Map
+        ? value['holderName'] ?? value['displayName'] ?? value['name'] ?? value['leaderName']
+        : value;
+    return name is String && name.trim().isNotEmpty ? name.trim() : null;
+  }
 
   static List<NationalLeader> fromGovPostGroups(dynamic groups) {
     if (groups is! List) return [];
@@ -72,8 +130,8 @@ class NationalLeader {
   factory NationalLeader.fromJson(Map<String, dynamic> json) {
     final holder = json['holder'];
     final avatar = holder is Map ? holder['avatarUrl'] : null;
-    final from = json['validFrom'] ?? json['from'];
-    final to = json['validTo'] ?? json['to'];
+    final from = json['validFrom'] ?? json['from'] ?? json['startDate'] ?? json['startYear'];
+    final to = json['validTo'] ?? json['to'] ?? json['endDate'] ?? json['endYear'];
     final String name = (json['holderName'] ??
         (holder is Map ? holder['displayName'] : null) ??
         json['name'] ??
@@ -98,25 +156,41 @@ class NationalLeader {
         .toString()
         .trim();
 
-    final String badge = (json['badge'] ??
-        json['tag'] ??
-        json['label'] ??
-        (title.isNotEmpty ? title : ''))
-        .toString()
-        .trim();
+    final label = (json['badge'] ?? json['tag'] ?? json['label'] ?? '').toString().trim();
+    final term = (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? '').toString().trim();
+    final years = RegExp(r'\b\d{4}\b');
+    final termYears = years.allMatches(term).map((m) => m.group(0)!).toList();
+    final start = years.firstMatch('$from')?.group(0) ?? termYears.firstOrNull;
+    final end = years.firstMatch('$to')?.group(0) ?? (termYears.length > 1 ? termYears.last : null);
+    final flag = json['current'] ?? json['isCurrent'];
+    final openEnd = from != null && (to == null || '$to'.trim().isEmpty) &&
+        ['validTo', 'to', 'endDate', 'endYear'].any(json.containsKey);
+    final markedCurrent = label.toLowerCase().startsWith('current') ||
+        RegExp(r'\b(present|current|ongoing)\b', caseSensitive: false).hasMatch('$term $to');
+    final bool? current;
+    if (flag != null) {
+      current = _parseBool(flag);
+    } else if (end != null) {
+      current = false;
+    } else {
+      current = openEnd || markedCurrent ? true : null;
+    }
+    final tenure = [start, current == true ? 'Present' : end].whereType<String>().join(' - ');
+    final badge = label.toLowerCase().startsWith('current') ? label : currentBadge(title);
 
     return NationalLeader(
       postId: int.tryParse('${json['id']}'),
       title: title,
       name: name,
-      tenure: (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? [from, to ?? (json['current'] == true ? 'Present' : null)].whereType<String>().join(' - ')).toString().trim(),
-      badge: badge,
+      isCurrent: current,
+      tenure: tenure,
+      badge: current == true ? badge : '',
       imageUrl: _portraitPath({
         ...json,
         'holderImageUrl': json['holderImageUrl'],
         'avatarUrl': avatar ?? json['avatarUrl'],
       }),
-      partyLogo: (json['partyLogo'] ?? json['partyImage'] ?? json['partySymbol'])?.toString().trim(),
+      partyLogo: _partyLogo(json),
     );
   }
 }
@@ -126,13 +200,19 @@ class CabinetMinister {
   final String firstName;
   final String lastName;
   final String imageUrl;
+  final String tenure;
+  final String badge;
   final Color backgroundColor;
+  final String? partyLogo;
 
   const CabinetMinister({
     required this.firstName,
     required this.lastName,
     required this.imageUrl,
+    this.tenure = '',
+    this.badge = '',
     required this.backgroundColor,
+    this.partyLogo,
   });
 
   factory CabinetMinister.fromJson(Map<String, dynamic> json) {
@@ -157,10 +237,14 @@ class CabinetMinister {
       last = parts.sublist(1).join(' ');
     }
 
+    final office = NationalLeader.fromJson(json);
     return CabinetMinister(
+      tenure: office.tenure,
+      badge: office.badge,
       firstName: first,
       lastName: last,
       imageUrl: _portraitPath(json),
+      partyLogo: _partyLogo(json),
       backgroundColor: parseColor(json['backgroundColor']),
     );
   }
@@ -431,20 +515,11 @@ class CountryModel {
     }
 
 
-    // Safely extract leader names whether represented as String or Map
-    String? parseLeader(dynamic val) {
-      if (val == null) return null;
-      if (val is Map) {
-        return (val['name'] ?? val['title'] ?? val['leaderName'])?.toString();
-      }
-      return val.toString();
-    }
-
     final parsedName = json['name']?.toString() ?? '';
-    final parsedPresident = parseLeader(json['president']);
-    final parsedPrimeMinister = parseLeader(json['primeMinister']);
-    final parsedDefenceMinister = parseLeader(json['defenceMinister'] ?? json['defenseMinister']);
-    final parsedHomeMinister = parseLeader(json['homeMinister']);
+    final parsedPresident = NationalLeader.profileHolderName(json['president']);
+    final parsedPrimeMinister = NationalLeader.profileHolderName(json['primeMinister']);
+    final parsedDefenceMinister = NationalLeader.profileHolderName(json['defenceMinister'] ?? json['defenseMinister']);
+    final parsedHomeMinister = NationalLeader.profileHolderName(json['homeMinister']);
 
     // Parse leaders if present in json
     final leadersList = NationalLeader.fromGovPostGroups(json['govPosts']);

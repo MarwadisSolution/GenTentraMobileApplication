@@ -297,7 +297,8 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
                             Padding(
                               padding: EdgeInsets.only(top: 20),
                               child: CircularProgressIndicator(
-                                color: ColorScheme.of(context).onSurface,
+                                strokeWidth: 2.5,
+                                color: Color(0xFFFE3A31),
                               ),
                             ),
                           if (state.isSuccess)

@@ -278,7 +278,8 @@ class _EventLeaderPickerDialogState
                   Expanded(
                     child: loading
                         ? const Center(
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator( strokeWidth: 2.5,
+                        color: Color(0xFFFE3A31),),
                     )
                         : leaders.isEmpty
                         ? Center(

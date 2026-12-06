@@ -240,7 +240,8 @@ class _FeedTabState extends State<FeedTab> {
           return Padding(
             padding: EdgeInsets.only(top: h * 0.1),
             child: const Center(
-              child: CircularProgressIndicator(color: Colors.black),
+              child: CircularProgressIndicator( strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),),
             ),
           );
         }
@@ -275,7 +276,8 @@ class _FeedTabState extends State<FeedTab> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Center(
                   child: CircularProgressIndicator(
-                    color: ColorScheme.of(context).onSurface,
+                    strokeWidth: 2.5,
+                    color: Color(0xFFFE3A31),
                   ),
                 ),
               );

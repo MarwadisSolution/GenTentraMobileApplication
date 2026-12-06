@@ -307,9 +307,8 @@ class _OtpPageState extends State<OtpPage> {
                                       height: 20,
                                       width: 20,
                                       child: CircularProgressIndicator(
-                                        strokeWidth: 2.2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(
-                                          ColorScheme.of(context).surface,
+                                        strokeWidth: 2.5,
+                                        color: Color(0xFFFE3A31),
                                         ),
                                       ),
                                     )

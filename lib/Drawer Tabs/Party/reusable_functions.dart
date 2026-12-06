@@ -864,8 +864,8 @@ final w=MediaQuery.of(context).size.width;
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                strokeWidth: 2.5,
+                                color: Color(0xFFFE3A31),
                               ),
                             )
                                 : Text(

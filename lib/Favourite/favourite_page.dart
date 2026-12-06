@@ -108,7 +108,8 @@ class _FavouritePageState extends State<FavouritePage> {
                                         height: MediaQuery.of(context).size.height/1.5,
                                         child: Center(
                                           child: CircularProgressIndicator(
-                                            color: ColorScheme.of(context).onSurface,
+                                            strokeWidth: 2.5,
+                                            color: Color(0xFFFE3A31),
                                           ),
                                         ),
                                       );
@@ -245,7 +246,8 @@ class _FavouritePageState extends State<FavouritePage> {
           if (_isLoadingParty)
             const Center(
               child: CircularProgressIndicator(
-                color: Colors.black,
+                strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),
               ),
             ),
 

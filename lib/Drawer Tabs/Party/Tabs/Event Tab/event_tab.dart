@@ -278,7 +278,8 @@ class _EventTabState extends State<EventTab> {
             child: Padding(
               padding: EdgeInsets.all(h * 0.1),
               child: CircularProgressIndicator(
-                color: ColorScheme.of(context).onSurface,
+                strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),
               ),
             ),
           );
@@ -368,7 +369,8 @@ class _EventTabState extends State<EventTab> {
                         if (index >= filteredEvents.length) {
                           return const Padding(
                             padding: EdgeInsets.symmetric(vertical: 30),
-                            child: Center(child: CircularProgressIndicator()),
+                            child: Center(child: CircularProgressIndicator( strokeWidth: 2.5,
+                              color: Color(0xFFFE3A31),)),
                           );
                         }
 

@@ -1,12 +1,6 @@
-import 'civic_portrait.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../Reusable Functions/reusable_functions.dart';
-import 'Country_model.dart';
-import 'Country_page_data.dart';
-import 'State_model.dart';
-import 'reusable_functions.dart';
+import '../../country_page_data.dart';
 
 class StateInfoPage extends StatelessWidget {
   final StateModel state;
@@ -26,51 +20,35 @@ class StateInfoPage extends StatelessWidget {
     final String stateName = state.name.isNotEmpty ? state.name : '';
     final String descriptionText = state.info?.trim() ?? '';
 
+    final leaders = state.leaders.where((leader) => leader.name.trim().isNotEmpty);
+
     // 1. CM Leaders
-    final List<NationalLeader> cmLeaders = state.leaders
+    final List<NationalLeader> cmLeaders = leaders
         .where((l) =>
             ("${l.title} ${l.badge}").toUpperCase().contains('CM') ||
             RegExp(r'ch(?:ie|ei)f', caseSensitive: false).hasMatch(l.title))
         .toList();
 
-    if (cmLeaders.isEmpty && state.chiefMinister?.trim().isNotEmpty == true) {
-      cmLeaders.add(
-        NationalLeader(
-          title: 'CURRENT CM',
-          name: state.chiefMinister!.trim(),
-          tenure: state.lastElection != null && state.lastElection!.trim().isNotEmpty
-              ? '${state.lastElection!.trim()} - Present'
-              : 'Present',
-          badge: 'Current CM',
-          imageUrl: '',
-          partyLogo: null,
-        ),
-      );
-    }
-
     // 2. Deputy CM Leaders (only from API data, no hardcoded fallback)
-    final List<NationalLeader> deputyCmLeaders = state.leaders
+    final List<NationalLeader> deputyCmLeaders = leaders
         .where((l) => ("${l.title} ${l.badge}").toUpperCase().contains('DEPTY') ||
             ("${l.title} ${l.badge}").toUpperCase().contains('DEPUTY'))
         .toList();
 
     cmLeaders.removeWhere(deputyCmLeaders.contains);
-    final otherPosts = state.leaders.where(
+    final otherPosts = leaders.where(
       (leader) => !cmLeaders.contains(leader) && !deputyCmLeaders.contains(leader),
-    );
+    ).toList();
+    NationalLeader.includeCurrentHolder(cmLeaders, state.chiefMinister, 'Chief Minister');
     // 3. Current Ministers (only from API data, no hardcoded fallback)
-    final String? defaultPartyLogo = cmLeaders.isNotEmpty
-        ? cmLeaders.first.partyLogo
-        : (deputyCmLeaders.isNotEmpty ? deputyCmLeaders.first.partyLogo : null);
-
-    final List<NationalLeader> currentMinistersList = state.otherCabinets
+    final List<NationalLeader> currentMinistersList = state.otherCabinets.where((m) => (m.firstName + m.lastName).trim().isNotEmpty)
         .map((m) => NationalLeader(
-              title: 'CURRENT MINISTERS',
+              title: 'Cabinet Minister',
               name: '${m.firstName} ${m.lastName}'.trim(),
-              tenure: 'Present',
-              badge: 'Current Minister',
+              tenure: m.tenure,
+              badge: m.badge,
               imageUrl: m.imageUrl,
-              partyLogo: defaultPartyLogo,
+              partyLogo: m.partyLogo,
             ))
         .toList();
 
@@ -231,7 +209,7 @@ class StateInfoPage extends StatelessWidget {
             buildSectionDivider(context, bottomMargin: headerGap),
             _buildLeaderHorizontalSection(
               context,
-              title: 'DEPTY CHIEF MINISTER',
+              title: 'DEPUTY CHIEF MINISTER',
               leaders: deputyCmLeaders,
               showPartyLogo: true,
             ),
@@ -328,7 +306,7 @@ class StateInfoPage extends StatelessWidget {
     final double cardRadius = cardWidth * (20.0 / 280.0);
     final double cardMarginRight = screenWidth * (16.0 / 375.0);
     final double spacingBelowImage = cardWidth * (10.0 / 280.0);
-    final double partyLogoSize = cardWidth * (28.0 / 280.0);
+    final double partyLogoSize = cardWidth * (42.0 / 280.0);
     final double badgeBottom = cardImageHeight * (12.0 / 339.0);
     final double badgeRight = cardWidth * (12.0 / 280.0);
     final double badgeHorizontalPadding = cardWidth * (12.0 / 280.0);
@@ -381,7 +359,7 @@ class StateInfoPage extends StatelessWidget {
                                   leader.imageUrl,
                                   width: cardWidth,
                                   height: cardImageHeight,
-                                  fit: BoxFit.cover,
+                                  fit: BoxFit.contain,
                                 ),
                         ),
                         if (leader.badge.isNotEmpty)
@@ -413,21 +391,13 @@ class StateInfoPage extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        if (showPartyLogo && leader.partyLogo != null && leader.partyLogo!.isNotEmpty) ...[
+                        if (showPartyLogo && !leader.isCabinetMinister && leader.name.trim().isNotEmpty && leader.partyLogo != null && leader.partyLogo!.isNotEmpty) ...[
                           ClipOval(
-                            child: CachedNetworkImage(
-                              imageUrl: leader.partyLogo!,
+                            child: CivicPortrait(
+                              leader.partyLogo!,
                               width: partyLogoSize,
                               height: partyLogoSize,
-                              fit: BoxFit.cover,
-                              placeholder: (_, _) => Container(
-                                color: const Color(0xFFE0E0E0),
-                              ),
-                              errorWidget: (_, _, _) => Icon(
-                                Icons.flag,
-                                size: partyLogoSize * 0.6,
-                                color: const Color(0xFFFE3A31),
-                              ),
+                              fit: BoxFit.contain,
                             ),
                           ),
                           SizedBox(width: cardWidth * (8.0 / 280.0)),

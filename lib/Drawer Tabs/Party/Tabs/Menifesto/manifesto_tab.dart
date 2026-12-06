@@ -283,7 +283,8 @@ class _ManifestoTabState extends State<ManifestoTab> {
           return Center(
             child: Padding(
               padding: EdgeInsets.all(h * 0.1),
-              child: CircularProgressIndicator(color: Colors.black,),
+              child: CircularProgressIndicator( strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),),
             ),
           );
         }
@@ -377,7 +378,8 @@ class _ManifestoTabState extends State<ManifestoTab> {
                         _selectedYear == null) {
                       return const Padding(
                         padding: EdgeInsets.all(20),
-                        child: Center(child: CircularProgressIndicator()),
+                        child: Center(child: CircularProgressIndicator( strokeWidth: 2.5,
+                          color: Color(0xFFFE3A31),)),
                       );
                     }
                     final ManifestoModel manifesto = filteredManifestos[index];

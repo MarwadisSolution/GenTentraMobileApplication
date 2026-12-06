@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'Country_page_data.dart';
+import '../country_page_data.dart';
 
 /// [GEOGRAPHIC TAB PAGE] Responsive Geographic & Administrative Profile Section.
 /// Includes interactive Vector India Map, administrative stats, and geographic overview.
-class CountryGeoPage extends StatelessWidget {
+class CountryGeoPage extends StatefulWidget {
   final CountryModel country;
 
   const CountryGeoPage({
     super.key,
     required this.country,
   });
+
+  @override
+  State<CountryGeoPage> createState() => _CountryGeoPageState();
+}
+
+class _CountryGeoPageState extends State<CountryGeoPage> {
+  bool isExpanded = true;
+  final _toggleKey = GlobalKey();
+
+  void _toggleDescription() {
+    setState(() => isExpanded = !isExpanded);
+    if (isExpanded) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final toggle = _toggleKey.currentContext;
+      if (toggle != null && !isExpanded) {
+        Scrollable.ensureVisible(
+          toggle,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        );
+      }
+    });
+  }
 
   String _formatArea(String? area) {
     if (area != null && area.trim().isNotEmpty) {
@@ -23,7 +45,7 @@ class CountryGeoPage extends StatelessWidget {
     return '-';
   }
 
-  Widget _buildFormattedParagraph(String text, {double fontSize = 15, EdgeInsetsGeometry? padding}) {
+  Widget _buildFormattedParagraph(String text, {int? maxLines, double fontSize = 15, EdgeInsetsGeometry? padding}) {
     final spans = <TextSpan>[];
     final regex = RegExp(r'\*\*(.*?)\*\*');
     int lastMatchEnd = 0;
@@ -68,6 +90,8 @@ class CountryGeoPage extends StatelessWidget {
     }
 
     final richText = RichText(
+      maxLines: maxLines,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
       text: TextSpan(children: spans),
     );
 
@@ -139,6 +163,7 @@ class CountryGeoPage extends StatelessWidget {
     final w = MediaQuery.of(context).size.width;
     final h = MediaQuery.of(context).size.height;
 
+    final country = widget.country;
     // 1. Description: API first
     final String rawDescription = country.geographicDescription?.trim().isNotEmpty == true
         ? country.geographicDescription!.trim()
@@ -146,16 +171,16 @@ class CountryGeoPage extends StatelessWidget {
             ? country.info!.trim()
             : '');
 
-    final List<String> allParagraphs = rawDescription
-        .split(RegExp(r'\n\s*\n'))
-        .where((p) => p.trim().isNotEmpty)
+    final paragraphs = rawDescription.split(RegExp(r'\n+'))
+        .map((paragraph) => paragraph.trim())
+        .where((paragraph) => paragraph.isNotEmpty)
         .toList();
-
-    final List<String> paragraphs = allParagraphs.isNotEmpty
-        ? allParagraphs
-        : rawDescription.split('\n').where((p) => p.trim().isNotEmpty).toList();
-
-    final bool canToggle = paragraphs.length > 2 || rawDescription.length > 250;
+    const previewLength = 250;
+    final canToggle = paragraphs.length > 2 || rawDescription.characters.length > previewLength;
+    final preview = rawDescription.characters.take(previewLength).toString();
+    final visibleParagraphs = isExpanded || !canToggle
+        ? paragraphs
+        : preview.split(RegExp(r'\n+')).where((p) => p.trim().isNotEmpty).take(2).toList();
 
     // 2. Stats values from API
     final String areaValue = _formatArea(country.area);
@@ -166,17 +191,7 @@ class CountryGeoPage extends StatelessWidget {
         ? country.population!.trim()
         : '-';
 
-    // ValueNotifier replaces setState for expand/collapse toggle
-    final expandedNotifier = ValueNotifier<bool>(true);
-
-    return ValueListenableBuilder<bool>(
-      valueListenable: expandedNotifier,
-      builder: (context, isExpanded, _) {
-        final List<String> visibleParagraphs = isExpanded
-            ? paragraphs
-            : (paragraphs.length > 2 ? paragraphs.sublist(0, 2) : paragraphs);
-
-        return Padding(
+    return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: w * 0.05,
         vertical: h * 0.018,
@@ -188,6 +203,7 @@ class CountryGeoPage extends StatelessWidget {
           for (int i = 0; i < visibleParagraphs.length; i++) ...[
             _buildFormattedParagraph(
               visibleParagraphs[i],
+              maxLines: isExpanded ? null : 3,
               fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
             ),
             if (i < visibleParagraphs.length - 1)
@@ -198,9 +214,8 @@ class CountryGeoPage extends StatelessWidget {
           if (canToggle) ...[
             SizedBox(height: h * 0.012),
             GestureDetector(
-              onTap: () {
-                expandedNotifier.value = !expandedNotifier.value;
-              },
+              key: _toggleKey,
+              onTap: _toggleDescription,
               child: Text(
                 isExpanded ? 'SHOW LESS' : 'SHOW MORE',
                 style: TextStyle(
@@ -272,8 +287,7 @@ class CountryGeoPage extends StatelessWidget {
         ],
       ),
     );
-      }, // end ValueListenableBuilder builder
-    );   // end ValueListenableBuilder
+
   }
 }
 

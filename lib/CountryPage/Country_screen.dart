@@ -1,11 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../Favourite/favourite_api.dart';
 import '../Reusable Functions/reusable_functions.dart';
-import 'Country_page_data.dart';
+import 'country_page_data.dart';
 
 class CountryProfileScreen extends StatelessWidget {
   final int countryId;
@@ -56,9 +55,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
   late final TabController _tabController;
   final ValueNotifier<int> _selectedTabIndex = ValueNotifier<int>(0);
   final ValueNotifier<double> _sheetProgress = ValueNotifier<double>(0.0);
-  final ValueNotifier<bool> _showCountryDetails = ValueNotifier<bool>(true);
-  bool _isUserScrolling = false;
-  late final ValueNotifier<Offset?> _draggableFabPosition = ValueNotifier<Offset?>(null);
 
   @override
   void initState() {
@@ -82,8 +78,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
     _tabController.dispose();
     _selectedTabIndex.dispose();
     _sheetProgress.dispose();
-    _showCountryDetails.dispose();
-    _draggableFabPosition.dispose();
     super.dispose();
   }
 
@@ -124,7 +118,8 @@ class _CountryProfileViewState extends State<_CountryProfileView>
               state.country == null) {
             return Center(
               child: CircularProgressIndicator(
-                color: ColorScheme.of(context).onSurface,
+                strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),
               ),
             );
           }
@@ -212,13 +207,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                 : (218.0 / screenHeight).clamp(0.1, 0.85);
 
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double fabSize = screenWidth * (62.0 / 375.0);
-
-    // Initialize FAB position to bottom right with safe area padding
-    _draggableFabPosition.value ??= Offset(
-      screenWidth - fabSize - screenWidth * 0.05,
-      screenHeight - fabSize - MediaQuery.of(context).padding.bottom - screenHeight * 0.06,
-    );
 
     return Stack(
       children: [
@@ -247,35 +235,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
             minChildSize: defaultSheetRatio,
             maxChildSize: 0.9,
             builder: (context, scrollController) {
-              return NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  if (!mounted || notification.depth != 0) {
-                    return false;
-                  }
-
-                  if (notification is ScrollStartNotification) {
-                    _isUserScrolling = notification.dragDetails != null;
-                  }
-
-                  if (notification is ScrollEndNotification) {
-                    _isUserScrolling = false;
-                  }
-
-                  if (notification is UserScrollNotification && _isUserScrolling) {
-                    if (notification.direction == ScrollDirection.reverse) {
-                      if (_showCountryDetails.value) {
-                        _showCountryDetails.value = false;
-                      }
-                    } else if (notification.direction == ScrollDirection.forward) {
-                      if (!_showCountryDetails.value) {
-                        _showCountryDetails.value = true;
-                      }
-                    }
-                  }
-
-                  return false;
-                },
-                child: Container(
+              return Container(
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -295,23 +255,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                                             SliverToBoxAdapter(
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _showCountryDetails,
-                          builder: (context, showDetails, child) {
-                            return AnimatedSize(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOutCubic,
-                              alignment: Alignment.topCenter,
-                              child: ClipRect(
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  heightFactor: showDetails ? 1.0 : 0.0,
-                                  child: child,
-                                ),
-                              ),
-                            );
-                          },
-                          child: Column(
+                        child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               CountryDetailsSection(country: country),
@@ -321,7 +265,6 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                                 color: const Color(0xFFEBEBEB),
                               ),
                             ],
-                          ),
                         ),
                       ),
 
@@ -424,69 +367,18 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                       ),
                     ],
                   ),
-                ),
               );
             },
           ),
         ),
-                ValueListenableBuilder<Offset?>(
-          valueListenable: _draggableFabPosition,
-          builder: (context, pos, child) {
-            if (pos == null) return const SizedBox.shrink();
-            return Positioned(
-              left: pos.dx,
-              top: pos.dy,
-              child: GestureDetector(
-                onPanUpdate: (details) {
-                  final double minX = screenWidth * 0.02;
-                  final double maxX = screenWidth - fabSize - screenWidth * 0.02;
-                  final double minY = MediaQuery.of(context).padding.top + screenHeight * 0.02;
-                  final double maxY = screenHeight - fabSize - MediaQuery.of(context).padding.bottom - screenHeight * 0.02;
-
-                  _draggableFabPosition.value = Offset(
-                    (pos.dx + details.delta.dx).clamp(minX, maxX),
-                    (pos.dy + details.delta.dy).clamp(minY, maxY),
-                  );
-                },
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => StateSelectionScreen(
-                        countryId: country.id > 0 ? country.id : 13,
-                        countryName: country.name.isNotEmpty ? country.name : 'INDIA',
-                      ),
-                    ),
-                  );
-                },
-                child: Container(
-                  width: fabSize,
-                  height: fabSize,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color(0xFFFE3A31),
-                        Color(0xFFFF6B4A),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFE3A31).withValues(alpha: 0.38),
-                        blurRadius: screenWidth * 0.035,
-                        offset: Offset(0, screenHeight * 0.006),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: SvgPicture.asset(
-                      CountryPageData.orangeButtonLogo,
-                      width: fabSize * 0.52,
-                      height: fabSize * 0.52,
-                    ),
-                  ),
+        DraggableProfileButton(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => StateSelectionScreen(
+                  countryId: country.id > 0 ? country.id : 13,
+                  countryName: country.name.isNotEmpty ? country.name : 'INDIA',
                 ),
               ),
             );

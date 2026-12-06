@@ -1,17 +1,30 @@
+import 'StateProfile/Tabs/UrbanCreators/urban_creator_model.dart';
 import '../Drawer Tabs/Party/PoliticianProfile/politician_profile_api.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import '../Login Page/Refresh Token/refresh_token.dart';
 import '../Reusable Functions/reusable_functions.dart';
-import 'Country_model.dart';
-import 'State_item_model.dart';
-import 'State_model.dart';
+import 'country_model.dart';
+import 'StateProfile/state_item_model.dart';
+import 'StateProfile/state_model.dart';
 
 class CountryProfileRepository {
   final Dio _dio;
 
   CountryProfileRepository({Dio? dio}) : _dio = dio ?? apiClient;
+
+  Future<UrbanCreatorPageData> fetchUrbanCreators(int stateId, int page) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '$api/api/v1/civic/urban-creators/states/$stateId',
+      queryParameters: {'page': page, 'size': 20},
+    );
+    final body = response.data;
+    if (body == null || body['success'] != true) {
+      throw const FormatException('Unable to load urban creators');
+    }
+    return UrbanCreatorPageData.fromJson(body['data'] as Map<String, dynamic>);
+  }
 
   /// [FETCH COUNTRY PROFILE] `GET /api/v1/civic/countries/{id}`
   /// Directly fetches the specific country profile by ID.
@@ -79,10 +92,6 @@ class CountryProfileRepository {
     unionTerritories: 8,
     statesCount: '28',
     population: '1.4B',
-    president: 'Droupadi Murmu',
-    primeMinister: 'Shri Narendra Modi',
-    defenceMinister: 'Shri Rajnath Singh',
-    homeMinister: 'Shri Amit Shah',
     independenceDay: '1947-08-15',
     nationalAnthem: 'Jana Gana Mana',
     info: 'officially the Republic of India, is a country in South Asia. It is the seventh-largest country by area; the most populous country since 2023; and, since its independence in 1947, the world\'s most populous democracy.',
@@ -136,10 +145,15 @@ class CountryProfileRepository {
       } catch (_) {}
     }
 
-    if (countryMap['govPosts'] is! List || (countryMap['govPosts'] as List).isEmpty) {
+    final hasEmbeddedPosts = countryMap['govPosts'] is List && (countryMap['govPosts'] as List).isNotEmpty;
+    if (!hasEmbeddedPosts || country.leaders.any((l) => !l.isCabinetMinister && l.name.isNotEmpty && l.partyLogo == null)) {
     try {
       final posts = await _fetchGovPosts(countryId: country.id);
-      country = country.copyWith(leaders: _mergePosts(country.leaders, posts));
+      final embeddedIds = country.leaders.map((leader) => leader.postId).whereType<int>().toSet();
+      final matchingPosts = hasEmbeddedPosts
+          ? posts.where((post) => embeddedIds.contains(post.postId)).toList()
+          : posts;
+      country = country.copyWith(leaders: _mergePosts(country.leaders, matchingPosts));
     } on DioException catch (error) {
       debugPrint('Could not load country government posts: ${error.type}');
     }
@@ -246,12 +260,30 @@ class CountryProfileRepository {
               : existing.title == post.title && existing.name == post.name && existing.tenure == post.tenure);
       if (index < 0) {
         merged.add(post);
-      } else if (merged[index].imageUrl.isEmpty && post.imageUrl.isNotEmpty) {
+      } else {
         final original = merged[index];
+        final status = post.isCurrent ?? original.isCurrent;
+        var tenure = post.tenure.isEmpty ||
+                (post.isCurrent == null && original.tenure.isNotEmpty)
+            ? original.tenure
+            : post.tenure;
+        if (status == true) {
+          final year = RegExp(r'^\d{4}');
+          final start = year.firstMatch(tenure) ?? year.firstMatch(original.tenure) ??
+              year.firstMatch(post.tenure);
+          tenure = start == null ? 'Present' : '${start.group(0)} - Present';
+        } else if (status == false && post.tenure.isEmpty) {
+          tenure = tenure.replaceFirst(RegExp(r'( - )?Present$'), '');
+        }
         merged[index] = NationalLeader(
-          postId: post.postId, title: original.title, name: original.name,
-          tenure: original.tenure, badge: original.badge, partyLogo: original.partyLogo,
-          imageUrl: post.imageUrl,
+          postId: post.postId ?? original.postId,
+          title: original.title.isEmpty ? post.title : original.title,
+          name: original.name.isEmpty ? post.name : original.name,
+          isCurrent: status,
+          tenure: tenure,
+          badge: post.isCurrent == null ? original.badge : post.badge,
+          partyLogo: original.partyLogo ?? post.partyLogo,
+          imageUrl: original.imageUrl.isNotEmpty ? original.imageUrl : post.imageUrl,
         );
       }
     }
@@ -260,10 +292,11 @@ class CountryProfileRepository {
 
   Future<List<NationalLeader>> _fetchGovPosts({int? countryId, int? stateId}) async {
     final leaders = <NationalLeader>[];
+    final partySymbols = <int, String?>{};
     for (var page = 0; ; page++) {
       final response = await _dio.get('$api/api/v1/civic/gov-posts', queryParameters: {
-        if (countryId != null) 'countryId': countryId,
-        if (stateId != null) 'stateId': stateId,
+        'countryId': ?countryId,
+        'stateId': ?stateId,
         'page': page,
       });
       final data = response.data['data'];
@@ -272,11 +305,17 @@ class CountryProfileRepository {
       for (final item in items.whereType<Map>()) {
         var post = Map<String, dynamic>.from(item);
         // Search returns career rows. The post detail contains the holder portrait.
-        if (NationalLeader.fromJson(post).imageUrl.isEmpty && post['id'] != null) {
+        final summary = NationalLeader.fromJson(post);
+        if ((summary.imageUrl.isEmpty || summary.partyLogo == null) && post['id'] != null) {
           try {
             final detail = await _dio.get('$api/api/v1/civic/gov-posts/${post['id']}');
             final fields = detail.data['data'];
-            if (fields is Map) post.addAll(Map<String, dynamic>.from(fields));
+            if (fields is Map) {
+              post.addAll(Map<String, dynamic>.from(fields));
+              final detail = NationalLeader.fromJson(post);
+              if (detail.imageUrl.isEmpty) post['holderImageUrl'] = summary.imageUrl;
+              if (detail.partyLogo == null) post['partyLogo'] = summary.partyLogo;
+            }
           } on DioException {
             // Keep the career row when its detail request fails.
           }
@@ -285,10 +324,25 @@ class CountryProfileRepository {
         if (jurisdiction != null && stateId == null && jurisdiction != 'NATIONAL') continue;
         if (stateId != null && post['stateId'] != null && post['stateId'] != stateId) continue;
         final holderId = int.tryParse('${post['holderPoliticianId']}');
-        if (holderId != null && NationalLeader.fromJson(post).imageUrl.isEmpty) {
+        final partyId = int.tryParse('${post['partyId']}');
+        if (partyId != null && NationalLeader.fromJson(post).partyLogo == null) {
+          if (!partySymbols.containsKey(partyId)) {
+            try {
+              final response = await _dio.get('$api/api/v1/profile/parties/$partyId');
+              final symbol = response.data['data']?['partySymbolUrl'];
+              partySymbols[partyId] = symbol is String ? symbol.trim() : null;
+            } on DioException {
+              // Fall back to the holder profile when party data is unavailable.
+            }
+          }
+          post['partyLogo'] = partySymbols[partyId];
+        }
+        final leader = NationalLeader.fromJson(post);
+        if (holderId != null && (leader.imageUrl.isEmpty || leader.partyLogo == null)) {
           try {
             final profile = await PoliticianProfileRepository(dio: _dio).fetchPoliticianProfile(holderId);
-            post['holderImageUrl'] = profile.photoUrl;
+            if (leader.imageUrl.isEmpty) post['holderImageUrl'] = profile.photoUrl;
+            if (leader.partyLogo == null) post['partyLogo'] = profile.party?.imageUrl;
           } on Exception {
             // The office and holder still belong in Info when a profile is unavailable.
           }

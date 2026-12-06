@@ -673,7 +673,8 @@ class _PoliticianProfileViewState extends State<_PoliticianProfileView>
               child: Padding(
                 padding: const EdgeInsets.all(30),
                 child: CircularProgressIndicator(
-                  color: ColorScheme.of(context).onSurface,
+                  strokeWidth: 2.5,
+                  color: Color(0xFFFE3A31),
                 ),
               ),
             ),
@@ -1210,8 +1211,8 @@ class _PoliticianProfileViewState extends State<_PoliticianProfileView>
                                   width: 16,
                                   height: 16,
                                   child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                    color: Color(0xFFFE3A31),
                                   ),
                                 )
                               : Text(

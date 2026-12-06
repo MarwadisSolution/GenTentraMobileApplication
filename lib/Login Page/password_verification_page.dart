@@ -219,8 +219,8 @@ class _PasswordVerificationPageState extends State<PasswordVerificationPage> {
                                                 height:  MediaQuery.of(context).size.width*0.06,
                                                 width:   MediaQuery.of(context).size.width*0.06,
                                                 child: CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  valueColor: AlwaysStoppedAnimation<Color>(ColorScheme.of(context).surface),
+                                                  strokeWidth: 2.5,
+                                                  color: Color(0xFFFE3A31),
                                                 ),
                                               )
                                               :Row(

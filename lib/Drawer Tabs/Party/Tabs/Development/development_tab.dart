@@ -15,7 +15,6 @@ import '../../../../Reusable Functions/reusable_functions.dart';
 import '../../party_page_data.dart';
 
 import '../../reusable_functions.dart';
-import '../Event Tab/event_modal.dart';
 import '../Feed Tab/functions.dart';
 import '../Feed Tab/reusable_functions.dart';
 import 'adding_development.dart';
@@ -150,7 +149,8 @@ class _DevelopmentTabState extends State<DevelopmentTab> {
       height: w * 0.1,
       child: state.isLoadingYears
           ? const Center(
-        child: CircularProgressIndicator(),
+        child: CircularProgressIndicator( strokeWidth: 2.5,
+          color: Color(0xFFFE3A31),),
       )
           : ListView.builder(
         scrollDirection: Axis.horizontal,
@@ -240,7 +240,8 @@ void _cancelViewTimer(int postId){
           return Padding(
             padding: EdgeInsets.only(top: h * 0.1),
             child: const Center(
-              child: CircularProgressIndicator(color: Colors.black),
+              child: CircularProgressIndicator( strokeWidth: 2.5,
+                color: Color(0xFFFE3A31),),
             ),
           );
         }
@@ -286,7 +287,8 @@ void _cancelViewTimer(int postId){
                       padding: EdgeInsets.symmetric(vertical: 20),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: ColorScheme.of(context).onSurface,
+                          strokeWidth: 2.5,
+                          color: Color(0xFFFE3A31),
                         ),
                       ),
                     );

@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Development/development_bloc.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Development/development_model.dart';
@@ -16,7 +15,6 @@ import '../../../../Reusable Functions/sliver_app_bar_reusable.dart';
 import '../../party_page_data.dart';
 import '../../reusable_functions.dart';
 import '../Event Tab/event_modal.dart';
-import '../Event Tab/reusable_functions.dart';
 import '../Feed Tab/reusable_functions.dart';
 import '../Feed Tab/reusable_media_grid.dart';
 import 'development_apis.dart';
@@ -675,10 +673,8 @@ CustomTextField(controller: toController, labelText: "To year",isRequired: true,
                                                     width: 22,
                                                     child:
                                                     CircularProgressIndicator(
-                                                      strokeWidth:
-                                                      2.5,
-                                                      color: Colors
-                                                          .white,
+                                                      strokeWidth: 2.5,
+                                                      color: Color(0xFFFE3A31),
                                                     ),
                                                   )
                                                       : Row(

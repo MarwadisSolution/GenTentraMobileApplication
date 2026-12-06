@@ -348,8 +348,8 @@ class _FullEventDescState extends State<FullEventDesc> {
                         width: 24,
                         height: 24,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.black,
+                          strokeWidth: 2.5,
+                          color: Color(0xFFFE3A31),
                         ),
                       ),
                     );

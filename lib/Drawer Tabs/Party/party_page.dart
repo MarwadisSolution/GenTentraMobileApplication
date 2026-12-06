@@ -139,8 +139,8 @@ Future<void>_openParty(dynamic party)async{
                                         if(state is PartyLoading || state is PartyInitial){
                                           return Center(
                                             child: CircularProgressIndicator(
-                                              color: ColorScheme.of(context)
-                                                  .onSurface,
+                                              strokeWidth: 2.5,
+                                              color: Color(0xFFFE3A31),
                                             ),
                                           );
                                         }
@@ -176,7 +176,10 @@ Future<void>_openParty(dynamic party)async{
                                                     if (index >= parties.length) {
                                                       return  Center(
                                                         child:
-                                                        CircularProgressIndicator(color: ColorScheme.of(context).onSurface,),
+                                                        CircularProgressIndicator(
+                                                          strokeWidth: 2.5,
+                                                          color: Color(0xFFFE3A31),
+                                                        ),
                                                       );
                                                     }
                                                     final party = parties[index];
@@ -253,7 +256,8 @@ Future<void>_openParty(dynamic party)async{
               color: ColorScheme.of(context).onSurface.withValues(alpha: 0.2),
               child: Center(
                 child: CircularProgressIndicator(
-                  color:  ColorScheme.of(context).onSurface,
+                  strokeWidth: 2.5,
+                  color: Color(0xFFFE3A31),
                 ),
               ),
             ),
