@@ -8,42 +8,30 @@ import 'country_page_data.dart';
 
 class CountryProfileScreen extends StatelessWidget {
   final int countryId;
-  final String? countryName;
 
   const CountryProfileScreen({
     super.key,
-    int? countryId,
-    int? politicianId,
-    String? countryName,
-    String? name,
-    String? photoUrl,
-  })  : countryId = countryId ?? politicianId ?? 13,
-        countryName = countryName ?? name;
+    required this.countryId,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<CountryProfileBloc>(
       create: (context) => CountryProfileBloc(
         repository: CountryProfileRepository(),
-      )..add(FetchCountryProfileEvent(countryId,0,"Country")),///----State is zero because I want to have country details
+      )..add(FetchCountryProfileEvent(countryId)),
       child: _CountryProfileView(
         countryId: countryId,
-        initialName: countryName,
       ),
     );
   }
 }
 
-// Aliases for compatibility
-typedef PoliticianProfileScreen = CountryProfileScreen;
-
 class _CountryProfileView extends StatefulWidget {
   final int countryId;
-  final String? initialName;
 
   const _CountryProfileView({
     required this.countryId,
-    this.initialName,
   });
 
   @override
@@ -105,7 +93,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                   textColor: Colors.white,
                   onPressed: () {
                     context.read<CountryProfileBloc>().add(
-                          FetchCountryProfileEvent(widget.countryId,0,"Country"),
+                          FetchCountryProfileEvent(widget.countryId),
                         );
                   },
                 ),
@@ -161,7 +149,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                     ElevatedButton(
                       onPressed: () {
                         context.read<CountryProfileBloc>().add(
-                              FetchCountryProfileEvent(widget.countryId,0,"country"),
+                              FetchCountryProfileEvent(widget.countryId),
                             );
                       },
                       style: ElevatedButton.styleFrom(
@@ -183,12 +171,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
             );
           }
 
-                    if (state.country != null) {
-            return _buildLoadedContent(state.country!, screenHeight);
-          }
-
-                    if (state.status == CountryProfileStatus.failure &&
-              state.country != null) {
+          if (state.country != null) {
             return _buildLoadedContent(state.country!, screenHeight);
           }
 
@@ -285,12 +268,12 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                             ),
                             isScrollable: true,
                             labelStyle: TextStyle(
-                              fontSize: (screenWidth * (14.0 / 375.0)).clamp(13.0, 15.0),
+                              fontSize: screenWidth * (14.0 / 375.0),
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.25,
                             ),
                             unselectedLabelStyle: TextStyle(
-                              fontSize: (screenWidth * (14.0 / 375.0)).clamp(13.0, 15.0),
+                              fontSize: screenWidth * (14.0 / 375.0),
                               fontWeight: FontWeight.w400,
                               letterSpacing: 0.25,
                             ),
@@ -377,8 +360,8 @@ class _CountryProfileViewState extends State<_CountryProfileView>
               context,
               MaterialPageRoute(
                 builder: (_) => StateSelectionScreen(
-                  countryId: country.id > 0 ? country.id : 13,
-                  countryName: country.name.isNotEmpty ? country.name : 'INDIA',
+                  countryId: country.id,
+                  countryName: country.name,
                 ),
               ),
             );
@@ -638,7 +621,8 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
   }
 
   Future<void> _loadFavouriteStatus() async {
-    final int id = widget.country.id > 0 ? widget.country.id : 1;
+    final int id = widget.country.id;
+    if (id <= 0) return;
     try {
       final favouriteIds =
           await _favouriteApi.getFavouritePartyIds("COUNTRY");
@@ -653,7 +637,8 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
   }
 
   Future<void> _toggleFavourite() async {
-    final int id = widget.country.id > 0 ? widget.country.id : 1;
+    final int id = widget.country.id;
+    if (id <= 0) return;
 
     // Instant optimistic toggle matching Party & Leadership pages
     final bool newFavorite = !favorite;
@@ -677,35 +662,15 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
-    final String countryTitle = widget.country.name.trim().isNotEmpty
-        ? widget.country.name.trim()
-        : 'Country';
+    final String countryTitle = widget.country.name.trim();
 
-    final String capitalText = widget.country.capital != null &&
-            widget.country.capital!.trim().isNotEmpty
-        ? widget.country.capital!.trim()
-        : '-';
+    final String capitalText = widget.country.capital?.trim() ?? '';
 
-    final bool isState = widget.country.registrationCode != null &&
-        widget.country.registrationCode!.trim().isNotEmpty &&
-        widget.country.registrationCode != 'IND' &&
-        widget.country.registrationCode != 'IN';
-
-    final String statesValue = widget.country.statesCount?.trim().isNotEmpty == true
-        ? widget.country.statesCount!.trim()
-        : '-';
+    final String statesValue = widget.country.statesCount?.trim() ?? '';
 
     final String utValue = widget.country.unionTerritories != null
         ? widget.country.unionTerritories!.toString().padLeft(2, '0')
-        : '-';
-
-    final String stateCodeValue = widget.country.numericCode != null
-        ? widget.country.numericCode.toString()
-        : '-';
-
-    final String regCodeValue = widget.country.registrationCode?.trim().isNotEmpty == true
-        ? widget.country.registrationCode!.trim()
-        : '-';
+        : '';
 
     return Container(
       padding: EdgeInsets.only(
@@ -729,7 +694,7 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
                 child: Text(
                   countryTitle,
                   style: TextStyle(
-                    fontSize: (w * 0.052).clamp(18.0, 22.0),
+                    fontSize: w * 0.052,
                     fontWeight: FontWeight.w800,
                     color: const Color(0xFF1E1E1E),
                     letterSpacing: 0.2,
@@ -758,177 +723,88 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
               ),
             ],
           ),
-          SizedBox(height: h * 0.005),
-          Text(
-            "Capital City - $capitalText",
-            style: TextStyle(
-              fontSize: (w * (14.0 / 375.0)).clamp(13.0, 15.0),
-              fontWeight: FontWeight.w400,
-              color: const Color(0xFF666666),
-              letterSpacing: 0.2,
+          if (capitalText.isNotEmpty) ...[
+            SizedBox(height: h * 0.005),
+            Text(
+              "Capital City - $capitalText",
+              style: TextStyle(
+                fontSize: w * (14.0 / 375.0),
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF666666),
+                letterSpacing: 0.2,
+              ),
             ),
-          ),
-          SizedBox(height: h * 0.018),
+          ],
+          if (statesValue.isNotEmpty || utValue.isNotEmpty) ...[
+            SizedBox(height: h * 0.018),
 
-          // Stats Row: DISTRICTS/STATES, STATE CODE/UT, REGISTRATION with vertical separators
-          if (isState)
+            // Stats Row: STATES, UNION TERRITORIES with vertical separator
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // Districts
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'DISTRICTS',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
+                if (statesValue.isNotEmpty)
+                  // States
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        CountryPageData.states,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: w * (11.0 / 375.0),
+                          letterSpacing: 0.22,
+                          color: const Color(0xFF666666),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      statesValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
+                      SizedBox(height: h * 0.003),
+                      Text(
+                        statesValue,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: w * (24.0 / 375.0),
+                          letterSpacing: 0.3,
+                          color: const Color(0xFF333333),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.045,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-                ),
-                // State Code
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'STATE CODE',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
+                    ],
+                  ),
+                if (statesValue.isNotEmpty && utValue.isNotEmpty)
+                  // Thin vertical divider line
+                  Container(
+                    height: h * 0.052,
+                    width: w * 0.003,
+                    color: const Color(0xFFE0E0E0),
+                    margin: EdgeInsets.symmetric(horizontal: w * 0.07),
+                  ),
+                if (utValue.isNotEmpty)
+                  // Union Territories
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        CountryPageData.unionTerritories,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: w * (11.0 / 375.0),
+                          letterSpacing: 0.22,
+                          color: const Color(0xFF666666),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      stateCodeValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
+                      SizedBox(height: h * 0.003),
+                      Text(
+                        utValue,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: w * (24.0 / 375.0),
+                          letterSpacing: 0.3,
+                          color: const Color(0xFF333333),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.045,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-                ),
-                // Registration
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'REGISTRATION',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      regCodeValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // States
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      CountryPageData.states,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      statesValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
-                // Thin vertical divider line
-                Container(
-                  height: h * 0.052,
-                  width: w * 0.003,
-                  color: const Color(0xFFE0E0E0),
-                  margin: EdgeInsets.symmetric(horizontal: w * 0.07),
-                ),
-                // Union Territories
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      CountryPageData.unionTerritories,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                        letterSpacing: 0.22,
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    SizedBox(height: h * 0.003),
-                    Text(
-                      utValue,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                        letterSpacing: 0.3,
-                        color: const Color(0xFF333333),
-                      ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
+          ],
         ],
       ),
     );

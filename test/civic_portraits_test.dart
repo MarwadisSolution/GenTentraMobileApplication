@@ -297,4 +297,27 @@ void main() {
       expect(state.leaders.single.imageUrl, '/media/holder.jpg');
     },
   );
+
+  test('fetchCountryProfile throws when API fails without hardcoded fallback', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          handler.reject(
+            DioException(
+              requestOptions: request,
+              type: DioExceptionType.connectionError,
+              message: 'Network error',
+            ),
+          );
+        },
+      ),
+    );
+    await expectLater(
+      CountryProfileRepository(dio: dio).fetchCountryProfile(
+        countryId: 13,
+      ),
+      throwsA(isA<Exception>()),
+    );
+  });
 }

@@ -44,14 +44,12 @@ class CountryPageData {
   static Future<T?> navigateTo<T>(
     BuildContext context, {
     required int countryId,
-    String? name,
   }) {
     return Navigator.push<T>(
       context,
       MaterialPageRoute(
         builder: (_) => CountryProfileScreen(
           countryId: countryId,
-          countryName: name,
         ),
       ),
     );

@@ -28,8 +28,9 @@ class CountryProfileBloc
     );
 
     try {
-      final country = await repository.fetchCountryProfile
-        (countryId: event.countryId, stateId: event.stateId, fromWhichPage:event.fromWhichPage);
+      final country = await repository.fetchCountryProfile(
+        countryId: event.countryId,
+      );
       emit(
         state.copyWith(
           status: CountryProfileStatus.success,
@@ -54,9 +55,8 @@ class CountryProfileBloc
   ) async {
     try {
       final country = await repository.fetchCountryProfile(
-          countryId:event.countryId,
-          stateId: event.stateId,
-          fromWhichPage: event.fromWhichPage);
+        countryId: event.countryId,
+      );
       emit(
         state.copyWith(
           status: CountryProfileStatus.success,

@@ -25,10 +25,7 @@ class CountryPlacesToVisitPage extends StatelessWidget {
         country.placesToVisit?.places ?? [];
 
     final String introText =
-        (country.placesToVisit?.description?.trim().isNotEmpty ==
-                true)
-            ? country.placesToVisit!.description!.trim()
-            : 'Here are a few iconic places you simply must experience.';
+        country.placesToVisit?.description?.trim() ?? '';
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -38,18 +35,20 @@ class CountryPlacesToVisitPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Intro text
-          Text(
-            introText,
-            style: TextStyle(
-              fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF1E1E1E),
-              height: 1.5,
+          if (introText.isNotEmpty) ...[
+            // Intro text
+            Text(
+              introText,
+              style: TextStyle(
+                fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
+                fontWeight: FontWeight.w500,
+                color: const Color(0xFF1E1E1E),
+                height: 1.5,
+              ),
             ),
-          ),
 
-          SizedBox(height: h * 0.022),
+            SizedBox(height: h * 0.022),
+          ],
 
           // Empty state
           if (places.isEmpty)

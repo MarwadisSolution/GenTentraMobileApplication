@@ -25,6 +25,25 @@ class _UrbanCreatorsPageState extends State<UrbanCreatorsPage> {
   String? city;
   int nextPage = 0;
   bool loading = false, failed = false, hasNext = true, started = false;
+  ScrollPosition? scrollPosition;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scrollPosition?.removeListener(loadNearEnd);
+    scrollPosition = Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    scrollPosition?.addListener(loadNearEnd);
+  }
+
+  void loadNearEnd() {
+    if (widget.active && !failed && scrollPosition!.extentAfter < 200) load();
+  }
+
+  @override
+  void dispose() {
+    scrollPosition?.removeListener(loadNearEnd);
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -35,7 +54,7 @@ class _UrbanCreatorsPageState extends State<UrbanCreatorsPage> {
   @override
   void didUpdateWidget(UrbanCreatorsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.active && !started) load();
+    if (widget.active && (!started || (!oldWidget.active && failed))) load();
   }
 
   Future<void> load() async {
@@ -59,6 +78,11 @@ class _UrbanCreatorsPageState extends State<UrbanCreatorsPage> {
         hasNext = data.hasNext;
         loading = false;
       });
+      if (hasNext && scrollPosition != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && scrollPosition?.hasContentDimensions == true) loadNearEnd();
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -155,11 +179,8 @@ class _UrbanCreatorsPageState extends State<UrbanCreatorsPage> {
             if (loading)
                Center(child: CircularProgressIndicator(  strokeWidth: 2.5,
                  color: Color(0xFFFE3A31),))
-            else if (failed) ...[
-              const Center(child: Text('Unable to load urban creators.')),
-              TextButton(onPressed: load, child: const Text('Retry')),
-            ] else if (hasNext)
-              TextButton(onPressed: load, child: const Text('Load more'))
+            else if (failed)
+              const Center(child: Text('Unable to load urban creators.'))
             else if (creators.isEmpty)
               const Center(child: Text('No urban creators available.')),
           ],

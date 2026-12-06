@@ -36,7 +36,3 @@ class CountryProfileState {
     );
   }
 }
-
-// Aliases for compatibility
-typedef PoliticianProfileStatus = CountryProfileStatus;
-typedef PoliticianProfileState = CountryProfileState;

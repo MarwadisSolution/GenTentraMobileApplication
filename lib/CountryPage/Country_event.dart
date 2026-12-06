@@ -8,20 +8,11 @@ abstract class CountryProfileEvent {
 /// [EVENT] Dispatched to trigger initial loading or retry of a country profile.
 class FetchCountryProfileEvent extends CountryProfileEvent {
   final int countryId;
-  final int stateId;
-  final String fromWhichPage;
-  const FetchCountryProfileEvent(this.countryId, this.stateId, this.fromWhichPage);
+  const FetchCountryProfileEvent(this.countryId);
 }
 
 /// [EVENT] Dispatched on pull-to-refresh to update existing country profile data.
 class RefreshCountryProfileEvent extends CountryProfileEvent {
   final int countryId;
-  final int stateId;
-  final String fromWhichPage;
-  const RefreshCountryProfileEvent(this.countryId,this.stateId, this.fromWhichPage);
+  const RefreshCountryProfileEvent(this.countryId);
 }
-
-// Aliases for compatibility
-typedef PoliticianProfileEvent = CountryProfileEvent;
-typedef FetchPoliticianProfileEvent = FetchCountryProfileEvent;
-typedef RefreshPoliticianProfileEvent = RefreshCountryProfileEvent;
