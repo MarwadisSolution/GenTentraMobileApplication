@@ -309,7 +309,6 @@ class _OtpPageState extends State<OtpPage> {
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.5,
                                         color: Color(0xFFFE3A31),
-                                        ),
                                       ),
                                     )
                                   else ...[
