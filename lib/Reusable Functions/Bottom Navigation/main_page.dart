@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../ElectionPage/ElectionPage.dart';
 import '../../Favourite/favourite_page.dart';
 import '../../Home Page/home_page.dart';
 import '../Drawer/drawer.dart';
@@ -22,12 +23,12 @@ class MainPage extends StatelessWidget {
         builder: (context, state) {
           return IndexedStack(
             index: state.selectedIndex,
-            children:  [
-              HomePage(  scaffoldKey: scaffoldKey,),
-              FavouritePage(scaffoldKey: scaffoldKey,),
-              // ChatPage(),
-              // CalendarPage(),
-              // InboxPage(),
+            children: [
+              HomePage(scaffoldKey: scaffoldKey),
+              FavouritePage(scaffoldKey: scaffoldKey),
+              const SizedBox.shrink(),
+              const SizedBox.shrink(),
+              ElectionPage(scaffoldKey: scaffoldKey),
             ],
           );
         },

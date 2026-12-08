@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../Favourite/favourite_api.dart';
 import '../country_page_data.dart';
-import 'Tabs/UrbanCreators/urban_creators_page.dart';
 
 class StateProfileScreen extends StatelessWidget {
   final int stateId;

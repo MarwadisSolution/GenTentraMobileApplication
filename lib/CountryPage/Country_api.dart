@@ -95,45 +95,44 @@ class CountryProfileRepository {
     final countryMap = Map<String, dynamic>.from(rawData);
     CountryModel country = CountryModel.fromJson(countryMap);
 
-    // Fetch symbols separately if not embedded in the country detail response
-    if (country.symbols.isEmpty) {
-      try {
-        final fetchedSymbols = await fetchCountrySymbols(country.id);
-        if (fetchedSymbols.isNotEmpty) {
-          country = country.copyWith(symbols: fetchedSymbols);
-        }
-      } catch (_) {}
+    final hasEmbeddedPosts = countryMap['govPosts'] is List && (countryMap['govPosts'] as List).isNotEmpty;
+    final needsSymbols = country.symbols.isEmpty;
+    final needsPosts = !hasEmbeddedPosts ||
+        country.leaders.any((l) => !l.isCabinetMinister && l.name.isNotEmpty && l.partyLogo == null);
+    final needsPlaces = country.placesToVisit == null || country.placesToVisit!.places.isEmpty;
+
+    final (fetchedSymbols, posts, fetchedPlaces) = await (
+      needsSymbols
+          ? fetchCountrySymbols(country.id).catchError((_) => <SymbolView>[])
+          : Future.value(const <SymbolView>[]),
+      needsPosts
+          ? _loadGovPostsSafely(countryId: country.id, label: 'country')
+          : Future<List<NationalLeader>?>.value(null),
+      needsPlaces
+          ? fetchCountryPlaces(country.id).catchError((_) => <PlaceView>[])
+          : Future.value(const <PlaceView>[]),
+    ).wait;
+
+    if (fetchedSymbols.isNotEmpty) {
+      country = country.copyWith(symbols: fetchedSymbols);
     }
 
-    final hasEmbeddedPosts = countryMap['govPosts'] is List && (countryMap['govPosts'] as List).isNotEmpty;
-    if (!hasEmbeddedPosts || country.leaders.any((l) => !l.isCabinetMinister && l.name.isNotEmpty && l.partyLogo == null)) {
-    try {
-      final posts = await _fetchGovPosts(countryId: country.id);
+    if (posts != null) {
       final embeddedIds = country.leaders.map((leader) => leader.postId).whereType<int>().toSet();
       final matchingPosts = hasEmbeddedPosts
           ? posts.where((post) => embeddedIds.contains(post.postId)).toList()
           : posts;
       country = country.copyWith(leaders: _mergePosts(country.leaders, matchingPosts));
-    } on DioException catch (error) {
-      debugPrint('Could not load country government posts: ${error.type}');
     }
 
-    }
-
-    // Fetch places separately if not embedded in placesToVisit
-    if (country.placesToVisit == null || country.placesToVisit!.places.isEmpty) {
-      try {
-        final fetchedPlaces = await fetchCountryPlaces(country.id);
-        if (fetchedPlaces.isNotEmpty) {
-          country = country.copyWith(
-            placesToVisit: PlacesToVisit(
-              description: country.placesToVisit?.description,
-              showDetails: country.placesToVisit?.showDetails ?? true,
-              places: fetchedPlaces,
-            ),
-          );
-        }
-      } catch (_) {}
+    if (fetchedPlaces.isNotEmpty) {
+      country = country.copyWith(
+        placesToVisit: PlacesToVisit(
+          description: country.placesToVisit?.description,
+          showDetails: country.placesToVisit?.showDetails ?? true,
+          places: fetchedPlaces,
+        ),
+      );
     }
 
     return country;
@@ -250,65 +249,131 @@ class CountryProfileRepository {
     return merged;
   }
 
+  Future<List<NationalLeader>?> _loadGovPostsSafely({
+    int? countryId,
+    int? stateId,
+    required String label,
+  }) async {
+    try {
+      return await _fetchGovPosts(countryId: countryId, stateId: stateId);
+    } on DioException catch (error) {
+      debugPrint('Could not load $label government posts: ${error.type}');
+      return null;
+    }
+  }
+
+  Future<NationalLeader?> _enrichGovPostItem(
+    Map<dynamic, dynamic> rawItem, {
+    required int? stateId,
+    required Map<int, Future<String?>> partySymbolFutures,
+    required Map<int, Future<({String? photoUrl, String? partyLogo})?>> politicianFutures,
+  }) async {
+    final post = Map<String, dynamic>.from(rawItem);
+    final jurisdiction = post['jurisdiction']?.toString().toUpperCase();
+    if (jurisdiction != null && stateId == null && jurisdiction != 'NATIONAL') {
+      return null;
+    }
+    if (stateId != null && jurisdiction == 'NATIONAL') {
+      return null;
+    }
+    final itemStateId = int.tryParse('${post['stateId']}');
+    if (stateId != null && itemStateId != null && itemStateId != stateId) {
+      return null;
+    }
+
+    final summary = NationalLeader.fromJson(post);
+    final hasBulkPortrait = post.containsKey('holderImageUrl') ||
+        (post['holder'] is Map && (post['holder'] as Map).containsKey('avatarUrl'));
+    final hasBulkPartyLogo = post.containsKey('partySymbolUrl') ||
+        post.containsKey('partyLogoUrl') ||
+        post.containsKey('partyLogo') ||
+        (post['party'] is Map && (post['party'] as Map).containsKey('symbolUrl'));
+
+    // Only call detail endpoint for legacy summary rows missing bulk portrait/party fields.
+    if (((summary.imageUrl.isEmpty && !hasBulkPortrait) ||
+            (summary.partyLogo == null && !hasBulkPartyLogo)) &&
+        post['id'] != null) {
+      try {
+        final detail = await _dio.get('$api/api/v1/civic/gov-posts/${post['id']}');
+        final fields = detail.data['data'];
+        if (fields is Map) {
+          post.addAll(Map<String, dynamic>.from(fields));
+          final merged = NationalLeader.fromJson(post);
+          if (merged.imageUrl.isEmpty && summary.imageUrl.isNotEmpty) {
+            post['holderImageUrl'] = summary.imageUrl;
+          }
+          if (merged.partyLogo == null && summary.partyLogo != null) {
+            post['partyLogo'] = summary.partyLogo;
+          }
+        }
+      } on DioException {
+        // Keep the career row when its detail request fails.
+      }
+    }
+
+    final holderId = int.tryParse('${post['holderPoliticianId']}');
+    final partyId = int.tryParse('${post['partyId']}');
+    if (partyId != null && NationalLeader.fromJson(post).partyLogo == null && !hasBulkPartyLogo) {
+      post['partyLogo'] = await partySymbolFutures.putIfAbsent(partyId, () async {
+        try {
+          final response = await _dio.get('$api/api/v1/profile/parties/$partyId');
+          final symbol = response.data['data']?['partySymbolUrl'];
+          return symbol is String ? symbol.trim() : null;
+        } on DioException {
+          return null;
+        }
+      });
+    }
+
+    final leader = NationalLeader.fromJson(post);
+    final needsPortrait = leader.imageUrl.isEmpty && !hasBulkPortrait;
+    final needsParty = leader.partyLogo == null && !hasBulkPartyLogo;
+    if (holderId != null && (needsPortrait || needsParty)) {
+      final profile = await politicianFutures.putIfAbsent(holderId, () async {
+        try {
+          final fetched = await PoliticianProfileRepository(dio: _dio).fetchPoliticianProfile(holderId);
+          return (photoUrl: fetched.photoUrl, partyLogo: fetched.party?.imageUrl);
+        } on Exception {
+          return null;
+        }
+      });
+      if (profile != null) {
+        if (leader.imageUrl.isEmpty) post['holderImageUrl'] = profile.photoUrl;
+        if (leader.partyLogo == null) post['partyLogo'] = profile.partyLogo;
+      }
+    }
+
+    return NationalLeader.fromJson(post);
+  }
+
   Future<List<NationalLeader>> _fetchGovPosts({int? countryId, int? stateId}) async {
     final leaders = <NationalLeader>[];
-    final partySymbols = <int, String?>{};
+    final partySymbolFutures = <int, Future<String?>>{};
+    final politicianFutures = <int, Future<({String? photoUrl, String? partyLogo})?>>{};
     for (var page = 0; ; page++) {
       final response = await _dio.get('$api/api/v1/civic/gov-posts', queryParameters: {
         'countryId': ?countryId,
         'stateId': ?stateId,
         'page': page,
+        'size': 200,
+        'unpaged': true,
       });
       final data = response.data['data'];
       final items = data is List ? data : data is Map ? data['items'] : null;
       if (items is! List) return leaders;
-      for (final item in items.whereType<Map>()) {
-        var post = Map<String, dynamic>.from(item);
-        // Search returns career rows. The post detail contains the holder portrait.
-        final summary = NationalLeader.fromJson(post);
-        if ((summary.imageUrl.isEmpty || summary.partyLogo == null) && post['id'] != null) {
-          try {
-            final detail = await _dio.get('$api/api/v1/civic/gov-posts/${post['id']}');
-            final fields = detail.data['data'];
-            if (fields is Map) {
-              post.addAll(Map<String, dynamic>.from(fields));
-              final detail = NationalLeader.fromJson(post);
-              if (detail.imageUrl.isEmpty) post['holderImageUrl'] = summary.imageUrl;
-              if (detail.partyLogo == null) post['partyLogo'] = summary.partyLogo;
-            }
-          } on DioException {
-            // Keep the career row when its detail request fails.
-          }
-        }
-        final jurisdiction = post['jurisdiction']?.toString().toUpperCase();
-        if (jurisdiction != null && stateId == null && jurisdiction != 'NATIONAL') continue;
-        if (stateId != null && post['stateId'] != null && post['stateId'] != stateId) continue;
-        final holderId = int.tryParse('${post['holderPoliticianId']}');
-        final partyId = int.tryParse('${post['partyId']}');
-        if (partyId != null && NationalLeader.fromJson(post).partyLogo == null) {
-          if (!partySymbols.containsKey(partyId)) {
-            try {
-              final response = await _dio.get('$api/api/v1/profile/parties/$partyId');
-              final symbol = response.data['data']?['partySymbolUrl'];
-              partySymbols[partyId] = symbol is String ? symbol.trim() : null;
-            } on DioException {
-              // Fall back to the holder profile when party data is unavailable.
-            }
-          }
-          post['partyLogo'] = partySymbols[partyId];
-        }
-        final leader = NationalLeader.fromJson(post);
-        if (holderId != null && (leader.imageUrl.isEmpty || leader.partyLogo == null)) {
-          try {
-            final profile = await PoliticianProfileRepository(dio: _dio).fetchPoliticianProfile(holderId);
-            if (leader.imageUrl.isEmpty) post['holderImageUrl'] = profile.photoUrl;
-            if (leader.partyLogo == null) post['partyLogo'] = profile.party?.imageUrl;
-          } on Exception {
-            // The office and holder still belong in Info when a profile is unavailable.
-          }
-        }
-        leaders.add(NationalLeader.fromJson(post));
-      }
+
+      final enriched = await Future.wait(
+        items.whereType<Map>().map(
+          (item) => _enrichGovPostItem(
+            item,
+            stateId: stateId,
+            partySymbolFutures: partySymbolFutures,
+            politicianFutures: politicianFutures,
+          ),
+        ),
+      );
+      leaders.addAll(enriched.whereType<NationalLeader>());
+
       if (items.isEmpty || data is! Map || data['hasNext'] != true) return leaders;
     }
   }
@@ -472,37 +537,44 @@ class CountryProfileRepository {
     final stateMap = Map<String, dynamic>.from(rawData);
     StateModel state = StateModel.fromJson(stateMap);
 
-    // Fetch state symbols separately if empty
-    if (state.symbols.isEmpty) {
-      try {
-        final fetchedSymbols = await fetchStateSymbols(state.id);
-        if (fetchedSymbols.isNotEmpty) {
-          state = state.copyWith(symbols: fetchedSymbols);
-        }
-      } catch (_) {}
+    final hasEmbeddedPosts = stateMap['govPosts'] is List && (stateMap['govPosts'] as List).isNotEmpty;
+    final needsSymbols = state.symbols.isEmpty;
+    final needsPosts = !hasEmbeddedPosts ||
+        state.leaders.any((l) => !l.isCabinetMinister && l.name.isNotEmpty && l.partyLogo == null);
+    final needsPlaces = state.placesToVisit == null || state.placesToVisit!.places.isEmpty;
+
+    final (fetchedSymbols, posts, fetchedPlaces) = await (
+      needsSymbols
+          ? fetchStateSymbols(state.id).catchError((_) => <SymbolView>[])
+          : Future.value(const <SymbolView>[]),
+      needsPosts
+          ? _loadGovPostsSafely(stateId: state.id, label: 'state')
+          : Future<List<NationalLeader>?>.value(null),
+      needsPlaces
+          ? fetchStatePlaces(state.id).catchError((_) => <PlaceView>[])
+          : Future.value(const <PlaceView>[]),
+    ).wait;
+
+    if (fetchedSymbols.isNotEmpty) {
+      state = state.copyWith(symbols: fetchedSymbols);
     }
 
-    try {
-      final posts = await _fetchGovPosts(stateId: state.id);
-      state = state.copyWith(leaders: _mergePosts(state.leaders, posts));
-    } on DioException catch (error) {
-      debugPrint('Could not load state government posts: ${error.type}');
+    if (posts != null) {
+      final embeddedIds = state.leaders.map((leader) => leader.postId).whereType<int>().toSet();
+      final matchingPosts = hasEmbeddedPosts
+          ? posts.where((post) => embeddedIds.contains(post.postId)).toList()
+          : posts;
+      state = state.copyWith(leaders: _mergePosts(state.leaders, matchingPosts));
     }
 
-    // Fetch state places separately if empty
-    if (state.placesToVisit == null || state.placesToVisit!.places.isEmpty) {
-      try {
-        final fetchedPlaces = await fetchStatePlaces(state.id);
-        if (fetchedPlaces.isNotEmpty) {
-          state = state.copyWith(
-            placesToVisit: PlacesToVisit(
-              description: state.placesToVisit?.description,
-              showDetails: state.placesToVisit?.showDetails ?? true,
-              places: fetchedPlaces,
-            ),
-          );
-        }
-      } catch (_) {}
+    if (fetchedPlaces.isNotEmpty) {
+      state = state.copyWith(
+        placesToVisit: PlacesToVisit(
+          description: state.placesToVisit?.description,
+          showDetails: state.placesToVisit?.showDetails ?? true,
+          places: fetchedPlaces,
+        ),
+      );
     }
 
     return state;
