@@ -120,16 +120,16 @@ class ElectionCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (!isPast)
-              Positioned(
-                top: w * 0.025,
-                right: w * 0.025,
-                child: Icon(
-                  Icons.more_vert,
-                  color: Colors.white,
-                  size: (w * 0.055).clamp(18.0, 24.0),
-                ),
-              ),
+            // if (!isPast)
+            //   Positioned(
+            //     top: w * 0.025,
+            //     right: w * 0.025,
+            //     child: Icon(
+            //       Icons.more_vert,
+            //       color: Colors.white,
+            //       size: (w * 0.055).clamp(18.0, 24.0),
+            //     ),
+            //   ),
             Positioned(
               left: w * (12.0 / 375.0),
               right: w * (12.0 / 375.0),
@@ -537,8 +537,8 @@ class ElectionResultItemCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: logoSize,
-            height: logoSize,
+            width: logoSize+10,
+            height: logoSize+10,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: Colors.white,
@@ -548,12 +548,13 @@ class ElectionResultItemCard extends StatelessWidget {
               ),
             ),
             child: ClipOval(
-              child: logoUrl.isNotEmpty
+              child:
+              logoUrl.isNotEmpty
                   ? buildImageWidget(
                       logoUrl,
                       width: logoSize,
                       height: logoSize,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                     )
                   : Center(
                       child: Icon(
@@ -814,36 +815,36 @@ class _ElectionResultScreenState extends State<ElectionResultScreen> {
                                 childCount: sortedResults.length,
                               ),
                             ),
-                          if (election.description != null &&
-                              election.description!.trim().isNotEmpty)
-                            SliverToBoxAdapter(
-                              child: Container(
-                                margin: EdgeInsets.symmetric(
-                                  horizontal: w * 0.04,
-                                  vertical: h * 0.01,
-                                ),
-                                padding: EdgeInsets.all(w * 0.04),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(w * 0.04),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.04),
-                                      blurRadius: w * 0.025,
-                                      offset: Offset(0, h * 0.003),
-                                    ),
-                                  ],
-                                ),
-                                child: Text(
-                                  election.description!.trim(),
-                                  style: TextStyle(
-                                    fontSize: (w * 0.034).clamp(12.0, 15.0),
-                                    color: const Color(0xFF555555),
-                                    height: 1.5,
-                                  ),
-                                ),
-                              ),
-                            ),
+                          // if (election.description != null &&
+                          //     election.description!.trim().isNotEmpty)
+                          //   SliverToBoxAdapter(
+                          //     child: Container(
+                          //       margin: EdgeInsets.symmetric(
+                          //         horizontal: w * 0.04,
+                          //         vertical: h * 0.01,
+                          //       ),
+                          //       padding: EdgeInsets.all(w * 0.04),
+                          //       decoration: BoxDecoration(
+                          //         color: Colors.white,
+                          //         borderRadius: BorderRadius.circular(w * 0.04),
+                          //         boxShadow: [
+                          //           BoxShadow(
+                          //             color: Colors.black.withValues(alpha: 0.04),
+                          //             blurRadius: w * 0.025,
+                          //             offset: Offset(0, h * 0.003),
+                          //           ),
+                          //         ],
+                          //       ),
+                          //       child: Text(
+                          //         election.description!.trim(),
+                          //         style: TextStyle(
+                          //           fontSize: (w * 0.034).clamp(12.0, 15.0),
+                          //           color: const Color(0xFF555555),
+                          //           height: 1.5,
+                          //         ),
+                          //       ),
+                          //     ),
+                          //   ),
                           SliverToBoxAdapter(
                             child: SizedBox(
                               height: mediaQuery.padding.bottom + h * 0.03,

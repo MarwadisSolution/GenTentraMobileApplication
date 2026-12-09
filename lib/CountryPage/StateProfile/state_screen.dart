@@ -49,8 +49,7 @@ class _StateProfileViewState extends State<_StateProfileView>
   late final TabController _tabController;
   final ValueNotifier<int> _selectedTabIndex = ValueNotifier<int>(0);
   final ValueNotifier<double> _sheetProgress = ValueNotifier<double>(0.0);
-  final ValueNotifier<bool> _showStateDetails = ValueNotifier<bool>(true);
-  bool _isUserScrolling = false;
+
 
   @override
   void initState() {
@@ -73,7 +72,6 @@ class _StateProfileViewState extends State<_StateProfileView>
     _tabController.dispose();
     _selectedTabIndex.dispose();
     _sheetProgress.dispose();
-    _showStateDetails.dispose();
     super.dispose();
   }
 
@@ -234,181 +232,174 @@ class _StateProfileViewState extends State<_StateProfileView>
             minChildSize: defaultSheetRatio,
             maxChildSize: 0.9,
             builder: (context, scrollController) {
-              return NotificationListener<ScrollNotification>(
-                onNotification: (notification) {
-                  if (!mounted || notification.depth != 0) {
-                    return false;
-                  }
-
-                  if (notification is ScrollStartNotification) {
-                    _isUserScrolling = notification.dragDetails != null;
-                  }
-
-                  if (notification is ScrollEndNotification) {
-                    _isUserScrolling = false;
-                  }
-
-                  if (notification is UserScrollNotification && _isUserScrolling) {
-                    if (notification.direction == ScrollDirection.reverse) {
-                      if (_showStateDetails.value) {
-                        _showStateDetails.value = false;
-                      }
-                    } else if (notification.direction == ScrollDirection.forward) {
-                      if (!_showStateDetails.value) {
-                        _showStateDetails.value = true;
-                      }
-                    }
-                  }
-
-                  return false;
-                },
-                child: Container(
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(screenWidth * 0.06),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.12),
-                        blurRadius: screenWidth * 0.03,
-                        offset: Offset(0, -screenHeight * 0.005),
-                      ),
-                    ],
+              return Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(screenWidth * 0.06),
                   ),
-                  child: CustomScrollView(
-                    controller: scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      // Collapsible State Details Header
-                      SliverToBoxAdapter(
-                        child: ValueListenableBuilder<bool>(
-                          valueListenable: _showStateDetails,
-                          builder: (context, showDetails, child) {
-                            return AnimatedSize(
-                              duration: const Duration(milliseconds: 180),
-                              curve: Curves.easeOutCubic,
-                              alignment: Alignment.topCenter,
-                              child: ClipRect(
-                                child: Align(
-                                  alignment: Alignment.topCenter,
-                                  heightFactor: showDetails ? 1.0 : 0.0,
-                                  child: child,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: screenWidth * 0.03,
+                      offset: Offset(
+                        0,
+                        -screenHeight * 0.005,
+                      ),
+                    ),
+                  ],
+                ),
+
+                child: CustomScrollView(
+                  controller: scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(),
+
+                  slivers: [
+
+                    // 1. State Details Section
+                    SliverToBoxAdapter(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          StateDetailsSection(state: state),
+
+                          Container(
+                            height: screenWidth * (6.0 / 375.0),
+                            width: double.infinity,
+                            color: const Color(0xFFEBEBEB),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // 2. Pinned Tab Bar
+                    SliverPersistentHeader(
+                      pinned: true,
+
+                      delegate: SliverTabBarDelegate(
+                        TabBar(
+                          controller: _tabController,
+
+                          onTap: (index) {
+                            _selectedTabIndex.value = index;
+                          },
+
+                          tabAlignment: TabAlignment.center,
+
+                          overlayColor: WidgetStateProperty.all(
+                            Colors.transparent,
+                          ),
+
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.02,
+                          ),
+
+                          isScrollable: true,
+
+                          labelStyle: TextStyle(
+                            fontSize: (screenWidth * (14.0 / 375.0))
+                                .clamp(13.0, 15.0),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.25,
+                          ),
+
+                          unselectedLabelStyle: TextStyle(
+                            fontSize: (screenWidth * (14.0 / 375.0))
+                                .clamp(13.0, 15.0,
+                            ),
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: 0.25,
+                          ),
+
+                          labelColor: const Color(0xFF1E1E1E),
+
+                          unselectedLabelColor: const Color(0xFF757575),
+
+                          indicator: SmallTabIndicator(
+                            color: const Color(0xFFFE3A31),
+                            width: screenWidth * (42.0 / 375.0),
+                            height: screenHeight * (4.0 / 812.0),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * (2.0 / 375.0),
+                            ),
+                          ),
+
+                          dividerColor: ColorScheme.of(context)
+                              .onSurface
+                              .withValues(alpha: 0.2),
+
+                          tabs: const [
+                            Tab(text: 'INFO'),
+                            Tab(text: 'STATE/EMBLEM'),
+                            Tab(text: 'PLACES TO VISIT'),
+                            Tab(text: 'GEOGRAPHIC'),
+                            Tab(text: 'URBAN CREATORS'),
+                          ],
+                        ),
+
+                        dividerHeight: 0,
+                      ),
+                    ),
+
+                    // 3. Tab Contents
+                    SliverToBoxAdapter(
+                      child: Container(
+                        color: Colors.white,
+
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _selectedTabIndex,
+
+                          builder: (context, selectedIndex, child) {
+                            return Stack(
+                              children: [
+
+                                Offstage(
+                                  offstage: selectedIndex != 0,
+                                  child: StateInfoPage(state: state),
                                 ),
-                              ),
+
+                                Offstage(
+                                  offstage: selectedIndex != 1,
+                                  child: CountryFlagPage(
+                                    country: countryRepresentation,
+                                  ),
+                                ),
+
+                                Offstage(
+                                  offstage: selectedIndex != 2,
+                                  child: CountryPlacesToVisitPage(
+                                    country: countryRepresentation,
+                                    isActive: selectedIndex == 2,
+                                  ),
+                                ),
+
+                                Offstage(
+                                  offstage: selectedIndex != 3,
+                                  child: CountryGeoPage(
+                                    country: countryRepresentation,
+                                  ),
+                                ),
+
+                                Offstage(
+                                  offstage: selectedIndex != 4,
+                                  child: UrbanCreatorsPage(
+                                    key: ValueKey(widget.stateId),
+                                    stateId: widget.stateId,
+                                    introduction: state.urbanCreatorDescription,
+                                    active: selectedIndex == 4,
+                                    repository: context
+                                        .read<StateProfileBloc>()
+                                        .repository,
+                                  ),
+                                ),
+                              ],
                             );
                           },
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              StateDetailsSection(state: state),
-                              Container(
-                                height: screenWidth * (6.0 / 375.0),
-                                width: double.infinity,
-                                color: const Color(0xFFEBEBEB),
-                              ),
-                            ],
-                          ),
                         ),
                       ),
-
-                      // Pinned Tab Bar
-                      SliverPersistentHeader(
-                        pinned: true,
-                        delegate: SliverTabBarDelegate(
-                          TabBar(
-                            controller: _tabController,
-                            onTap: (index) {
-                              _selectedTabIndex.value = index;
-                            },
-                            tabAlignment: TabAlignment.center,
-                            overlayColor: WidgetStateProperty.all(
-                              Colors.transparent,
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.02,
-                            ),
-                            isScrollable: true,
-                            labelStyle: TextStyle(
-                              fontSize: (screenWidth * (14.0 / 375.0)).clamp(13.0, 15.0),
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.25,
-                            ),
-                            unselectedLabelStyle: TextStyle(
-                              fontSize: (screenWidth * (14.0 / 375.0)).clamp(13.0, 15.0),
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: 0.25,
-                            ),
-                            labelColor: const Color(0xFF1E1E1E),
-                            unselectedLabelColor: const Color(0xFF757575),
-                            indicator: SmallTabIndicator(
-                              color: const Color(0xFFFE3A31),
-                              width: screenWidth * (42.0 / 375.0),
-                              height: screenHeight * (4.0 / 812.0),
-                              borderRadius: BorderRadius.circular(screenWidth * (2.0 / 375.0)),
-                            ),
-                            dividerColor: ColorScheme.of(context)
-                                .onSurface
-                                .withValues(alpha: 0.2),
-                            tabs: const [
-                              Tab(text: 'INFO'),
-                              Tab(text: 'STATE/EMBLEM'),
-                              Tab(text: 'PLACES TO VISIT'),
-                              Tab(text: 'GEOGRAPHIC'),
-                              Tab(text: 'URBAN CREATORS'),
-                            ],
-                          ),
-                          dividerHeight: 0,
-                        ),
-                      ),
-
-                      // Tab Contents
-                      SliverToBoxAdapter(
-                        child: Container(
-                          color: Colors.white,
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _selectedTabIndex,
-                            builder: (context, selectedIndex, child) {
-                              return Stack(
-                                children: [
-                                  Offstage(
-                                    offstage: selectedIndex != 0,
-                                    child: StateInfoPage(state: state),
-                                  ),
-                                  Offstage(
-                                    offstage: selectedIndex != 1,
-                                    child: CountryFlagPage(country: countryRepresentation),
-                                  ),
-                                  Offstage(
-                                    offstage: selectedIndex != 2,
-                                    child: CountryPlacesToVisitPage(
-                                      country: countryRepresentation,
-                                      isActive: selectedIndex == 2,
-                                    ),
-                                  ),
-                                  Offstage(
-                                    offstage: selectedIndex != 3,
-                                    child: CountryGeoPage(country: countryRepresentation),
-                                  ),
-                                  Offstage(
-                                    offstage: selectedIndex != 4,
-                                    child: UrbanCreatorsPage(
-                                      key: ValueKey(widget.stateId),
-                                      stateId: widget.stateId,
-                                      introduction: state.urbanCreatorDescription,
-                                      active: selectedIndex == 4,
-                                      repository: context.read<StateProfileBloc>().repository,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               );
             },
