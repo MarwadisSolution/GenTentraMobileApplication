@@ -19,7 +19,7 @@ class MainPage extends StatelessWidget {
     return Scaffold(
       key: scaffoldKey,
       drawer: const DrawerPage(),
-
+      extendBody: true,
       body: BlocBuilder<BottomNavBloc, BottomNavState>(
         builder: (context, state) {
           return IndexedStack(

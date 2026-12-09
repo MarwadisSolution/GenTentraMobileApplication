@@ -101,16 +101,16 @@ class _ElectionPageState extends State<ElectionPage>
               onMenuTap: () {
                 widget.scaffoldKey.currentState?.openDrawer();
               },
-              actions: [
-                IconButton(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(ElectionPageData.plusIcon),
-                ),
-                IconButton(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(ElectionPageData.bellIcon),
-                ),
-              ],
+              // actions: [
+              //   IconButton(
+              //     onPressed: () {},
+              //     icon: SvgPicture.asset(ElectionPageData.plusIcon),
+              //   ),
+              //   IconButton(
+              //     onPressed: () {},
+              //     icon: SvgPicture.asset(ElectionPageData.bellIcon),
+              //   ),
+              // ],
             ),
             SliverFillRemaining(
               child: Stack(

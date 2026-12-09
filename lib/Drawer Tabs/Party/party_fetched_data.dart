@@ -50,8 +50,6 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
   late TabController _tabController;
 
   // int _lastTabIndex = 0;
-  final ValueNotifier<bool> _showPartyDetails = ValueNotifier<bool>(true);
-  bool _isUserScrolling = false;
   bool? isAdmin;
   bool isPolitician = false;
   final ValueNotifier<int> _selectedTabIndex = ValueNotifier<int>(0);
@@ -101,10 +99,10 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
 
   @override
   void dispose() {
-    _showPartyDetails.dispose();
     _sheetProgress.dispose();
     _selectedTabIndex.dispose();
     _tabController.dispose();
+    isAddSelected.dispose();
     super.dispose();
   }
 
@@ -225,367 +223,202 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
                       minChildSize: defaultSheetRatio,
                       maxChildSize: 0.9,
                       builder: (context, scrollController) {
-                        return NotificationListener<ScrollNotification>(
-                          onNotification: (notification) {
-                            if (!mounted || notification.depth != 0) {
-                              return false;
-                            }
-
-                            if (notification is ScrollStartNotification) {
-                              _isUserScrolling =
-                                  notification.dragDetails != null;
-                            }
-
-                            if (notification is ScrollEndNotification) {
-                              _isUserScrolling = false;
-                            }
-
-                            if (notification is UserScrollNotification &&
-                                _isUserScrolling) {
-                              if (notification.direction ==
-                                  ScrollDirection.reverse) {
-                                if (_showPartyDetails.value) {
-                                  _showPartyDetails.value = false;
-                                }
-                              } else if (notification.direction ==
-                                  ScrollDirection.forward) {
-                                if (!_showPartyDetails.value) {
-                                  _showPartyDetails.value = true;
-                                }
-                              }
-                            }
-
-                            return false;
-                          },
-                          child: Container(
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(
-                                  MediaQuery.of(context).size.width * 0.06,
-                                ),
+                        return Container(
+                          clipBehavior: Clip.antiAlias,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(
+                                MediaQuery.of(context).size.width * 0.06,
                               ),
                             ),
-                            child: FutureBuilder<Map<String, dynamic>>(
-                              future: partyFullFuture,
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState ==
-                                    ConnectionState.waiting) {
-                                  return Center(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(30),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.5,
-                                        color: Color(0xFFFE3A31),
-                                      ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: MediaQuery.of(context).size.width * 0.03,
+                                offset: Offset(
+                                  0,
+                                  -MediaQuery.of(context).size.height * 0.005,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          child: FutureBuilder<Map<String, dynamic>>(
+                            future: partyFullFuture,
+
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
+                                return const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(30),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: Color(0xFFFE3A31),
                                     ),
-                                  );
-                                }
-
-                                if (snapshot.hasError) {
-                                  return Center(
-                                    child: Text(snapshot.error.toString()),
-                                  );
-                                }
-
-                                final fullData = snapshot.data!;
-                                final PartyProfileModel party =
-                                fullData['party'] as PartyProfileModel;
-                                final SymbolModel symbol =
-                                fullData['symbol'] as SymbolModel;
-                                final List<JourneyModel> journey =
-                                fullData['journey'] as List<JourneyModel>;
-                                final List<LeaderGroupModel> leaders =
-                                fullData['leaderGroup']
-                                as List<LeaderGroupModel>;
-                                final List<MemberDirectoryModel> members =
-                                fullData['members']
-                                as List<MemberDirectoryModel>;
-                                final Map<String, List<MemberDirectoryModel>>
-                                membersByRegion =
-                                fullData['membersByRegion']
-                                as Map<
-                                    String,
-                                    List<MemberDirectoryModel>
-                                >;
-
-                                return CustomScrollView(
-                                  controller: scrollController,
-                                  physics:
-                                      const AlwaysScrollableScrollPhysics(),
-                                  slivers: [
-                                    // Header Section (Party details)
-                                    SliverToBoxAdapter(
-                                      child: ValueListenableBuilder<bool>(
-                                        valueListenable: _showPartyDetails,
-                                        builder: (context, showDetails, child) {
-                                          return AnimatedSize(
-                                            duration: const Duration(
-                                              milliseconds: 180,
-                                            ),
-                                            curve: Curves.easeOutCubic,
-                                            alignment: Alignment.topCenter,
-                                            child: ClipRect(
-                                              child: Align(
-                                                alignment: Alignment.topCenter,
-                                                heightFactor: showDetails
-                                                    ? 1.0
-                                                    : 0.0,
-                                                child: child,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            PartyDetailsSection(
-                                              key: const ValueKey('party_details'),
-                                              partyData: widget.partyData,
-                                              type: "PARTY",
-                                            ),
-                                            Container(
-                                              height: MediaQuery.of(context).size.width * (6.0 / 375.0),
-                                              width: double.infinity,
-                                              color: const Color(0xFFEBEBEB),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-
-                                    // Pinned TabBar
-                                    SliverPersistentHeader(
-                                      pinned: true,
-                                      delegate: _SliverTabBarDelegate(
-                                        TabBar(
-                                          controller: _tabController,
-                                          onTap: (index) {
-                                            _selectedTabIndex.value = index;
-                                          },
-                                          tabAlignment: TabAlignment.center,
-                                          overlayColor: WidgetStateProperty.all(
-                                            Colors.transparent,
-                                          ),
-                                          padding: EdgeInsets.only(
-                                            left:
-                                            MediaQuery
-                                                .of(
-                                              context,
-                                            )
-                                                .size
-                                                .width *
-                                                0.02,
-                                          ),
-                                          isScrollable: true,
-                                          labelStyle: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 0.25,
-                                          ),
-                                          unselectedLabelStyle: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w400,
-                                            letterSpacing: 0.25,
-                                          ),
-                                          labelColor: const Color(0xFF000000),
-                                          unselectedLabelColor: const Color(
-                                            0xFF666666,
-                                          ),
-                                          indicatorColor: Colors.red,
-                                          dividerColor: ColorScheme
-                                              .of(
-                                            context,
-                                          )
-                                              .onSurface
-                                              .withValues(alpha: 0.2),
-                                          tabs: [
-                                            Tab(text: PartyPageData.info),
-                                            Tab(text: PartyPageData.symbol),
-                                            Tab(text: PartyPageData.journey),
-                                            Tab(text: PartyPageData.leadership),
-                                            Tab(text: PartyPageData.feed),
-                                            Tab(text: PartyPageData.development,),
-                                            Tab(text: PartyPageData.event),
-                                            Tab(text: PartyPageData.manifesto),
-
-                                          ],
-                                        ),
-
-                                        dividerHeight: 0,
-                                      ),
-                                    ),
-
-                                    // Dynamic Tab Body Content
-                                    SliverToBoxAdapter(
-                                      child: ValueListenableBuilder<int>(
-                                        valueListenable: _selectedTabIndex,
-                                        builder:
-                                            (context, selectedIndex, child) {
-                                          return Stack(
-                                            children: [
-                                              // INFO
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 0,
-                                                child: _buildTabContent(
-                                                  index: 0,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                              // SYMBOL
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 1,
-                                                child: _buildTabContent(
-                                                  index: 1,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                              // JOURNEY
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 2,
-                                                child: _buildTabContent(
-                                                  index: 2,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                              // LEADERSHIP
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 3,
-                                                child: _buildTabContent(
-                                                  index: 3,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                              // FEED
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 4,
-                                                child: _buildTabContent(
-                                                  index: 4,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 5,
-                                                child: _buildTabContent(
-                                                  index: 5,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-                                              // EVENT
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 6,
-                                                child: _buildTabContent(
-                                                  index: 6,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                              // MANIFESTO
-                                              Offstage(
-                                                offstage:
-                                                selectedIndex != 7,
-                                                child: _buildTabContent(
-                                                  index: 7,
-                                                  party: party,
-                                                  symbol: symbol,
-                                                  journey: journey,
-                                                  leaders: leaders,
-                                                  members: members,
-                                                  membersByRegion:
-                                                  membersByRegion,
-                                                  scrollController:
-                                                  scrollController,
-                                                ),
-                                              ),
-
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
-
-                                    SliverToBoxAdapter(
-                                      child: Container(
-                                        color: Colors.white,
-                                        height:
-                                            MediaQuery.of(
-                                              context,
-                                            ).size.height *
-                                            0.06,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 );
-                              },
-                            ),
+                              }
+
+                              if (snapshot.hasError) {
+                                return Center(
+                                  child: Text(snapshot.error.toString()),
+                                );
+                              }
+
+                              if (!snapshot.hasData) {
+                                return const SizedBox.shrink();
+                              }
+
+                              final fullData = snapshot.data!;
+
+                              final PartyProfileModel party =
+                              fullData['party'] as PartyProfileModel;
+
+                              final SymbolModel symbol =
+                              fullData['symbol'] as SymbolModel;
+
+                              final List<JourneyModel> journey =
+                              fullData['journey'] as List<JourneyModel>;
+
+                              final List<LeaderGroupModel> leaders =
+                              fullData['leaderGroup'] as List<LeaderGroupModel>;
+
+                              final List<MemberDirectoryModel> members =
+                              fullData['members'] as List<MemberDirectoryModel>;
+
+                              final Map<String, List<MemberDirectoryModel>> membersByRegion =
+                              fullData['membersByRegion']
+                              as Map<String, List<MemberDirectoryModel>>;
+
+                              return CustomScrollView(
+                                controller: scrollController,
+                                physics: const AlwaysScrollableScrollPhysics(),
+
+                                slivers: [
+
+                                  // 1. Party Details Section
+                                  SliverToBoxAdapter(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        PartyDetailsSection(
+                                          key: const ValueKey('party_details'),
+                                          partyData: widget.partyData,
+                                          type: "PARTY",
+                                        ),
+
+                                        Container(
+                                          height: MediaQuery.of(context).size.width *
+                                              (6.0 / 375.0),
+                                          width: double.infinity,
+                                          color: const Color(0xFFEBEBEB),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // 2. Pinned TabBar
+                                  SliverPersistentHeader(
+                                    pinned: true,
+
+                                    delegate: _SliverTabBarDelegate(
+                                      TabBar(
+                                        controller: _tabController,
+
+                                        onTap: (index) {
+                                          _selectedTabIndex.value = index;
+                                        },
+
+                                        tabAlignment: TabAlignment.center,
+
+                                        overlayColor: WidgetStateProperty.all(
+                                          Colors.transparent,
+                                        ),
+
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: MediaQuery.of(context).size.width * 0.02,
+                                        ),
+
+                                        isScrollable: true,
+
+                                        labelStyle: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.25,
+                                        ),
+
+                                        unselectedLabelStyle: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                          letterSpacing: 0.25,
+                                        ),
+
+                                        labelColor: const Color(0xFF000000),
+
+                                        unselectedLabelColor: const Color(0xFF666666),
+
+                                        indicator: SmallTabIndicator(
+                                          color: const Color(0xFFFE3A31),
+                                          width: MediaQuery.of(context).size.width *
+                                              (42.0 / 375.0),
+                                          height: MediaQuery.of(context).size.height *
+                                              (4.0 / 812.0),
+                                          borderRadius: BorderRadius.circular(
+                                            MediaQuery.of(context).size.width *
+                                                (2.0 / 375.0),
+                                          ),
+                                        ),
+
+                                        dividerColor: ColorScheme.of(context)
+                                            .onSurface
+                                            .withValues(alpha: 0.2),
+
+                                        tabs: [
+                                          Tab(text: PartyPageData.info),
+                                          Tab(text: PartyPageData.symbol),
+                                          Tab(text: PartyPageData.journey),
+                                          Tab(text: PartyPageData.leadership),
+                                          Tab(text: PartyPageData.feed),
+                                          Tab(text: PartyPageData.development),
+                                          Tab(text: PartyPageData.event),
+                                          Tab(text: PartyPageData.manifesto),
+                                        ],
+                                      ),
+
+                                      dividerHeight: 0,
+                                    ),
+                                  ),
+
+                                  // 3. Dynamic Tab Content
+                                  SliverToBoxAdapter(
+                                    child: ValueListenableBuilder<int>(
+                                      valueListenable: _selectedTabIndex,
+                                      builder: (context, selectedIndex, child) {
+                                        return _buildTabContent(
+                                          index: selectedIndex,
+                                          party: party,
+                                          symbol: symbol,
+                                          journey: journey,
+                                          leaders: leaders,
+                                          members: members,
+                                          membersByRegion: membersByRegion,
+                                          scrollController: scrollController,
+                                        );
+                                      },
+                                    ),
+                                  ),
+
+                                  // 4. Bottom Spacing
+                                  SliverToBoxAdapter(
+                                    child: Container(
+                                      color: Colors.white,
+                                      height: MediaQuery.of(context).size.height * 0.06,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         );
                       },
@@ -919,5 +752,65 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     return oldDelegate.tabBar != tabBar ||
         oldDelegate.backgroundColor != backgroundColor ||
         oldDelegate.dividerHeight != dividerHeight;
+  }
+}
+class SmallTabIndicator extends Decoration {
+  final Color color;
+  final double width;
+  final double height;
+  final BorderRadius borderRadius;
+
+  const SmallTabIndicator({
+    required this.color,
+    required this.width,
+    required this.height,
+    required this.borderRadius,
+  });
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) {
+    return _SmallTabIndicatorPainter(
+      color: color,
+      width: width,
+      height: height,
+      borderRadius: borderRadius,
+    );
+  }
+}
+
+class _SmallTabIndicatorPainter extends BoxPainter {
+  final Color color;
+  final double width;
+  final double height;
+  final BorderRadius borderRadius;
+
+  _SmallTabIndicatorPainter({
+    required this.color,
+    required this.width,
+    required this.height,
+    required this.borderRadius,
+  });
+
+  @override
+  void paint(
+      Canvas canvas,
+      Offset offset,
+      ImageConfiguration configuration,
+      ) {
+    final Rect rect = Rect.fromLTWH(
+      offset.dx + (configuration.size!.width - width) / 2,
+      offset.dy + configuration.size!.height - height,
+      width,
+      height,
+    );
+
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    canvas.drawRRect(
+      borderRadius.toRRect(rect),
+      paint,
+    );
   }
 }

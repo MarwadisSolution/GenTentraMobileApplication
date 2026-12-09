@@ -30,6 +30,7 @@ Color? parseElectionColor(String? rawColor) {
 }
 
 String formatElectionDate(String? rawDate) {
+
   if (rawDate == null || rawDate.trim().isEmpty) return '';
   final DateTime? parsed = DateTime.tryParse(rawDate.trim());
   if (parsed == null) return '';
@@ -49,8 +50,9 @@ String formatElectionDate(String? rawDate) {
     'DEC',
   ];
   final monthStr = months[parsed.month - 1];
-  final dayStr = parsed.day.toString().padLeft(2, '0');
-  return '$monthStr $dayStr';
+  final yearStr = parsed.year.toString().padRight(4,'0');
+
+  return '$monthStr $yearStr';
 }
 
 class ElectionCard extends StatelessWidget {
@@ -103,7 +105,7 @@ class ElectionCard extends StatelessWidget {
           children: [
             buildImageWidget(
               election.image,
-              fit: BoxFit.cover,
+              fit: BoxFit.fill,
             ),
             IgnorePointer(
               child: DecoratedBox(

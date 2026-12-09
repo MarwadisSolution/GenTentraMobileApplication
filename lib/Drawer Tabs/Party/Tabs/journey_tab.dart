@@ -159,63 +159,63 @@ class _JourneyTabState extends State<JourneyTab> {
                   width: size,
                   color: Colors.white,
                 ),
-                // SizedBox(
-                //   height: availableHeight * 0.6,
-                //   child: PageView.builder(
-                //     controller: _pageController,
-                //     itemCount: journeys.length,
-                //     onPageChanged: _onYearChanged,
-                //     itemBuilder: (context, index) {
-                //       final item = journeys[index];
-                //       return AnimatedContainer(
-                //         duration: const Duration(milliseconds: 300),
-                //         margin: EdgeInsets.symmetric(
-                //           horizontal: 5,
-                //           vertical: selectedIndex == index ? 0 : 16,
-                //         ),
-                //         decoration: BoxDecoration(
-                //           borderRadius: BorderRadius.circular(size*0.04),
-                //         ),
-                //         clipBehavior: Clip.antiAlias,
-                //         child: Image.network(
-                //           item.imagePath == null
-                //               ? ""
-                //               : item.imagePath!.startsWith("/api/")
-                //               ? "$api${item.imagePath}"
-                //               : item.imagePath!,
-                //           fit: BoxFit.fill,
-                //           errorBuilder: (_, __, ___) =>
-                //           const Center(child: Icon(Icons.image)),
-                //         ),
-                //       );
-                //     },
-                //   ),
-                // ),
-
-                Container(
-                  height: availableHeight*0.6,
-width: size,
-                  clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(
-                    //color: Colors.red,
-                    borderRadius: BorderRadius.circular(50),
-                  ),
+                SizedBox(
+                  height: availableHeight * 0.6,
                   child: PageView.builder(
                     controller: _pageController,
                     itemCount: journeys.length,
                     onPageChanged: _onYearChanged,
                     itemBuilder: (context, index) {
                       final item = journeys[index];
-
-                      return Image.network(
-                        item.imagePath??"-",
-                        width: double.infinity,
-                        fit: BoxFit.contain,
-                        alignment: Alignment.topCenter,
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: selectedIndex == index ? 0 : 16,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(size*0.04),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.network(
+                          item.imagePath == null
+                              ? ""
+                              : item.imagePath!.startsWith("/api/")
+                              ? "${item.imagePath}"
+                              : item.imagePath!,
+                          fit: BoxFit.fill,
+                          errorBuilder: (_, __, ___) =>
+                          const Center(child: Icon(Icons.image,color: Colors.grey,)),
+                        ),
                       );
                     },
                   ),
                 ),
+
+//                 Container(
+//                   height: availableHeight*0.6,
+// width: size,
+//                   clipBehavior: Clip.antiAlias,
+//                   decoration: BoxDecoration(
+//                     //color: Colors.red,
+//                     borderRadius: BorderRadius.circular(50),
+//                   ),
+//                   child: PageView.builder(
+//                     controller: _pageController,
+//                     itemCount: journeys.length,
+//                     onPageChanged: _onYearChanged,
+//                     itemBuilder: (context, index) {
+//                       final item = journeys[index];
+//
+//                       return Image.network(
+//                         item.imagePath??"-",
+//                         width: double.infinity,
+//                         fit: BoxFit.contain,
+//                         alignment: Alignment.topCenter,
+//                       );
+//                     },
+//                   ),
+//                 ),
                 // SizedBox(
                 //   height: availableHeight*0.6,
                 //   child: PageView.builder(
