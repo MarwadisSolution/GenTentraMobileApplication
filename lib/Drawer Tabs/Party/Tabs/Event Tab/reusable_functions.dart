@@ -1498,9 +1498,14 @@ String dateFormating(String date) {
   return formattedDate;
 }
 String timingConversionAccordingToPMAM(String fromTime) {
-  final match = RegExp(r'TimeOfDay\((\d{1,2}):(\d{2})\)').firstMatch(fromTime);
+  final trimmed = fromTime.trim();
+  if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+    return '-';
+  }
 
-  if (match == null) return fromTime;
+  final match = RegExp(r'TimeOfDay\((\d{1,2}):(\d{2})\)').firstMatch(trimmed);
+
+  if (match == null) return trimmed;
 
   int hour = int.parse(match.group(1)!);
   final int minute = int.parse(match.group(2)!);
@@ -1530,6 +1535,7 @@ class ReusableEventCard extends StatelessWidget {
   final VoidCallback? onDelete;
   final String fromWhichPage;
   final bool isPolitician;
+  final bool useSoftJoinedStyle;
   const ReusableEventCard({
     super.key,
     required this.eventData,
@@ -1543,6 +1549,7 @@ class ReusableEventCard extends StatelessWidget {
     this.onDelete,
     required this.fromWhichPage,
     required this.isPolitician,
+    this.useSoftJoinedStyle = false,
   });
   @override
   Widget build(BuildContext context) {
@@ -1636,11 +1643,13 @@ class ReusableEventCard extends StatelessWidget {
                   SizedBox(width: w * 0.04),
 
                   Text(
-                    dateFormating(
-                      eventData.eventFrom
-                          .toString()
-                          .substring(0, 10),
-                    ),
+                    eventData.eventFrom != null
+                        ? dateFormating(
+                            eventData.eventFrom
+                                .toString()
+                                .substring(0, 10),
+                          )
+                        : "-",
 
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
@@ -1696,14 +1705,24 @@ class ReusableEventCard extends StatelessWidget {
                     SizedBox(width: w * 0.04),
 
                     Expanded(
-                      child: Text(maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        eventData.address?.addressText ?? "-",
-
-                        style:  TextStyle(
-                         fontSize: w * 0.04,
-                          color:  eventData.address?.addressLink!=""?Colors.blue:ColorScheme.of(context).secondary,
-                        ),
+                      child: Builder(
+                        builder: (context) {
+                          final String addrText =
+                              (eventData.address?.addressText ?? "").trim();
+                          final String addrLink =
+                              (eventData.address?.addressLink ?? "").trim();
+                          return Text(
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            addrText.isEmpty ? "-" : addrText,
+                            style: TextStyle(
+                              fontSize: w * 0.04,
+                              color: addrLink.isNotEmpty
+                                  ? Colors.blue
+                                  : ColorScheme.of(context).secondary,
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -1847,6 +1866,7 @@ class ReusableEventCard extends StatelessWidget {
     final bool hasEnded = _hasEventEnded(eventData);
     final isJoined =
         eventData.isRequestorAttending == true;
+    final bool showSoftJoined = useSoftJoinedStyle && isJoined && !hasEnded;
 
     return InkWell(
       onTap: (isJoining || hasEnded) ? null : onJoin,
@@ -1856,7 +1876,10 @@ class ReusableEventCard extends StatelessWidget {
         width: w * 0.20,
 
         decoration: BoxDecoration(
-              gradient: GradientColors.primaryGradient,
+          gradient: showSoftJoined ? null : GradientColors.primaryGradient,
+          color: showSoftJoined
+              ? const Color(0xFFFE3A31).withValues(alpha: 0.12)
+              : null,
 
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(w * 0.08),
@@ -1872,7 +1895,7 @@ class ReusableEventCard extends StatelessWidget {
 
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: Color(0xFFFE3A31),
+              color: showSoftJoined ? const Color(0xFFFE3A31) : Colors.white,
             ),
           )
 
@@ -1888,7 +1911,9 @@ class ReusableEventCard extends StatelessWidget {
                 textAlign: TextAlign.center,
 
                 style: TextStyle(
-                  color: ColorScheme.of(context).surface,
+                  color: showSoftJoined
+                      ? const Color(0xFFFE3A31)
+                      : ColorScheme.of(context).surface,
 
                   fontWeight: FontWeight.w700,
                   fontSize: w * 0.035,
@@ -2056,14 +2081,18 @@ class ReusableEventCard extends StatelessWidget {
 ///---------------------------Timing conversation
 
 String timingConversion(String fromDate) {
-  String x = fromDate.substring(9);
+  final trimmed = fromDate.trim();
+  if (trimmed.isEmpty || trimmed == 'null' || trimmed == '-') {
+    return '-';
+  }
 
-  x = x.substring(1, 6);
+  final match = RegExp(r'TimeOfDay\((\d{1,2}):(\d{2})\)').firstMatch(trimmed);
+  if (match == null) {
+    return trimmed;
+  }
 
-  String firstTwo = x.substring(0, 2);
-  String lastTwo = x.substring(3, 5);
-
-  int firstTwoInNumbers = int.parse(firstTwo);
+  int firstTwoInNumbers = int.parse(match.group(1)!);
+  final String lastTwo = match.group(2)!;
 
   String finalTime = "";
 
@@ -2072,9 +2101,9 @@ String timingConversion(String fromDate) {
 
     finalTime = "${firstTwoInNumbers.toString()}:$lastTwo PM";
   } else if (firstTwoInNumbers == 12) {
-    finalTime = "12 PM";
+    finalTime = "12:$lastTwo PM";
   } else if (firstTwoInNumbers == 0) {
-    finalTime = "12 AM";
+    finalTime = "12:$lastTwo AM";
   } else {
     finalTime = "${firstTwoInNumbers.toString()}:$lastTwo AM";
   }

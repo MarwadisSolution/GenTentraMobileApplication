@@ -54,6 +54,8 @@ Future<void> logoutUser() async {
   await prefs.remove("accessToken");
   await prefs.remove("refreshToken");
   await prefs.remove("userUuid");
+  await prefs.remove("politicianId");
+  await prefs.remove("userId");
   if(prefs.getString('role')=="ROLE_PARTY_ADMIN") {
     await prefs.remove("AdminOfParty");
   }

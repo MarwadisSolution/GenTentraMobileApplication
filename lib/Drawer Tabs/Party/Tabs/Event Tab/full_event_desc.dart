@@ -23,7 +23,26 @@ class FullEventDesc extends StatefulWidget {
   final bool isAdmin;
   final String fromWhichPage;
   final bool isPolitician;
-  const FullEventDesc({super.key, required this.eventData, required this.partyId, required this.isAdmin,required this.fromWhichPage,required this.isPolitician});
+  final bool useParentEventsBloc;
+  final VoidCallback? onJoinOverride;
+  final VoidCallback? onDeleteOverride;
+  final VoidCallback? onEditOverride;
+  final bool isJoiningOverride;
+  final bool useSoftJoinedStyle;
+  const FullEventDesc({
+    super.key,
+    required this.eventData,
+    required this.partyId,
+    required this.isAdmin,
+    required this.fromWhichPage,
+    required this.isPolitician,
+    this.useParentEventsBloc = true,
+    this.onJoinOverride,
+    this.onDeleteOverride,
+    this.onEditOverride,
+    this.isJoiningOverride = false,
+    this.useSoftJoinedStyle = false,
+  });
 
   @override
   State<FullEventDesc> createState() => _FullEventDescState();
@@ -61,17 +80,46 @@ class _FullEventDescState extends State<FullEventDesc> {
       await Share.share('Check out this post: \n$shareLink');
     }
 
+    if (!widget.useParentEventsBloc) {
+      return _buildSheet(
+        context: context,
+        w: w,
+        h: h,
+        eventData: widget.eventData,
+        isJoining: widget.isJoiningOverride,
+        shareFeed: shareFeed,
+      );
+    }
+
     return BlocBuilder<EventsBloc, EventTabState>(
-      builder: (context, state){
+      builder: (context, state) {
         final eventData = state.events.firstWhere(
-              (event) => event.id == widget.eventData.id,
+          (event) => event.id == widget.eventData.id,
           orElse: () => widget.eventData,
         );
-        final fromTime = timingConversion(
-          eventData.timeFrom.toString(),
+        return _buildSheet(
+          context: context,
+          w: w,
+          h: h,
+          eventData: eventData,
+          isJoining: state.joiningEventId == eventData.id,
+          shareFeed: shareFeed,
         );
-        print("Tags:-");
-        print(eventData.tags);
+      },
+    );
+  }
+
+  Widget _buildSheet({
+    required BuildContext context,
+    required double w,
+    required double h,
+    required EventModel eventData,
+    required bool isJoining,
+    required Future<void> Function(dynamic event) shareFeed,
+  }) {
+        final fromTime = eventData.timeFrom == null
+            ? '-'
+            : timingConversion(eventData.timeFrom.toString());
         return DraggableScrollableSheet(
             initialChildSize: 0.95,
             minChildSize: 0.95,
@@ -136,14 +184,14 @@ class _FullEventDescState extends State<FullEventDesc> {
 
                               fromTime: fromTime,
 
-                              isJoining:
-                              state.joiningEventId == eventData.id,
+                              isJoining: isJoining,
+                              useSoftJoinedStyle: widget.useSoftJoinedStyle,
 
                               onShare: () {
                                 shareFeed(eventData);
                               },
 
-                              onJoin: () {
+                              onJoin: widget.onJoinOverride ?? () {
                                 context.read<EventsBloc>().add(
                                   joinUnJoinButtonEvent(
                                     eventId: eventData.id!,
@@ -151,7 +199,7 @@ class _FullEventDescState extends State<FullEventDesc> {
                                 );
                               },
 
-                              onEdit: () async {
+                              onEdit: widget.onEditOverride ?? () async {
                                 // ------------------------------------------
                                 // CHECK WHETHER EVENT HAS ALREADY STARTED
                                 // ------------------------------------------
@@ -201,7 +249,7 @@ class _FullEventDescState extends State<FullEventDesc> {
                                 }
                               },
 
-                              onDelete: () async {
+                              onDelete: widget.onDeleteOverride ?? () async {
                                 final shouldDelete = await showGeneralDialog<bool>(
                                   context: context,
                                   barrierDismissible: true,
@@ -283,13 +331,15 @@ class _FullEventDescState extends State<FullEventDesc> {
                         )
                         ),
                         SizedBox(height: h*0.02,),
-                        if(eventData.address?.addressLink=="")...[
+                        if ((eventData.address?.addressLink ?? "").trim().isEmpty &&
+                            (eventData.address?.addressText ?? "").trim().isNotEmpty) ...[
                         Text("Address: ${eventData.address?.addressText}", style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: h * 0.021,
                           ),),
                         ],
-                          if(eventData.address?.addressLink!="")  EventLocationMap(
+                          if ((eventData.address?.addressLink ?? "").trim().isNotEmpty)
+                            EventLocationMap(
                           addressText: eventData.address?.addressText,
                           addressLink: eventData.address?.addressLink,
                         ),
@@ -387,8 +437,8 @@ class _FullEventDescState extends State<FullEventDesc> {
                 );
                             },
                           ),
-                        if(eventData.tags!=null)  SizedBox(height: h*0.03,),
-                        if(eventData.tags!=null)
+                        if (eventData.tags != null && eventData.tags!.isNotEmpty) SizedBox(height: h*0.03,),
+                        if (eventData.tags != null && eventData.tags!.isNotEmpty)
                         FeedQuoteTab(
                           title: PartyPageData.taggedPeople,
                           isSelected: false,
@@ -439,7 +489,5 @@ class _FullEventDescState extends State<FullEventDesc> {
               );
 
             });
-      },
-    );
   }
 }

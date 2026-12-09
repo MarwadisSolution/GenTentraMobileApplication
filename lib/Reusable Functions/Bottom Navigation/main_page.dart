@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../ElectionPage/ElectionPage.dart';
+import '../../EventPage/ElectionPage.dart';
 import '../../Favourite/favourite_page.dart';
 import '../../Home Page/home_page.dart';
 import '../Drawer/drawer.dart';
@@ -27,7 +28,7 @@ class MainPage extends StatelessWidget {
               HomePage(scaffoldKey: scaffoldKey),
               FavouritePage(scaffoldKey: scaffoldKey),
               const SizedBox.shrink(),
-              const SizedBox.shrink(),
+              EventPage(scaffoldKey: scaffoldKey),
               ElectionPage(scaffoldKey: scaffoldKey),
             ],
           );

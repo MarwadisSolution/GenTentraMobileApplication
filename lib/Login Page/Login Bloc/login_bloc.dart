@@ -57,6 +57,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       if (auth['role'] == 'ROLE_PARTY_ADMIN') {
         await prefs.setString('AdminOfParty', result['partyId'].toString());
       }
+      final dynamic polId = result['politicianId'] ?? auth['politicianId'];
+      if (polId != null) {
+        await prefs.setString('politicianId', polId.toString());
+      }
+      final dynamic uId = result['userId'] ?? auth['userId'] ?? result['id'];
+      if (uId != null) {
+        await prefs.setString('userId', uId.toString());
+      }
 
       await prefs.setInt('loginTime', DateTime.now().millisecondsSinceEpoch);
 
