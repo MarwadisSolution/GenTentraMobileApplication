@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// [ADDED] Imported CountryPageData for CountryProfileScreen navigation
-import 'package:gen_tentra_mobile_application/CountryPage/country_page_data.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/Drawer/bloc_code_in_one.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/reusable_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Drawer Tabs/CountryPage/Country_screen.dart';
 import '../../Login Page/Login Bloc/login_bloc.dart';
 import '../../Login Page/Login Bloc/login_modal.dart';
 import '../../Login Page/Sign up/signup_page.dart';

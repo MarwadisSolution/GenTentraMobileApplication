@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../Reusable Functions/rich_text_editor.dart';
 import '../../country_page_data.dart';
 
 class StateInfoPage extends StatelessWidget {
@@ -72,45 +73,49 @@ class StateInfoPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RichText(
-                    maxLines: isInfoExpanded ? null : 4,
-                    overflow: isInfoExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: (screenWidth * (15.0 / 375.0)).clamp(14.0, 16.0),
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xFF333333),
-                        height: 1.5,
-                      ),
-                      children: [
-                        if (stateName.isNotEmpty)
-                          TextSpan(
-                            text: '$stateName ',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                        TextSpan(
-                          text: (stateName.isNotEmpty && descriptionText.startsWith(stateName))
-                              ? descriptionText.substring(stateName.length).trimLeft()
-                              : descriptionText,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.008),
-                  GestureDetector(
-                    onTap: () {
-                      expandedNotifier.value = !expandedNotifier.value;
-                    },
-                    child: Text(
-                      isInfoExpanded ? 'READ LESS' : 'READ MORE',
-                      style: TextStyle(
-                        fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFE3A31),
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
+                  AppRichTextEditor(
+                    fieldKey: 'StateInfo',
+                    value: descriptionText,
+                    readOnly: true,),
+                  // RichText(
+                  //   maxLines: isInfoExpanded ? null : 4,
+                  //   overflow: isInfoExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                  //   text: TextSpan(
+                  //     style: TextStyle(
+                  //       fontSize: (screenWidth * (15.0 / 375.0)).clamp(14.0, 16.0),
+                  //       fontWeight: FontWeight.w400,
+                  //       color: const Color(0xFF333333),
+                  //       height: 1.5,
+                  //     ),
+                  //     children: [
+                  //       if (stateName.isNotEmpty)
+                  //         TextSpan(
+                  //           text: '$stateName ',
+                  //           style: const TextStyle(fontWeight: FontWeight.w700),
+                  //         ),
+                  //       TextSpan(
+                  //         text: (stateName.isNotEmpty && descriptionText.startsWith(stateName))
+                  //             ? descriptionText.substring(stateName.length).trimLeft()
+                  //             : descriptionText,
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  // SizedBox(height: screenHeight * 0.008),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     expandedNotifier.value = !expandedNotifier.value;
+                  //   },
+                  //   child: Text(
+                  //     isInfoExpanded ? 'READ LESS' : 'READ MORE',
+                  //     style: TextStyle(
+                  //       fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
+                  //       fontWeight: FontWeight.w800,
+                  //       color: const Color(0xFFFE3A31),
+                  //       letterSpacing: 0.3,
+                  //     ),
+                  //   ),
+                  // ),
                   SizedBox(height: screenHeight * 0.02),
                 ],
               ),
@@ -312,7 +317,7 @@ class StateInfoPage extends StatelessWidget {
     final double badgeHorizontalPadding = cardWidth * (12.0 / 280.0);
     final double badgeVerticalPadding = cardImageHeight * (5.0 / 339.0);
     final double badgeRadius = cardWidth * (14.0 / 280.0);
-
+    String tag=leaders.first.badge.substring(7);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -362,7 +367,7 @@ class StateInfoPage extends StatelessWidget {
                                   fit: BoxFit.contain,
                                 ),
                         ),
-                        if (leader.badge.isNotEmpty)
+                        if (leader.badge.isNotEmpty)...[
                           Positioned(
                             bottom: badgeBottom,
                             right: badgeRight,
@@ -372,7 +377,7 @@ class StateInfoPage extends StatelessWidget {
                                 vertical: badgeVerticalPadding,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.65),
+                                color: Colors.black.withOpacity(0.5),
                                 borderRadius: BorderRadius.circular(badgeRadius),
                               ),
                               child: Text(
@@ -385,6 +390,31 @@ class StateInfoPage extends StatelessWidget {
                               ),
                             ),
                           ),
+              ]
+                        else ...[
+                          Positioned(
+                          bottom: badgeBottom,
+                          right: badgeRight,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: badgeHorizontalPadding,
+                              vertical: badgeVerticalPadding,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(badgeRadius),
+                            ),
+                            child: Text(
+                              "Past$tag",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: (cardWidth * (11.0 / 280.0)).clamp(10.0, 13.0),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                              ]
                       ],
                     ),
                     SizedBox(height: spacingBelowImage),

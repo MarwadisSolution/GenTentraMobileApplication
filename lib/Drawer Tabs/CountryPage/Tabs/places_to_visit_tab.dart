@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../Reusable Functions/reusable_functions.dart' show api, buildImageWidget;
+
+import '../../../Reusable Functions/reusable_functions.dart';
 import '../country_model.dart' show CountryModel, PlaceView;
 
 /// PLACES TO VISIT TAB PAGE

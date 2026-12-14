@@ -1,10 +1,10 @@
+import '../../Login Page/Refresh Token/refresh_token.dart';
+import '../../Reusable Functions/reusable_functions.dart';
+import '../Party/PoliticianProfile/politician_profile_api.dart';
 import 'StateProfile/Tabs/UrbanCreators/urban_creator_model.dart';
-import '../Drawer Tabs/Party/PoliticianProfile/politician_profile_api.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import '../Login Page/Refresh Token/refresh_token.dart';
-import '../Reusable Functions/reusable_functions.dart';
 import 'country_model.dart';
 import 'StateProfile/state_item_model.dart';
 import 'StateProfile/state_model.dart';
@@ -37,6 +37,7 @@ class CountryProfileRepository {
         options: Options(validateStatus: (status) => status != null && status < 500),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
+        print(response);
         return await _parseAndEnrich(response.data);
       }
 

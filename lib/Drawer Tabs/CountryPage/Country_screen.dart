@@ -2,8 +2,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../Favourite/favourite_api.dart';
-import '../Reusable Functions/reusable_functions.dart';
+import '../../Favourite/favourite_api.dart';
+import '../../Reusable Functions/reusable_functions.dart';
 import 'country_page_data.dart';
 
 class CountryProfileScreen extends StatelessWidget {
@@ -666,7 +666,7 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
 
     final String capitalText = widget.country.capital?.trim() ?? '';
 
-    final String statesValue = widget.country.statesCount?.trim() ?? '';
+    final String statesValue = widget.country.statesCount?.trim() ?? '28';
 
     final String utValue = widget.country.unionTerritories != null
         ? widget.country.unionTerritories!.toString().padLeft(2, '0')

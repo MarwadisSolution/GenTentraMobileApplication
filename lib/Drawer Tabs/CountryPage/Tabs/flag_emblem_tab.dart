@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../Reusable Functions/reusable_functions.dart';
+import '../../../Reusable Functions/reusable_functions.dart';
+import '../../../Reusable Functions/rich_text_editor.dart';
 import '../country_model.dart';
 
 /// [FLAG & EMBLEM TAB PAGE] Displays the National Flag and National Emblem,
@@ -95,36 +96,40 @@ class CountryFlagPage extends StatelessWidget {
               children: [
                 // Description Paragraph with READ MORE / READ LESS toggle
                 if (flagDesc.isNotEmpty) ...[
-                  RichText(
-                    maxLines: isFlagExpanded ? null : 4,
-                    overflow:
-                        isFlagExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xFF333333),
-                        height: 1.5,
-                      ),
-                      text: flagDesc,
-                    ),
-                  ),
-                  SizedBox(height: h * 0.008),
-                  GestureDetector(
-                    onTap: () {
-                      expandedNotifier.value = !expandedNotifier.value;
-                    },
-                    child: Text(
-                      isFlagExpanded ? 'READ LESS' : 'READ MORE',
-                      style: TextStyle(
-                        fontSize: (w * (13.0 / 375.0)).clamp(12.0, 14.0),
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFFFE3A31),
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: h * 0.025),
+            AppRichTextEditor(
+            fieldKey: 'flagInfo',
+            value: flagDesc, readOnly: true, ),
+
+          //   RichText(
+                //     maxLines: isFlagExpanded ? null : 4,
+                //     overflow:
+                //         isFlagExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                //     text: TextSpan(
+                //       style: TextStyle(
+                //         fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
+                //         fontWeight: FontWeight.w400,
+                //         color: const Color(0xFF333333),
+                //         height: 1.5,
+                //       ),
+                //       text: flagDesc,
+                //     ),
+                //   ),
+                //   SizedBox(height: h * 0.008),
+                //   GestureDetector(
+                //     onTap: () {
+                //       expandedNotifier.value = !expandedNotifier.value;
+                //     },
+                //     child: Text(
+                //       isFlagExpanded ? 'READ LESS' : 'READ MORE',
+                //       style: TextStyle(
+                //         fontSize: (w * (13.0 / 375.0)).clamp(12.0, 14.0),
+                //         fontWeight: FontWeight.w800,
+                //         color: const Color(0xFFFE3A31),
+                //         letterSpacing: 0.3,
+                //       ),
+                //     ),
+                //   ),
+                //   SizedBox(height: h * 0.025),
                 ],
 
                 // Centered Flag

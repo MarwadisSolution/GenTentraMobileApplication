@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../Reusable Functions/rich_text_editor.dart';
 import '../country_page_data.dart';
 
 /// [GEOGRAPHIC TAB PAGE] Responsive Geographic & Administrative Profile Section.
@@ -35,7 +36,9 @@ class _CountryGeoPageState extends State<CountryGeoPage> {
   }
 
   String _formatArea(String? area) {
-    if (area != null && area.trim().isNotEmpty) {
+    if (area != null && area
+        .trim()
+        .isNotEmpty) {
       final a = area.trim();
       if (a.toLowerCase().contains('km') || a.toLowerCase().contains('sq')) {
         return a;
@@ -45,7 +48,8 @@ class _CountryGeoPageState extends State<CountryGeoPage> {
     return '-';
   }
 
-  Widget _buildFormattedParagraph(String text, {int? maxLines, double fontSize = 15, EdgeInsetsGeometry? padding}) {
+  Widget _buildFormattedParagraph(String text,
+      {int? maxLines, double fontSize = 15, EdgeInsetsGeometry? padding}) {
     final spans = <TextSpan>[];
     final regex = RegExp(r'\*\*(.*?)\*\*');
     int lastMatchEnd = 0;
@@ -160,34 +164,52 @@ class _CountryGeoPageState extends State<CountryGeoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery
+        .of(context)
+        .size
+        .width;
+    final h = MediaQuery
+        .of(context)
+        .size
+        .height;
 
     final country = widget.country;
     // 1. Description: API first
-    final String rawDescription = country.geographicDescription?.trim().isNotEmpty == true
+    final String rawDescription = country.geographicDescription
+        ?.trim()
+        .isNotEmpty == true
         ? country.geographicDescription!.trim()
-        : (country.info?.trim().isNotEmpty == true
-            ? country.info!.trim()
-            : '');
+        : (country.info
+        ?.trim()
+        .isNotEmpty == true
+        ? country.info!.trim()
+        : '');
 
     final paragraphs = rawDescription.split(RegExp(r'\n+'))
         .map((paragraph) => paragraph.trim())
         .where((paragraph) => paragraph.isNotEmpty)
         .toList();
     const previewLength = 250;
-    final canToggle = paragraphs.length > 2 || rawDescription.characters.length > previewLength;
+    final canToggle = paragraphs.length > 2 ||
+        rawDescription.characters.length > previewLength;
     final preview = rawDescription.characters.take(previewLength).toString();
     final visibleParagraphs = isExpanded || !canToggle
         ? paragraphs
-        : preview.split(RegExp(r'\n+')).where((p) => p.trim().isNotEmpty).take(2).toList();
+        : preview.split(RegExp(r'\n+')).where((p) =>
+    p
+        .trim()
+        .isNotEmpty).take(2).toList();
 
     // 2. Stats values from API
     final String areaValue = _formatArea(country.area);
-    final String regCodeValue = country.registrationCode?.trim().isNotEmpty == true
+    final String regCodeValue = country.registrationCode
+        ?.trim()
+        .isNotEmpty == true
         ? country.registrationCode!.trim()
         : '-';
-    final String populationValue = country.population?.trim().isNotEmpty == true
+    final String populationValue = country.population
+        ?.trim()
+        .isNotEmpty == true
         ? country.population!.trim()
         : '-';
 
@@ -196,97 +218,80 @@ class _CountryGeoPageState extends State<CountryGeoPage> {
         horizontal: w * 0.05,
         vertical: h * 0.018,
       ),
+      //child:
+      // AppRichTextEditor(
+      //   fieldKey: 'GeographicInfo',
+      //   value: rawDescription,
+      //   readOnly: true,),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Full-width description paragraphs
-          for (int i = 0; i < visibleParagraphs.length; i++) ...[
-            _buildFormattedParagraph(
-              visibleParagraphs[i],
-              maxLines: isExpanded ? null : 3,
-              fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
-            ),
-            if (i < visibleParagraphs.length - 1)
-              SizedBox(height: h * 0.016),
-          ],
+          AppRichTextEditor(
+            fieldKey: 'GeographicInfo',
+            value: rawDescription,
+            readOnly: true,),
 
-          // SHOW LESS / SHOW MORE Toggle
-          if (canToggle) ...[
-            SizedBox(height: h * 0.012),
-            GestureDetector(
-              key: _toggleKey,
-              onTap: _toggleDescription,
-              child: Text(
-                isExpanded ? 'SHOW LESS' : 'SHOW MORE',
-                style: TextStyle(
-                  fontSize: (w * (13.0 / 375.0)).clamp(12.0, 14.0),
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFFFE3A31),
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-          ],
+      SizedBox(height: h * 0.025),
 
-          SizedBox(height: h * 0.025),
-
-          // Civic Stats (AREA, REGISTRATION CODE, POPULATION)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Stats 1: AREA
-              _buildStatRow(
-                context: context,
-                iconAsset: CountryPageData.geographicAreaIcon,
-                label: 'AREA',
-                value: areaValue,
-                w: w,
-                h: h,
-              ),
-
-              SizedBox(height: h * 0.016),
-
-              // Stats 2: REGISTRATION CODE
-              _buildStatRow(
-                context: context,
-                iconAsset: CountryPageData.geographicRegistrationCodeIcon,
-                label: 'REGISTRATION CODE',
-                value: regCodeValue,
-                w: w,
-                h: h,
-              ),
-
-              SizedBox(height: h * 0.016),
-
-              // Stats 3: POPULATION
-              _buildStatRow(
-                context: context,
-                iconAsset: CountryPageData.geographicPopulationIcon,
-                label: 'POPULATION',
-                value: populationValue,
-                w: w,
-                h: h,
-              ),
-            ],
+      // Civic Stats (AREA, REGISTRATION CODE, POPULATION)
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Stats 1: AREA
+          _buildStatRow(
+            context: context,
+            iconAsset: CountryPageData.geographicAreaIcon,
+            label: 'AREA',
+            value: areaValue,
+            w: w,
+            h: h,
           ),
 
-          SizedBox(height: h * 0.025),
+          SizedBox(height: h * 0.016),
 
-          // ── INTERACTIVE INDIA MAP SECTION ──
-          IndiaMapWidget(
-            initialSelectedState: country.registrationCode,
-            onStateSelected: (state) {
-              debugPrint('Selected State: ${state.name} (${state.code})');
-            },
-            onDistrictSelected: (district) {
-              debugPrint('Selected District: ${district.districtName} in ${district.stateName}');
-            },
+          // Stats 2: REGISTRATION CODE
+          _buildStatRow(
+            context: context,
+            iconAsset: CountryPageData.geographicRegistrationCodeIcon,
+            label: 'REGISTRATION CODE',
+            value: regCodeValue,
+            w: w,
+            h: h,
           ),
 
-          SizedBox(height: h * 0.02),
+          SizedBox(height: h * 0.016),
+
+          // Stats 3: POPULATION
+          _buildStatRow(
+            context: context,
+            iconAsset: CountryPageData.geographicPopulationIcon,
+            label: 'POPULATION',
+            value: populationValue,
+            w: w,
+            h: h,
+          ),
         ],
       ),
-    );
+
+      SizedBox(height: h * 0.025),
+
+      // ── INTERACTIVE INDIA MAP SECTION ──
+      IndiaMapWidget(
+        initialSelectedState: country.registrationCode,
+        onStateSelected: (state) {
+          debugPrint('Selected State: ${state.name} (${state.code})');
+        },
+        onDistrictSelected: (district) {
+          debugPrint('Selected District: ${district.districtName} in ${district
+              .stateName}');
+        },
+      ),
+
+      SizedBox(height: h * 0.02),
+      ],
+    ),);
 
   }
 }

@@ -636,7 +636,7 @@ class EventPageCardItem extends StatelessWidget {
                     child: buildImageWidget(
                       eventData.bgImageUrl!,
                       width: double.infinity,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                     ),
                   ),
                 ),

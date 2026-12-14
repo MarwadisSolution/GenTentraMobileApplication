@@ -1452,7 +1452,7 @@ class EventAttendeesPreview extends StatelessWidget {
                         attendee.user?.imageUrl ?? "",
                         width: size,
                         height: size,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.fill,
                       ),
                     ),
                   ),
@@ -1760,7 +1760,7 @@ class ReusableEventCard extends StatelessWidget {
                     child: EventAttendeesPreview(
                       attendees: eventData.attendeesPreview,
                       attendeeCount: eventData.attendeeCount ?? 0,
-                      size: (w * 0.075).clamp(26.0, 32.0),
+                      size: w * 0.12
                     ),
                   ),
 
