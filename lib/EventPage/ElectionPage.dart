@@ -189,63 +189,68 @@ class _EventPageState extends State<EventPage> {
   }
 
   void _openFullEventDetails(EventModel initialEvent) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return BlocProvider.value(
-          value: _eventsPageBloc,
-          child: BlocBuilder<EventsPageBloc, EventsPageState>(
-            builder: (context, state) {
-              final EventModel liveEvent = _findLiveEvent(state, initialEvent);
-              final bool canManage =
-                  state.userAccess.canManageEvent(liveEvent);
-              final bool isPolOwner =
-                  canManage && state.userAccess.isPolitician;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (pageContext) {
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: BlocProvider.value(
+              value: _eventsPageBloc,
+              child: BlocBuilder<EventsPageBloc, EventsPageState>(
+                builder: (context, state) {
+                  final EventModel liveEvent =
+                      _findLiveEvent(state, initialEvent);
+                  final bool canManage =
+                      state.userAccess.canManageEvent(liveEvent);
+                  final bool isPolOwner =
+                      canManage && state.userAccess.isPolitician;
 
-              return FullEventDesc(
-                eventData: liveEvent,
-                partyId: state.userAccess.adminPartyId ?? 0,
-                isAdmin: canManage,
-                fromWhichPage: isPolOwner ? 'Politician' : 'Party',
-                isPolitician: isPolOwner,
-                useParentEventsBloc: false,
-                useSoftJoinedStyle: true,
-                isJoiningOverride: state.joiningEventId == liveEvent.id,
-                onJoinOverride: () {
-                  if (liveEvent.id == null) return;
-                  _eventsPageBloc.add(JoinUnjoinEventPageEvent(liveEvent.id!));
+                  return FullEventDesc(
+                    eventData: liveEvent,
+                    partyId: state.userAccess.adminPartyId ?? 0,
+                    isAdmin: canManage,
+                    fromWhichPage: isPolOwner ? 'Politician' : 'Party',
+                    isPolitician: isPolOwner,
+                    useParentEventsBloc: false,
+                    useSoftJoinedStyle: true,
+                    isFullScreen: true,
+                    isJoiningOverride: state.joiningEventId == liveEvent.id,
+                    onJoinOverride: () {
+                      if (liveEvent.id == null) return;
+                      _eventsPageBloc
+                          .add(JoinUnjoinEventPageEvent(liveEvent.id!));
+                    },
+                    onEditOverride: () async {
+                      if (_hasEventStarted(liveEvent)) {
+                        ScaffoldMessenger.of(pageContext).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text(
+                              'This event cannot be edited because it has already started.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      Navigator.pop(pageContext);
+                      await _openEditEvent(liveEvent, state.userAccess);
+                    },
+                    onDeleteOverride: () async {
+                      if (liveEvent.id == null) return;
+                      final confirmed = await _confirmDeleteEvent();
+                      if (!confirmed) return;
+                      if (pageContext.mounted) {
+                        Navigator.pop(pageContext);
+                      }
+                      _eventsPageBloc.add(DeleteEventPageEvent(liveEvent.id!));
+                    },
+                  );
                 },
-                onEditOverride: () async {
-                  if (_hasEventStarted(liveEvent)) {
-                    ScaffoldMessenger.of(sheetContext).showSnackBar(
-                      const SnackBar(
-                        backgroundColor: Colors.red,
-                        content: Text(
-                          'This event cannot be edited because it has already started.',
-                        ),
-                      ),
-                    );
-                    return;
-                  }
-                  Navigator.pop(sheetContext);
-                  await _openEditEvent(liveEvent, state.userAccess);
-                },
-                onDeleteOverride: () async {
-                  if (liveEvent.id == null) return;
-                  final confirmed = await _confirmDeleteEvent();
-                  if (!confirmed) return;
-                  if (sheetContext.mounted) {
-                    Navigator.pop(sheetContext);
-                  }
-                  _eventsPageBloc.add(DeleteEventPageEvent(liveEvent.id!));
-                },
-              );
-            },
-          ),
-        );
-      },
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
