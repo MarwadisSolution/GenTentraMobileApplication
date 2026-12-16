@@ -1408,82 +1408,100 @@ class EventAttendeesPreview extends StatelessWidget {
     super.key,
     required this.attendees,
     required this.attendeeCount,
-    this.size = 42,
+    this.size = 34,
   });
 
   @override
   Widget build(BuildContext context) {
-    final List<AttendeePreview> preview =
-    (attendees ?? []).take(5).toList();
-
-    if (attendeeCount <= 0 || preview.isEmpty) {
+    if (attendeeCount <= 0) {
       return const SizedBox.shrink();
     }
 
-    final int remainingCount =
-    attendeeCount > preview.length
+    final List<AttendeePreview> preview =
+        (attendees ?? []).take(3).toList();
+
+    final int remainingCount = attendeeCount > preview.length
         ? attendeeCount - preview.length
         : 0;
+    final bool showCountBadge = remainingCount > 0 || preview.isEmpty;
+    final int totalCircles = preview.length + (showCountBadge ? 1 : 0);
+    final double overlapStep = size * 0.62;
+    final double stackWidth = (totalCircles - 1) * overlapStep + size;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: size,
-          width: preview.length * (size * 0.62) + size * 0.38,
-          child: Stack(
-            children: List.generate(
-              preview.length,
-                  (index) {
-                final attendee = preview[index];
-
-                return Positioned(
-                  left: index * (size * 0.62),
-                  child: Container(
+    return SizedBox(
+      height: size,
+      width: stackWidth,
+      child: Stack(
+        children: [
+          for (int index = 0; index < preview.length; index++)
+            Positioned(
+              left: index * overlapStep,
+              child: Container(
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(1.5),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: ClipOval(
+                  child: buildImageWidget(
+                    preview[index].user?.imageUrl ?? "",
                     width: size,
                     height: size,
-                    padding: const EdgeInsets.all(1.5),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: ClipOval(
-                      child: buildImageWidget(
-                        attendee.user?.imageUrl ?? "",
-                        width: size,
-                        height: size,
-                        fit: BoxFit.fill,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
+          if (showCountBadge)
+            Positioned(
+              left: preview.length * overlapStep,
+              child: Container(
+                width: size,
+                height: size,
+                padding: const EdgeInsets.all(1.5),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1E1E1E),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      preview.isEmpty
+                          ? formatAttendeeCount(attendeeCount)
+                          : "+${formatAttendeeCount(remainingCount)}",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: (size * 0.34).clamp(9.0, 12.0),
                       ),
                     ),
                   ),
-                );
-              },
+                ),
+              ),
             ),
-          ),
-        ),
-
-        if (remainingCount > 0) ...[
-          SizedBox(width: (size * 0.15).clamp(3.0, 6.0)),
-
-          Text(
-            "+${formatAttendeeCount(remainingCount)}",
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: (size * 0.42).clamp(10.0, 14.0),
-            ),
-          ),
         ],
-      ],
+      ),
     );
   }
 
   String formatAttendeeCount(int count) {
     if (count >= 1000000) {
-      return "${(count / 1000000).toStringAsFixed(1)}M";
+      final val = count / 1000000;
+      return val % 1 == 0 ? "${val.toInt()}M" : "${val.toStringAsFixed(1)}M";
     }
 
     if (count >= 1000) {
-      return "${(count / 1000).toStringAsFixed(1)}K";
+      final val = count / 1000;
+      return val % 1 == 0 ? "${val.toInt()}K" : "${val.toStringAsFixed(1)}K";
     }
 
     return count.toString();
@@ -1536,6 +1554,7 @@ class ReusableEventCard extends StatelessWidget {
   final String fromWhichPage;
   final bool isPolitician;
   final bool useSoftJoinedStyle;
+  final EdgeInsetsGeometry? margin;
   const ReusableEventCard({
     super.key,
     required this.eventData,
@@ -1550,6 +1569,7 @@ class ReusableEventCard extends StatelessWidget {
     required this.fromWhichPage,
     required this.isPolitician,
     this.useSoftJoinedStyle = false,
+    this.margin,
   });
   @override
   Widget build(BuildContext context) {
@@ -1558,68 +1578,57 @@ class ReusableEventCard extends StatelessWidget {
     final w = size.width;
     final h = size.height;
 
+    final String addrText = (eventData.address?.addressText ?? "").trim();
+    final int attendeeCount = eventData.attendeeCount ?? 0;
+
     return Card(
-
-      shadowColor: Colors.black.withValues(alpha: 0.2),
-
+      shadowColor: Colors.black.withValues(alpha: 0.16),
       key: ValueKey(eventData.id),
-
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-
+      margin: margin ?? const EdgeInsets.symmetric(horizontal: 12),
       color: ColorScheme.of(context).surface,
-
-      elevation: 10,
-
+      elevation: 8,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(w*0.055),
-        side: BorderSide(color: Colors.black.withValues(alpha: 0.1))
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Colors.black.withValues(alpha: 0.06)),
       ),
-
       child: Padding(
-        padding:  EdgeInsets.only(bottom:  w*0.04),
-
+        padding: EdgeInsets.only(bottom: w * 0.038),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
-
-            ListTile(
-              contentPadding:  EdgeInsets.symmetric(
-                horizontal: w*0.04,
-                vertical: w*0.02,
-              ),
-
-              leading: CircleAvatar(
-                radius: w * 0.07,
-
-                backgroundColor: Colors.white,
-
-                child: ClipOval(
-                  child: buildImageWidget(
-                    eventData.author?.photoUrl ?? "",
-                    width: w * 0.14,
-                    height: w * 0.14,
-                    fit: BoxFit.cover,
+            Padding(
+              padding: EdgeInsets.fromLTRB(w * 0.042, w * 0.038, w * 0.042, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  CircleAvatar(
+                    radius: (w * 0.06).clamp(21.0, 26.0),
+                    backgroundColor: Colors.white,
+                    child: ClipOval(
+                      child: buildImageWidget(
+                        eventData.author?.photoUrl ?? "",
+                        width: (w * 0.12).clamp(42.0, 52.0),
+                        height: (w * 0.12).clamp(42.0, 52.0),
+                        fit: BoxFit.cover,
+                      ),
+                    ),
                   ),
-                ),
+                  SizedBox(width: w * 0.032),
+                  Expanded(
+                    child: Text(
+                      eventData.title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        height: 1.22,
+                        fontWeight: FontWeight.w700,
+                        fontSize: (w * 0.04).clamp(14.5, 17.0),
+                        color: ColorScheme.of(context).onSurface,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-
-              title: Text(
-                eventData.title,
-
-                maxLines: 3,
-
-                overflow: TextOverflow.ellipsis,
-
-                style: TextStyle(
-                  height: 1.15,
-                  fontWeight: FontWeight.w600,
-                  fontSize: w * 0.04,
-                  color: ColorScheme.of(context).onSurface,
-
-                ),
-              ),
-
             ),
 
             // ======================================
@@ -1627,53 +1636,48 @@ class ReusableEventCard extends StatelessWidget {
             // ======================================
             Padding(
               padding: EdgeInsets.only(
-
-                left: w * 0.087,
-                right: w * 0.04,
+                top: h * 0.014,
+                left: w * 0.055,
+                right: w * 0.042,
               ),
-
               child: Row(
                 children: [
                   SvgPicture.asset(
                     PartyPageData.calenderIcon,
-                    color: ColorScheme.of(context).secondary.withValues(alpha: 0.4),
-                    width: w * 0.045,
+                    colorFilter: ColorFilter.mode(
+                      ColorScheme.of(context).secondary.withValues(alpha: 0.55),
+                      BlendMode.srcIn,
+                    ),
+                    width: (w * 0.04).clamp(14.0, 17.0),
                   ),
-
-                  SizedBox(width: w * 0.04),
-
+                  SizedBox(width: w * 0.022),
                   Text(
                     eventData.eventFrom != null
                         ? dateFormating(
-                            eventData.eventFrom
-                                .toString()
-                                .substring(0, 10),
+                            eventData.eventFrom.toString().substring(0, 10),
                           )
                         : "-",
-
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
-                     fontSize: w * 0.04,
+                      fontSize: (w * 0.036).clamp(12.5, 15.0),
                       color: ColorScheme.of(context).secondary,
                     ),
                   ),
-
-                  SizedBox(width: w * 0.08),
-
+                  SizedBox(width: w * 0.065),
                   SvgPicture.asset(
                     PartyPageData.clock,
-                    color: ColorScheme.of(context).secondary.withValues(alpha: 0.4),
-                    width: w * 0.045,
+                    colorFilter: ColorFilter.mode(
+                      ColorScheme.of(context).secondary.withValues(alpha: 0.55),
+                      BlendMode.srcIn,
+                    ),
+                    width: (w * 0.04).clamp(14.0, 17.0),
                   ),
-
-                  SizedBox(width: w * 0.04),
-
+                  SizedBox(width: w * 0.022),
                   Text(
-                   timingConversionAccordingToPMAM(fromTime),
-
+                    timingConversionAccordingToPMAM(fromTime),
                     style: TextStyle(
                       fontWeight: FontWeight.w400,
-                      fontSize: w * 0.04,
+                      fontSize: (w * 0.036).clamp(12.5, 15.0),
                       color: ColorScheme.of(context).secondary,
                     ),
                   ),
@@ -1686,43 +1690,33 @@ class ReusableEventCard extends StatelessWidget {
             // ======================================
             Padding(
               padding: EdgeInsets.only(
-                top: h * 0.015,
-                left: w * 0.087,
-                right: w * 0.04,
+                top: h * 0.011,
+                left: w * 0.055,
+                right: w * 0.042,
               ),
-
               child: InkWell(
                 onTap: () => _openLocation(context),
-
                 child: Row(
                   children: [
                     SvgPicture.asset(
                       PartyPageData.addressIcon,
-                      color: ColorScheme.of(context).secondary.withValues(alpha: 0.4),
-                      width: w * 0.04,
+                      colorFilter: ColorFilter.mode(
+                        ColorScheme.of(context).secondary.withValues(alpha: 0.55),
+                        BlendMode.srcIn,
+                      ),
+                      width: (w * 0.038).clamp(13.0, 16.0),
                     ),
-
-                    SizedBox(width: w * 0.04),
-
+                    SizedBox(width: w * 0.024),
                     Expanded(
-                      child: Builder(
-                        builder: (context) {
-                          final String addrText =
-                              (eventData.address?.addressText ?? "").trim();
-                          final String addrLink =
-                              (eventData.address?.addressLink ?? "").trim();
-                          return Text(
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            addrText.isEmpty ? "-" : addrText,
-                            style: TextStyle(
-                              fontSize: w * 0.04,
-                              color: addrLink.isNotEmpty
-                                  ? Colors.blue
-                                  : ColorScheme.of(context).secondary,
-                            ),
-                          );
-                        },
+                      child: Text(
+                        addrText.isEmpty ? "-" : addrText,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: (w * 0.036).clamp(12.5, 15.0),
+                          fontWeight: FontWeight.w400,
+                          color: ColorScheme.of(context).secondary,
+                        ),
                       ),
                     ),
                   ],
@@ -1735,43 +1729,58 @@ class ReusableEventCard extends StatelessWidget {
             // ======================================
             Padding(
               padding: EdgeInsets.only(
-                left: w * 0.05,
+                left: w * 0.042,
                 top: h * 0.015,
               ),
-
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
-
                 children: [
-                  // ATTENDEES
-                  GestureDetector(
-                    onTap: () {
-                      if (eventData.id == null) return;
-
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AttendanceCountPage(
-                            eventId: eventData.id!,
+                  if (attendeeCount > 0) ...[
+                    GestureDetector(
+                      onTap: () {
+                        if (eventData.id == null) return;
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AttendanceCountPage(
+                              eventId: eventData.id!,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                    child: EventAttendeesPreview(
-                      attendees: eventData.attendeesPreview,
-                      attendeeCount: eventData.attendeeCount ?? 0,
-                      size: w * 0.12
+                        );
+                      },
+                      child: EventAttendeesPreview(
+                        attendees: eventData.attendeesPreview,
+                        attendeeCount: attendeeCount,
+                        size: (w * 0.082).clamp(28.0, 35.0),
+                      ),
+                    ),
+                    SizedBox(width: w * 0.03),
+                  ],
+
+                  // SHARE
+                  InkWell(
+                    onTap: onShare,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: w * 0.012,
+                        vertical: h * 0.005,
+                      ),
+                      child: SvgPicture.asset(
+                        PartyPageData.share,
+                        width: (w * 0.045).clamp(16.0, 20.0),
+                      ),
                     ),
                   ),
 
                   const Spacer(),
-                  if(isAdmin||( isPolitician==true && fromWhichPage=="Politician"))...[
+
+                  if (isAdmin ||
+                      (isPolitician == true && fromWhichPage == "Politician")) ...[
                     InkWell(
                       overlayColor: WidgetStateProperty.all(Colors.transparent),
                       onTap: () {
                         _showAdminMenu(context);
                       },
-
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: w * 0.02,
@@ -1779,30 +1788,12 @@ class ReusableEventCard extends StatelessWidget {
                         ),
                         child: SvgPicture.asset(
                           PartyPageData.threeDots,
-                          width: w * 0.045,
+                          width: (w * 0.045).clamp(16.0, 20.0),
                         ),
                       ),
                     ),
                     SizedBox(width: w * 0.015),
                   ],
-
-                  // SHARE
-                  InkWell(
-                    onTap: onShare,
-
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: w * 0.01,
-                        vertical: h * 0.005,
-                      ),
-                      child: SvgPicture.asset(
-                        PartyPageData.share,
-                        width: w * 0.045,
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(width: w * 0.035),
 
                   // JOIN
                   if (eventData.displayJoinButton == true)
@@ -1814,8 +1805,8 @@ class ReusableEventCard extends StatelessWidget {
                 ],
               ),
             ),
-            if(eventData.displayJoinButton == false)
-              SizedBox(height:w*0.009 ,),
+            if (eventData.displayJoinButton == false)
+              SizedBox(height: w * 0.009),
           ],
         ),
       ),
@@ -1872,8 +1863,8 @@ class ReusableEventCard extends StatelessWidget {
       onTap: (isJoining || hasEnded) ? null : onJoin,
       overlayColor: WidgetStateProperty.all(Colors.transparent),
       child: Container(
-        height: h * 0.05,
-        width: w * 0.20,
+        height: (h * 0.044).clamp(34.0, 42.0),
+        width: (w * 0.24).clamp(84.0, 108.0),
 
         decoration: BoxDecoration(
           gradient: showSoftJoined ? null : GradientColors.primaryGradient,
