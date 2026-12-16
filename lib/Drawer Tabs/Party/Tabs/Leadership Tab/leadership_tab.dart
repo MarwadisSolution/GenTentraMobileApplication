@@ -165,7 +165,7 @@ class _LeadershipTabState extends State<LeadershipTab> {
                                   : buildImageWidget(
                                       imagePath,
 
-                                      fit: BoxFit.fill,
+                                      fit: BoxFit.cover,
 
                                     ),
                             ),
@@ -192,9 +192,9 @@ class _LeadershipTabState extends State<LeadershipTab> {
 
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 127,
-            mainAxisExtent: (((w * 0.353).clamp(90.0, 127.0)) * 1.05) + 40.0,
-            crossAxisSpacing: w * 0.025,
-            mainAxisSpacing: w * 0.025,
+            mainAxisExtent: w*0.65,
+            crossAxisSpacing: w * 0.03,
+            //mainAxisSpacing: w * 0.15,
           ),
 
           // Always show up to 14 members + 1 View More card.
@@ -220,8 +220,8 @@ class _LeadershipTabState extends State<LeadershipTab> {
                     );
                   },
                   child: Container(
-                    width: (w * 0.353).clamp(90.0, 127.0),
-                    height: ((w * 0.353).clamp(90.0, 127.0)) * 1.05,
+                    width: w*0.7 ,
+                    height: w*0.5,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(w * 0.04),
                       border: Border.all(color: const Color(0xFFFD8454)),
@@ -275,8 +275,10 @@ class _LeadershipTabState extends State<LeadershipTab> {
                     );
                   },
                   child: SizedBox(
-                    width: (w * 0.353).clamp(90.0, 127.0),
-                    height: ((w * 0.353).clamp(90.0, 127.0)) * (105 / 100),
+                    width:w*0.5,
+                    height:w*0.5,
+                    // width: (w * 0.353).clamp(90.0, 127.0),
+                    // height: ((w * 0.353).clamp(90.0, 127.0)) * (105 / 100),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(w * 0.04),
                       child: imagePath == null || imagePath.isEmpty
@@ -290,14 +292,14 @@ class _LeadershipTabState extends State<LeadershipTab> {
                                 ),
                               ),
                             )
-                          : buildImageWidget(imagePath,  fit: BoxFit.fill,),
+                          : buildImageWidget(imagePath,  width:w*0.4,
+                        height:w*0.4, fit: BoxFit.cover,),
                     ),
                   ),
                 ),
-                SizedBox(height: w * 0.007),
+                SizedBox(height: w * 0.02),
                 Text(
                   _getLeaderFirstName(leader),
-
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -548,7 +550,6 @@ Widget buildMembersPreview(
               shape: BoxShape.circle,
               color: Colors.white,
             ),
-            padding: const EdgeInsets.all(2.0),
             child: Container(
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
@@ -560,7 +561,7 @@ Widget buildMembersPreview(
                         imagePath,
                         width: size - 4,
                         height: size - 4,
-                        fit: BoxFit.fill,
+                        fit: BoxFit.cover,
                       )
                     : const Icon(
                         Icons.person,

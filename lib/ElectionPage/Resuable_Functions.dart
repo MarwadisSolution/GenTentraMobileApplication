@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_data.dart';
 
 import '../Reusable Functions/reusable_functions.dart';
 import 'ElectionPage_Data.dart';
@@ -105,7 +106,7 @@ class ElectionCard extends StatelessWidget {
           children: [
             buildImageWidget(
               election.image,
-              fit: BoxFit.fill,
+              fit: BoxFit.cover,
             ),
             IgnorePointer(
               child: DecoratedBox(
@@ -181,9 +182,8 @@ class ElectionCard extends StatelessWidget {
                                 formattedDate,
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: w * (12.0 / 375.0),
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.4,
+                                  fontSize: w * 0.04,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             )
@@ -199,73 +199,64 @@ class ElectionCard extends StatelessWidget {
                                     ElectionPageData.resultsAction,
                                     style: TextStyle(
                                       color: const Color(0xFFFE3A31),
-                                      fontSize: w * (11.0 / 375.0),
+                                      fontSize: w * 0.04,
                                       fontWeight: FontWeight.w600,
-                                      letterSpacing: 0.3,
+
                                     ),
                                   ),
-                                  SizedBox(width: w * (4.0 / 375.0)),
-                                  Icon(
-                                    Icons.arrow_forward,
-                                    color: const Color(0xFFFE3A31),
-                                    size: w * (13.0 / 375.0),
-                                  ),
+                                  SizedBox(width: w * 0.025),
+                                SvgPicture.asset(PartyPageData.arrow,color: Colors.red,)
                                 ],
                               ),
                             ),
                         ],
                       ),
                     if (formattedDate.isNotEmpty || isPast)
-                      SizedBox(height: h * (14.0 / 812.0)),
+                      SizedBox(height: h*0.006),
                     if (election.state.trim().isNotEmpty)
                       Text(
                         election.state.trim().toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: w * (16.0 / 375.0),
-                          fontWeight: FontWeight.w800,
+                          fontSize: w * 0.047,
+                          fontWeight: FontWeight.w700,
                           color: Colors.black,
-                          letterSpacing: 0.2,
                         ),
                       ),
                     if (election.typeOfElection.trim().isNotEmpty) ...[
-                      SizedBox(height: h * (3.0 / 812.0)),
+
                       Text(
                         election.typeOfElection.trim(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: w * (12.5 / 375.0),
+                          fontSize: w * 0.045,
                           fontWeight: FontWeight.w400,
                           color: const Color(0xFF666666),
+                          letterSpacing: 0.3
                         ),
                       ),
                     ],
                     if (election.seat != null) ...[
-                      SizedBox(height: h * (6.0 / 812.0)),
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "${election.seat} ",
-                              style: TextStyle(
-                                fontSize: w * (15.0 / 375.0),
-                                fontWeight: FontWeight.w800,
-                                color: Colors.black,
-                              ),
-                            ),
-                            TextSpan(
-                              text: ElectionPageData.seatsLabel,
-                              style: TextStyle(
-                                fontSize: w * (12.0 / 375.0),
-                                fontWeight: FontWeight.w400,
-                                color: const Color(0xFF666666),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+
+                      Row(children: [
+                        Text("${election.seat} ",
+                          style: TextStyle(
+                            fontSize:w * 0.047,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black,
+                          ),),
+                        Text(
+                           ElectionPageData.seatsLabel,
+                          style: TextStyle(
+                            fontSize: w * 0.045,
+                            fontWeight: FontWeight.w400,
+                            color: const Color(0xFF666666),
+                          ),
+                        )
+
+                      ],),
                     ],
                   ],
                 ),

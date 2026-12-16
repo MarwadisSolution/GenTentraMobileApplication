@@ -183,7 +183,7 @@ class _JourneyTabState extends State<JourneyTab> {
                               : item.imagePath!.startsWith("/api/")
                               ? "${item.imagePath}"
                               : item.imagePath!,
-                          fit: BoxFit.fill,
+                          fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) =>
                           const Center(child: Icon(Icons.image,color: Colors.grey,)),
                         ),

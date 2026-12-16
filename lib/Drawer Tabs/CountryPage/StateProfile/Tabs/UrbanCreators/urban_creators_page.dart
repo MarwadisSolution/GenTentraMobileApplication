@@ -104,7 +104,7 @@ class _UrbanCreatorsPageState extends State<UrbanCreatorsPage> {
         .where((c) => c.isNotEmpty)
         .toSet();
     return ColoredBox(
-      color: ColorScheme.of(context).surface,
+      color:Color(0xFFEFEFEF),
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(inset, inset, 0, inset),
         child: Column(

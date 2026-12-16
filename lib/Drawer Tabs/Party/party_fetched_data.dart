@@ -342,14 +342,16 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
 
                                         isScrollable: true,
 
-                                        labelStyle: const TextStyle(
-                                          fontSize: 14,
+                                        labelStyle:  TextStyle(
+                                          ///----------------was 14
+                                          fontSize: MediaQuery.of(context).size.width*0.04,
                                           fontWeight: FontWeight.w600,
                                           letterSpacing: 0.25,
                                         ),
 
-                                        unselectedLabelStyle: const TextStyle(
-                                          fontSize: 14,
+                                        unselectedLabelStyle:  TextStyle(
+                                          ///----------------was 14
+                                          fontSize: MediaQuery.of(context).size.width*0.04,
                                           fontWeight: FontWeight.w400,
                                           letterSpacing: 0.25,
                                         ),

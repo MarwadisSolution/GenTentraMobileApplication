@@ -79,8 +79,9 @@ class CountryInfoPage extends StatelessWidget {
 
     }
     final Map<String, int> officeOrder = {
-      'prime minister': 0,
-      'president': 1,
+
+      'president': 0,
+      'prime minister': 1,
       'home minister': 2,
       'defence minister': 3,
       'chief minister': 4,

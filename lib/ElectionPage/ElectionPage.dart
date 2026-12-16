@@ -126,7 +126,7 @@ class _ElectionPageState extends State<ElectionPage>
                     top: h * 0.02,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: ColorScheme.of(context).surface,
                         borderRadius: BorderRadius.only(
                           topLeft: Radius.circular(w * 0.065),
                           topRight: Radius.circular(w * 0.065),
@@ -159,9 +159,8 @@ class _ElectionPageState extends State<ElectionPage>
                                           activeLabel,
                                           style: TextStyle(
                                             fontSize:
-                                                (w * 0.042).clamp(15.0, 19.0),
+                                                w * 0.055,
                                             fontWeight: FontWeight.w700,
-                                            color: const Color(0xFF1A1A1A),
                                           ),
                                         ),
                                       if (activeDescription.isNotEmpty) ...[
@@ -170,7 +169,7 @@ class _ElectionPageState extends State<ElectionPage>
                                           activeDescription,
                                           style: TextStyle(
                                             fontSize:
-                                                (w * 0.034).clamp(12.0, 15.0),
+                                                w * 0.045,
                                             fontWeight: FontWeight.w400,
                                             color: const Color(0xFF666666),
                                             height: 1.35,
@@ -199,21 +198,21 @@ class _ElectionPageState extends State<ElectionPage>
                                 ),
                                 indicatorColor: const Color(0xFFFE3A31),
                                 indicatorSize: TabBarIndicatorSize.label,
-                                indicatorWeight: (h * 0.003).clamp(2.0, 3.5),
+                                indicatorWeight: h * 0.0025,
                                 dividerColor: ColorScheme.of(context)
                                     .onSurface
                                     .withValues(alpha: 0.15),
                                 labelColor: Colors.black,
                                 unselectedLabelColor: const Color(0xFF666666),
                                 labelStyle: TextStyle(
-                                  fontSize: (w * 0.034).clamp(12.0, 15.0),
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.3,
+                                  fontSize: w * 0.04,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.25,
                                 ),
                                 unselectedLabelStyle: TextStyle(
-                                  fontSize: (w * 0.034).clamp(12.0, 15.0),
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.3,
+                                  fontSize: w * 0.04,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: 0.25,
                                 ),
                                 tabs: const [
                                   Tab(text: ElectionPageData.upcomingTab),
@@ -229,6 +228,7 @@ class _ElectionPageState extends State<ElectionPage>
                                   ],
                                 ),
                               ),
+                              SizedBox(height: h*0.063,),
                             ],
                           );
                         },
@@ -238,6 +238,7 @@ class _ElectionPageState extends State<ElectionPage>
                 ],
               ),
             ),
+
           ],
         ),
       ),
@@ -278,7 +279,7 @@ class _ElectionPageState extends State<ElectionPage>
               child: Text(
                 ElectionPageData.noUpcomingElections,
                 style: TextStyle(
-                  fontSize: (w * 0.038).clamp(13.0, 16.0),
+                  fontSize: (w * 0.045),
                   color: const Color(0xFF666666),
                 ),
               ),
@@ -347,7 +348,7 @@ class _ElectionPageState extends State<ElectionPage>
               child: Text(
                 ElectionPageData.noPastElections,
                 style: TextStyle(
-                  fontSize: (w * 0.038).clamp(13.0, 16.0),
+                  fontSize: w * 0.045,
                   color: const Color(0xFF666666),
                 ),
               ),
