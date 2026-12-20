@@ -77,45 +77,6 @@ class StateInfoPage extends StatelessWidget {
                     fieldKey: 'StateInfo',
                     value: descriptionText,
                     readOnly: true,),
-                  // RichText(
-                  //   maxLines: isInfoExpanded ? null : 4,
-                  //   overflow: isInfoExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                  //   text: TextSpan(
-                  //     style: TextStyle(
-                  //       fontSize: (screenWidth * (15.0 / 375.0)).clamp(14.0, 16.0),
-                  //       fontWeight: FontWeight.w400,
-                  //       color: const Color(0xFF333333),
-                  //       height: 1.5,
-                  //     ),
-                  //     children: [
-                  //       if (stateName.isNotEmpty)
-                  //         TextSpan(
-                  //           text: '$stateName ',
-                  //           style: const TextStyle(fontWeight: FontWeight.w700),
-                  //         ),
-                  //       TextSpan(
-                  //         text: (stateName.isNotEmpty && descriptionText.startsWith(stateName))
-                  //             ? descriptionText.substring(stateName.length).trimLeft()
-                  //             : descriptionText,
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-                  // SizedBox(height: screenHeight * 0.008),
-                  // GestureDetector(
-                  //   onTap: () {
-                  //     expandedNotifier.value = !expandedNotifier.value;
-                  //   },
-                  //   child: Text(
-                  //     isInfoExpanded ? 'READ LESS' : 'READ MORE',
-                  //     style: TextStyle(
-                  //       fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
-                  //       fontWeight: FontWeight.w800,
-                  //       color: const Color(0xFFFE3A31),
-                  //       letterSpacing: 0.3,
-                  //     ),
-                  //   ),
-                  // ),
                   SizedBox(height: screenHeight * 0.02),
                 ],
               ),

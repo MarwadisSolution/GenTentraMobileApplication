@@ -337,26 +337,26 @@ class _EventPageState extends State<EventPage> {
                 ReusableSliverAppBar(
                   title: EventsPageData.title,
                   automaticallyImplyLeading: false,
-                  height: h * 0.06,
+                  height: h * 0.05,
                   onMenuTap: () {
                     widget.scaffoldKey.currentState?.openDrawer();
                   },
-                  actions: [
-                    if (state.userAccess.canShowMyEvents)
-                      IconButton(
-                        onPressed: () => _openCreateEvent(state.userAccess),
-                        icon: SvgPicture.asset(EventsPageData.plusIcon),
-                      )
-                    else
-                      IconButton(
-                        onPressed: () {},
-                        icon: SvgPicture.asset(EventsPageData.plusIcon),
-                      ),
-                    IconButton(
-                      onPressed: () {},
-                      icon: SvgPicture.asset(EventsPageData.bellIcon),
-                    ),
-                  ],
+                  // actions: [
+                  //   if (state.userAccess.canShowMyEvents)
+                  //     IconButton(
+                  //       onPressed: () => _openCreateEvent(state.userAccess),
+                  //       icon: SvgPicture.asset(EventsPageData.plusIcon),
+                  //     )
+                  //   else
+                  //     IconButton(
+                  //       onPressed: () {},
+                  //       icon: SvgPicture.asset(EventsPageData.plusIcon),
+                  //     ),
+                  //   IconButton(
+                  //     onPressed: () {},
+                  //     icon: SvgPicture.asset(EventsPageData.bellIcon),
+                  //   ),
+                  // ],
                 ),
                 SliverFillRemaining(
                   child: Stack(

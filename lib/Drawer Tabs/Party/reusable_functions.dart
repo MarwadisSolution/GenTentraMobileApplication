@@ -522,7 +522,6 @@ class _PartyDetailsSectionState extends State<PartyDetailsSection> {
 
   //final FavouritePageCaching favouritePageCaching=FavouritePageCaching();
   final FollowingPartyCaching followingPartyCaching = FollowingPartyCaching();
-
   Future<void> loadFavouriteStatus() async {
     final id = widget.partyData["id"];
     if (id == null) return;

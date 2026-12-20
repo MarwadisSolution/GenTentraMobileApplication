@@ -97,20 +97,11 @@ class _ElectionPageState extends State<ElectionPage>
             ReusableSliverAppBar(
               title: ElectionPageData.title,
               automaticallyImplyLeading: false,
-              height: h * 0.06,
+              height: h * 0.05,
               onMenuTap: () {
                 widget.scaffoldKey.currentState?.openDrawer();
               },
-              // actions: [
-              //   IconButton(
-              //     onPressed: () {},
-              //     icon: SvgPicture.asset(ElectionPageData.plusIcon),
-              //   ),
-              //   IconButton(
-              //     onPressed: () {},
-              //     icon: SvgPicture.asset(ElectionPageData.bellIcon),
-              //   ),
-              // ],
+
             ),
             SliverFillRemaining(
               child: Stack(

@@ -142,6 +142,7 @@ class _LeadershipTabState extends State<LeadershipTab> {
                           borderRadius: BorderRadius.circular(w * 0.05),
                           child: InkWell(
                             onTap: () {
+                              print("saaaaaaaasssssssssssssssssssssssssssssssss");
                               PoliticianPageData.navigateTo(
                                 context,
                                 politicianId: leader.politicianId,

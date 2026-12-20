@@ -114,23 +114,17 @@ class FavouriteApi {
       return [];
     }
   }
-  Future<List<FavouritePageModal>>getDataOfFavourite(String type)async{
+  Future<List<T>>getDataOfFavourite<T>(String type,
+      T Function(Map<String, dynamic>item) fromJson,
+      )async{
     try{
       final response=await _dio.get("$api/api/v1/social/favourites?targetType=$type"
       );
       if(response.data["success"]==true){
         final List data=response.data["data"];
-       // print("Printing:- ${response.data}");
-        for (final item in data) {
-          print(item);
-        }
-        return data.map<FavouritePageModal>((item){
-          return FavouritePageModal(
-              id: item["targetId"]??"-",
-              name: item["meta"]["title"]??"-",
-              partySymbolUrl: item["meta"]["imageUrl"] ?? "",
-            partyInitial: item["meta"]["partyInitial"]??"",
-          );
+print(data);
+        return data.map<T>((item){
+          return fromJson(Map<String, dynamic>.from(item));
         }).toList();
       }
       return [];

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:gen_tentra_mobile_application/Favourite/favourite_data.dart';
 import 'package:intl/intl.dart';
 
 import '../Drawer Tabs/Party/Tabs/Event Tab/reusable_functions.dart';
@@ -175,18 +177,19 @@ class _EventCalendarFilterState extends State<EventCalendarFilter> {
                             .format(widget.focusedMonth)
                             .toUpperCase(),
                         style: TextStyle(
-                          fontSize: (w * 0.036).clamp(13.0, 16.0),
+                          fontSize: w * 0.04,
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFF1A1A1A),
                           letterSpacing: 0.4,
                         ),
                       ),
                       SizedBox(width: w * 0.015),
-                      Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: (w * 0.052).clamp(18.0, 24.0),
-                        color: const Color(0xFF8E8E93),
-                      ),
+                      SvgPicture.asset(FavouritePageData.downArrow,color: Color(0xFF8E8E93),height:(w * 0.025) ,)
+                      // Icon(
+                      //   Icons.keyboard_arrow_down_rounded,
+                      //   size: (w * 0.052).clamp(18.0, 24.0),
+                      //   color: const Color(0xFF8E8E93),
+                      // ),
                     ],
                   ),
                 ),
@@ -208,7 +211,7 @@ class _EventCalendarFilterState extends State<EventCalendarFilter> {
                     child: Text(
                       EventsPageData.allDates,
                       style: TextStyle(
-                        fontSize: (w * 0.03).clamp(11.0, 13.0),
+                        fontSize: (w * 0.04),
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFFFE3A31),
                       ),
@@ -538,9 +541,10 @@ class EventTabStrip extends StatelessWidget {
                       child: Text(
                         _tabTitle(tab),
                         style: TextStyle(
-                          fontSize: (w * 0.033).clamp(11.5, 14.5),
+                          fontSize:   w * 0.04,
+
                           fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                              isSelected ? FontWeight.w700 : FontWeight.w400,
                           letterSpacing: 0.3,
                           color: isSelected
                               ? Colors.black
