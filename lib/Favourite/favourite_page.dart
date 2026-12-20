@@ -221,60 +221,84 @@ Text(""),///-------------------------Only used for making cards alignment proper
     return Scaffold(
       body: Stack(
         children: [
-          CustomScrollView(
-            slivers: [
-              ReusableSliverAppBar(
-                title: "MY FAVOURITE",
-                automaticallyImplyLeading: false,
-                height: h * 0.055,
-                onMenuTap: () {
-                  widget.scaffoldKey.currentState?.openDrawer();
-                },
-              ),
-              SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    Container(
-                      height: h * 0.08,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient:
-                            GradientColorsForBellowAppbar.gradientBelowAppbar,
-                      ),
-                    ),
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: ColorScheme.of(context).surface,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(w * 0.04),
-                          topRight: Radius.circular(w * 0.04),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: w * 0.04,
-                          vertical: h * 0.02,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildPartySection(w, h, gridCountForParties),
-
-                            SizedBox(height: h * 0.035),
-
-                            _buildPoliticianSection(w, h, gridCountForParties),
-                            SizedBox(height: h * 0.017),
-                            _buildStateSection(w, h, gridCountForStates),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+          RefreshIndicator(
+            color: const Color(0xFFFE3A31),
+            backgroundColor: ColorScheme.of(context).surface,
+            strokeWidth: 2.5,
+            onRefresh: refreshFavourite,
+            child: CustomScrollView(
+              slivers: [
+                ReusableSliverAppBar(
+                  title: "MY FAVOURITE",
+                  automaticallyImplyLeading: false,
+                  height: h * 0.055,
+                  onMenuTap: () {
+                    widget.scaffoldKey.currentState?.openDrawer();
+                  },
                 ),
-              ),
-              SliverToBoxAdapter(child: SizedBox(height: h * 0.045)),
-            ],
+                SliverToBoxAdapter(
+                  child: Stack(
+                    children: [
+                      Container(
+                        height: h * 0.08,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient:
+                              GradientColorsForBellowAppbar.gradientBelowAppbar,
+                        ),
+                      ),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: ColorScheme.of(context).surface,
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(w * 0.04),
+                            topRight: Radius.circular(w * 0.04),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: h * 0.02,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
+                                  child: _buildPartySection(w, h, gridCountForParties)),
+                              SizedBox(height: h * 0.035),
+                              Container(
+                                color: const Color(0xFF000000).withValues(alpha: 0.08),
+                                width: w,
+                                height: h * 0.009,
+                              ),
+                              SizedBox(height: h * 0.035),
+
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
+                                child: _buildPoliticianSection(w, h, gridCountForParties),
+                              ),
+                              SizedBox(height: h * 0.035),
+                              Container(
+                                color: const Color(0xFF000000).withValues(alpha: 0.08),
+                                width: w,
+                                height: h * 0.009,
+                              ),
+                              SizedBox(height: h * 0.035),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
+                                child: _buildStateSection(w, h, gridCountForStates),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: h * 0.045)),
+              ],
+            ),
           ),
         ],
       ),
@@ -303,7 +327,25 @@ Text(""),///-------------------------Only used for making cards alignment proper
             final favourites = snapshot.data ?? [];
 
             if (favourites.isEmpty) {
-              return const Text("No favourite parties found.");
+              return  Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: h*0.05,),
+                  Text("No favorite Party yet!",style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: w*0.05,
+                    letterSpacing: 0.31
+                  ),),
+                  Text("Tap the heart icon on a party to see it here.",style: TextStyle(
+                    fontSize: w*0.045,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.31,
+                    color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                  ),),
+                  SvgPicture.asset(FavouritePageData.favIcon),
+                  SizedBox(height: h*0.05,),
+                ],
+              );
             }
 
             final visibleCount = getVisibleItemCount(
@@ -406,7 +448,25 @@ Text(""),///-------------------------Only used for making cards alignment proper
             final favourites = snapshot.data ?? [];
 
             if (favourites.isEmpty) {
-              return const Text("No favourite politicians found.");
+              return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(height: h*0.05,),
+                Text("No favorite Leader yet!",style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: w*0.05,
+                    letterSpacing: 0.31
+                ),),
+                Text("Tap the heart icon on a party to see it here.",style: TextStyle(
+                  fontSize: w*0.045,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: 0.31,
+                  color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                ),),
+                SvgPicture.asset(FavouritePageData.favIcon),
+                SizedBox(height: h*0.05,),
+              ],
+              );
             }
 
             final visibleCount = getVisibleItemCount(
@@ -530,7 +590,25 @@ Text(""),///-------------------------Only used for making cards alignment proper
             final favourites = snapshot.data ?? [];
 
             if (favourites.isEmpty) {
-              return const Text("No favourite states found.");
+              return  Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: h*0.05,),
+                  Text("No favorite State yet!",style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: w*0.05,
+                      letterSpacing: 0.31
+                  ),),
+                  Text("Tap the heart icon on a party to see it here.",style: TextStyle(
+                    fontSize: w*0.045,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: 0.31,
+                    color: ColorScheme.of(context).onSurface.withOpacity(0.6),
+                  ),),
+                  SvgPicture.asset(FavouritePageData.favIcon),
+                  SizedBox(height: h*0.05,),
+                ],
+              );
             }
 
             final visibleCount = getVisibleItemCount(
