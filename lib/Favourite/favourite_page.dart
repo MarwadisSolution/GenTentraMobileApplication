@@ -266,25 +266,25 @@ Text(""),///-------------------------Only used for making cards alignment proper
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
                                   child: _buildPartySection(w, h, gridCountForParties)),
-                              SizedBox(height: h * 0.035),
+                              SizedBox(height: h * 0.025),
                               Container(
                                 color: const Color(0xFF000000).withValues(alpha: 0.08),
                                 width: w,
                                 height: h * 0.009,
                               ),
-                              SizedBox(height: h * 0.035),
+                              SizedBox(height: h * 0.025),
 
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
                                 child: _buildPoliticianSection(w, h, gridCountForParties),
                               ),
-                              SizedBox(height: h * 0.035),
+                              SizedBox(height: h * 0.025),
                               Container(
                                 color: const Color(0xFF000000).withValues(alpha: 0.08),
                                 width: w,
                                 height: h * 0.009,
                               ),
-                              SizedBox(height: h * 0.035),
+                              SizedBox(height: h * 0.025),
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
                                 child: _buildStateSection(w, h, gridCountForStates),
@@ -481,7 +481,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 5,
-                mainAxisSpacing: 2,
+                mainAxisSpacing: 0,
                 childAspectRatio: 0.5,
               ),
               itemCount: visibleCount,
@@ -543,13 +543,16 @@ Text(""),///-------------------------Only used for making cards alignment proper
                               style: TextStyle(
                                 fontSize: w * 0.04,
                                 fontWeight: FontWeight.w600,
+                                height: 1.25,
                               ),
                             ),
+
                             TextSpan(
                               text: '\n${politician.name.split(' ').skip(1).join(' ')}',
                               style: TextStyle(
                                 fontSize: w * 0.04,
                                 fontWeight: FontWeight.w400,
+                                height: 1.25,
                               ),
                             )
                           ],
@@ -624,7 +627,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
                 crossAxisCount: crossAxisCount,
                 crossAxisSpacing: 5,
                 mainAxisSpacing: 5,
-                childAspectRatio: 1.1,
+                childAspectRatio: 1,
               ),
               itemCount: visibleCount,
               itemBuilder: (context, index) {
