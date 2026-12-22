@@ -33,7 +33,7 @@ class StateModel {
   final List<String> bannerImages;
   final PlacesToVisit? placesToVisit;
   final List<SymbolView> symbols;
-  final List<dynamic> geographies;
+  final List<ProfileGeography> geographies;
   final List<NationalLeader> leaders;
   final List<CabinetMinister> otherCabinets;
   final int favouriteCount;
@@ -150,7 +150,7 @@ class StateModel {
       bannerImages: banners,
       placesToVisit: places,
       symbols: symbolsList,
-      geographies: json['geographies'] is List ? (json['geographies'] as List) : const [],
+      geographies: ProfileGeography.fromProfile(json, ownerType: 'STATE'),
       leaders: leadersList,
       otherCabinets: cabinetsList,
       favouriteCount: _parseInt(json['favouriteCount']) ?? 0,
@@ -181,7 +181,7 @@ class StateModel {
     List<String>? bannerImages,
     PlacesToVisit? placesToVisit,
     List<SymbolView>? symbols,
-    List<dynamic>? geographies,
+    List<ProfileGeography>? geographies,
     List<NationalLeader>? leaders,
     List<CabinetMinister>? otherCabinets,
     int? favouriteCount,
@@ -229,6 +229,7 @@ class StateModel {
       unionTerritories: null,
       statesCount: districtsCount,
       population: population,
+      geographies: geographies,
       president: governor,
       primeMinister: chiefMinister,
       info: info,

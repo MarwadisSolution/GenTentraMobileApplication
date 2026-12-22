@@ -272,7 +272,57 @@ Text(""),///-------------------------Only used for making cards alignment proper
                                 width: w,
                                 height: h * 0.009,
                               ),
+// <<<<<<< HEAD
                               SizedBox(height: h * 0.025),
+// =======
+//                               SizedBox(height: h * 0.015),
+//                               Expanded(
+//                                 child: FutureBuilder<List<FavouritePageModal>>(
+//                                   future: favouriteFuture,
+//                                   builder: (context, snapshot) {
+//                                     if (snapshot.connectionState ==
+//                                         ConnectionState.waiting) {
+//                                       return SizedBox(
+//                                         height: MediaQuery.of(context).size.height/1.5,
+//                                         child: Center(
+//                                           child: CircularProgressIndicator(
+//                                             strokeWidth: 2.5,
+//                                             color: Color(0xFFFE3A31),
+//                                           ),
+//                                         ),
+//                                       );
+//                                     }
+//                                     final favourites = snapshot.data ?? [];
+//                                     if (favourites.isEmpty) {
+//                                       return const Center(
+//                                         child: Padding(
+//                                           padding: EdgeInsets.symmetric(vertical: 40),
+//                                           child: Text("No favourite parties found."),
+//                                         ),
+//                                       );
+//                                     }
+//                                     return GridView.builder(
+//                                         physics: const AlwaysScrollableScrollPhysics(),
+//                                         padding: EdgeInsets.fromLTRB(
+//                                           h * 0.005,
+//                                           h * 0.005,
+//                                           h * 0.005,
+//                                           h * 0.063,
+//                                         ),
+//                                         gridDelegate:
+//                                          SliverGridDelegateWithFixedCrossAxisCount(
+//                                           crossAxisCount: gridCount,
+//                                            crossAxisSpacing: 5,
+//                                            mainAxisSpacing: 5,
+//                                            childAspectRatio: 0.9,
+//                                         ),
+//                                         itemCount: favourites.length,
+//                                         itemBuilder: (context, index) {
+//                                           final party = favourites[index];
+//                                           return InkWell(
+//                                             onTap: () async {
+//                                               if (_isLoadingParty) return;
+// >>>>>>> origin/Punit3
 
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
@@ -298,6 +348,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
                 ),
                 SliverToBoxAdapter(child: SizedBox(height: h * 0.045)),
               ],
+
             ),
           ),
         ],

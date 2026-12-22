@@ -370,7 +370,7 @@ class _EventPageState extends State<EventPage> {
                         ),
                       ),
                       Positioned.fill(
-                        top: h * 0.02,
+                        top: 0,
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
@@ -536,18 +536,30 @@ class _EventPageState extends State<EventPage> {
           top: h * 0.015,
           bottom: h * 0.03,
         ),
-        itemCount: filteredEvents.length + (isLoadingMore ? 1 : 0),
-        separatorBuilder: (_, _) => SizedBox(height: h * 0.018),
+        itemCount: filteredEvents.length + 1,
+        separatorBuilder: (_, index) {
+          if (index >= filteredEvents.length - 1) {
+            return const SizedBox.shrink();
+          }
+          return SizedBox(height: h * 0.018);
+        },
         itemBuilder: (context, index) {
           if (index >= filteredEvents.length) {
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: h * 0.025),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Color(0xFFFE3A31),
-                ),
-              ),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isLoadingMore)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: h * 0.025),
+                    child: const Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Color(0xFFFE3A31),
+                      ),
+                    ),
+                  ),
+                SizedBox(height: h * 0.063),
+              ],
             );
           }
 

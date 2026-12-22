@@ -7,6 +7,7 @@ import 'package:gen_tentra_mobile_application/Login%20Page/Sign%20up/signup_apis
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../login_apis.dart';
+import '../politician_link.dart';
 import 'login_modal.dart';
 
 Timer? _timer;
@@ -49,6 +50,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       final auth = result['auth'];
       final prefs = await SharedPreferences.getInstance();
 
+      await PoliticianLink.capture(prefs, result);
       await prefs.setString('accessToken', auth['accessToken']);
       await prefs.setString('refreshToken', auth['refreshToken']);
       await prefs.setString('userUuid', auth['userUuid']);
@@ -411,6 +413,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       final prefs = await SharedPreferences.getInstance();
 
+      await PoliticianLink.capture(prefs, response.data["data"]);
       await prefs.setString("accessToken", auth["accessToken"]);
 
       await prefs.setString("refreshToken", auth["refreshToken"]);

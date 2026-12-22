@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../Favourite/favourite_api.dart';
@@ -196,6 +195,7 @@ class _StateProfileViewState extends State<_StateProfileView>
     final double screenWidth = MediaQuery.of(context).size.width;
 
     final countryRepresentation = state.toCountryModel();
+    final maxSheetRatio = CountryBannerSection.maxSheetRatio(context);
 
     return Stack(
       children: [
@@ -220,7 +220,7 @@ class _StateProfileViewState extends State<_StateProfileView>
         NotificationListener<DraggableScrollableNotification>(
           onNotification: (notification) {
             final progress = ((notification.extent - defaultSheetRatio) /
-                    (0.9 - defaultSheetRatio))
+                    (maxSheetRatio - defaultSheetRatio))
                 .clamp(0.0, 1.0);
             if ((progress - _sheetProgress.value).abs() > 0.005) {
               _sheetProgress.value = progress;
@@ -230,7 +230,7 @@ class _StateProfileViewState extends State<_StateProfileView>
           child: DraggableScrollableSheet(
             initialChildSize: defaultSheetRatio,
             minChildSize: defaultSheetRatio,
-            maxChildSize: 0.9,
+            maxChildSize: maxSheetRatio,
             builder: (context, scrollController) {
               return Container(
                 clipBehavior: Clip.antiAlias,
@@ -378,6 +378,7 @@ class _StateProfileViewState extends State<_StateProfileView>
                                   offstage: selectedIndex != 3,
                                   child: CountryGeoPage(
                                     country: countryRepresentation,
+                                    isActive: selectedIndex == 3,
                                   ),
                                 ),
 

@@ -6,10 +6,9 @@ import 'package:gen_tentra_mobile_application/Reusable%20Functions/reusable_func
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Drawer Tabs/CountryPage/Country_screen.dart';
-import '../../Login Page/Login Bloc/login_bloc.dart';
-import '../../Login Page/Login Bloc/login_modal.dart';
-import '../../Login Page/Sign up/signup_page.dart';
 import '../../Login Page/login_apis.dart';
+import '../../UserProfile/UserProfile_Api.dart';
+import '../../UserProfile/UserProfile_Screen.dart';
 
 class DrawerPage extends StatefulWidget {
   const DrawerPage({super.key});
@@ -22,6 +21,7 @@ class _DrawerPageState extends State<DrawerPage> {
   final LoginApi api = LoginApi();
 
   Map<String, dynamic>? profile;
+  bool _showProfileSettings = false;
 
   @override
   void initState() {
@@ -30,11 +30,15 @@ class _DrawerPageState extends State<DrawerPage> {
   }
 
   Future<void> loadProfile() async {
-    profile = await api.profileData();
-
-    if (mounted) {
-      setState(() {});
-    }
+    final session = await SharedPreferences.getInstance();
+    final account = await api.profileData(
+      forceRefresh: UserProfileApi.canAccess(session),
+    );
+    if (!mounted) return;
+    setState(() {
+      profile = account;
+      _showProfileSettings = UserProfileApi.canAccess(session, account: account);
+    });
   }
 
   @override
@@ -246,49 +250,26 @@ class _DrawerPageState extends State<DrawerPage> {
                                   MediaQuery.of(context).size.width * 0.09,
                             ),
 
-                            drawerItem(
-                              "Settings",
-                              isBold: state.selectedIndex == 10,
-                              onTapping: () async {
-                                final prefs =
-                                    await SharedPreferences.getInstance();
-                                print(
-                                  "Saved accessToken = ${prefs.getString("accessToken")}",
-                                );
-                                print(
-                                  "Saved refreshToken = ${prefs.getString("refreshToken")}",
-                                );
-                                await prefs.clear();
-
-                                print(
-                                  "After accessToken = ${prefs.getString("accessToken")}",
-                                );
-                                print(
-                                  "After refreshToken = ${prefs.getString("refreshToken")}",
-                                );
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => BlocProvider(
-                                      create: (_) => LoginBloc(
-                                        LoginRepository(LoginApi()),
-                                      ),
-                                      child: const SignupPage(),
+                            if (_showProfileSettings) ...[
+                              drawerItem(
+                                "Settings",
+                                isBold: state.selectedIndex == 10,
+                                onTapping: () {
+                                  final navigator = Navigator.of(context);
+                                  navigator.pop();
+                                  navigator.push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const UserProfileScreen(),
                                     ),
-                                  ),
-                                );
-                                // context.read<DrawerBloc>().add(
-                                //   SelectDrawerItemEvent(10),
-                                // );
-                              },
-                            ),
-                            Divider(
-                              color: Color(0xFFBCBCBC),
-                              indent:
-                                  MediaQuery.of(context).size.width * 0.042,
-                              endIndent:
-                                  MediaQuery.of(context).size.width * 0.09,
-                            ),
+                                  );
+                                },
+                              ),
+                              Divider(
+                                color: Color(0xFFBCBCBC),
+                                indent: MediaQuery.sizeOf(context).width * 0.042,
+                                endIndent: MediaQuery.sizeOf(context).width * 0.09,
+                              ),
+                            ],
                           ],
                         ),
                       ),

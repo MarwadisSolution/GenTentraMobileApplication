@@ -104,7 +104,6 @@ flutter:
     - Assets/LeadershipPage/Info/
     - Assets/LeadershipPage/journey/
     - Assets/CountryPage/
-    - lib/Drawer Tabs/CountryPage/Tabs/IndiaMap/india.geojson
   #   - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

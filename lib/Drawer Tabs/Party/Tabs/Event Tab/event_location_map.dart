@@ -117,6 +117,7 @@ class _EventLocationMapState extends State<EventLocationMap> {
     final size = MediaQuery.sizeOf(context);
     final w = size.width;
     final h = size.height;
+    final markerSize = size.shortestSide * .115;
 
     return GestureDetector(
       onTap: _openGoogleMaps,
@@ -174,12 +175,12 @@ class _EventLocationMapState extends State<EventLocationMap> {
                             markers: [
                               Marker(
                                 point: location!,
-                                width: 45,
-                                height: 45,
-                                child: const Icon(
+                                width: markerSize,
+                                height: markerSize,
+                                child: Icon(
                                   Icons.location_pin,
                                   color: Colors.red,
-                                  size: 45,
+                                  size: markerSize,
                                 ),
                               ),
                             ],

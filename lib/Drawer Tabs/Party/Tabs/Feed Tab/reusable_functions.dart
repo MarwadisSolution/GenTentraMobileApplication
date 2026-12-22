@@ -671,10 +671,12 @@ class FeedMediaWidget<T> extends StatelessWidget {
 
 class VideoPreview extends StatefulWidget {
   final String url;
+  final File? localFile;
 
   const VideoPreview({
     super.key,
     required this.url,
+    this.localFile,
   });
 
   @override
@@ -692,9 +694,10 @@ class VideoPreviewState extends State<VideoPreview> {
   void initState() {
     super.initState();
 
-    controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.url),
-    );
+    final file = widget.localFile;
+    controller = file == null
+        ? VideoPlayerController.networkUrl(Uri.parse(widget.url))
+        : VideoPlayerController.file(file);
 
     _initializeVideo();
   }
@@ -962,8 +965,9 @@ class _FeedMediaViewerState extends State<FeedMediaViewer> {
 
 class FullScreenVideo extends StatefulWidget {
   final String url;
+  final File? localFile;
 
-  const FullScreenVideo({super.key, required this.url});
+  const FullScreenVideo({super.key, required this.url, this.localFile});
 
   @override
   State<FullScreenVideo> createState() => _FullScreenVideoState();
@@ -980,7 +984,10 @@ class _FullScreenVideoState extends State<FullScreenVideo> {
   void initState() {
     super.initState();
 
-    controller = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    final file = widget.localFile;
+    controller = file == null
+        ? VideoPlayerController.networkUrl(Uri.parse(widget.url))
+        : VideoPlayerController.file(file);
 
     _initializeVideo();
   }

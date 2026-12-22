@@ -306,7 +306,8 @@ class _EventTabState extends State<EventTab> {
             padding:  EdgeInsets.all(h * 0.045),
             child: Center(
               child: Text(
-                "No events found",
+                "No upcoming events for now.\nSomething exciting is coming your way. Stay tuned!",
+                textAlign: TextAlign.center,
                 style: TextStyle(color: ColorScheme.of(context).onSurface,fontSize: w*0.045),
               ),
             ),
@@ -378,20 +379,6 @@ class _EventTabState extends State<EventTab> {
                         // CURRENT EVENT
                         // ----------------------------------------------
                         final eventData = filteredEvents[index];
-                        // ----------------------------------------------
-                        // TIME
-                        // ----------------------------------------------
-
-                        final fromDate = eventData.eventFrom
-                            .toString()
-                            .substring(0, 10);
-
-                        // ----------------------------------------------
-                        // INDIVIDUAL EVENT CARD
-                        // ----------------------------------------------
-                        final bool hasBgImage =
-                            eventData.bgImageUrl != null &&
-                            eventData.bgImageUrl!.isNotEmpty;
                         return InkWell(
                           onTap: () {
                             final eventBloc = context.read<EventsBloc>();
@@ -407,267 +394,128 @@ class _EventTabState extends State<EventTab> {
                                     partyId: widget.partyId,
                                     isAdmin: isAdmin,
                                     fromWhichPage: widget.fromWhichPage,
-                                    isPolitician:isPolitician,
+                                    isPolitician: isPolitician,
                                   ),
                                 );
                               },
                             );
                           },
-                          child: hasBgImage
-                              ? Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    Container(
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                      ),
-                                      height: w * 1.2,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        color: ColorScheme.of(context).surface,
-                                      ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: buildImageWidget(
-                                        eventData.bgImageUrl!,
-                                        width: double.infinity,
-                                        height: w * 1.2,
-                                        fit: BoxFit.cover,
-                                      ),
+                          child: ReusableEventCard(
+                            eventData: eventData,
+                            showPoster: true,
+                            fromWhichPage: widget.fromWhichPage,
+                            isPolitician: isPolitician,
+                            isAdmin: isAdmin,
+                            fromTime: eventData.timeFrom.toString(),
+                            isJoining: state.joiningEventId == eventData.id,
+                            attendeeAvatarSize: (w * 0.092).clamp(30.0, 37.0),
+                            onShare: () {
+                              shareFeed(eventData);
+                            },
+                            onJoin: () {
+                              context.read<EventsBloc>().add(
+                                joinUnJoinButtonEvent(eventId: eventData.id!),
+                              );
+                            },
+                            onEdit: () async {
+                              if (_hasEventStarted(eventData)) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    backgroundColor: Colors.red,
+                                    content: Text(
+                                      "This event cannot be edited because it has already started.",
                                     ),
-                                    Positioned(
-                                      left: w * 0.04,
-                                      right: w * 0.04,
+                                  ),
+                                );
 
-                                      // Keep the card at the same relative position
-                                      // on every device.
-                                      top:  w * 0.55,
-                                      child: ReusableEventCard(
-                                        eventData: eventData,
-                                        isAdmin: isAdmin,
-                                        fromTime: eventData.timeFrom.toString(),
-                                        isJoining:
-                                        state.joiningEventId == eventData.id,
+                                return;
+                              }
 
-                                        onShare: () {
-                                          shareFeed(eventData);
-                                        },
-                                        onJoin: () {
-                                          context.read<EventsBloc>().add(
-                                            joinUnJoinButtonEvent(
-                                              eventId: eventData.id!,
-                                            ),
-                                          );
-                                        },
-                                        onEdit: () async {
-                                          if (_hasEventStarted(eventData)) {
-                                            ScaffoldMessenger.of(
-                                              context,
-                                            ).showSnackBar(
-                                              const SnackBar(
-                                                backgroundColor: Colors.red,
-                                                content: Text(
-                                                  "This event cannot be edited because it has already started.",
-                                                ),
-                                              ),
-                                            );
-
-                                            return;
-                                          }
-
-                                          final bool? updated =
-                                          await Navigator.push<bool>(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) {
-                                                return BlocProvider(
-                                                  create: (_) =>
-                                                      EventsBloc(EventApis()),
-                                                  child: AddEvent(
-                                                    partyId: widget.partyId,
-                                                    eventToEdit: eventData,
-                                                    fromWhichPage: widget.fromWhichPage,
-                                                    isPolitician:isPolitician,
-                                                  ),
-                                                );
-                                              },
-                                            ),
-                                          );
-
-                                          if (updated == true && mounted) {
-                                            context.read<EventsBloc>().add(
-                                              GetEventEvent(
-                                                partyId: widget.partyId,
-                                                politicianId: widget.politicianId,
-                                                page: 0,
-                                                size: 20,
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        onDelete: () async {
-                                          final shouldDelete = await showGeneralDialog<bool>(
-                                            context: context,
-                                            barrierDismissible: true,
-                                            barrierLabel: 'Delete',
-                                            barrierColor: Colors.black.withValues(alpha: 0.25),
-                                            transitionDuration: const Duration(milliseconds: 250),
-                                            pageBuilder: (dialogContext, _, _) {
-                                              return popUpMessageForDeleteOrCancel(
-                                                dialogContext,
-                                                PartyPageData.calenderIcon,
-                                                "Would you like to Delete Event?",
-                                                "Once deleted, this event will be permanently removed.",
-                                                    () {},
-                                              );
-                                            },
-                                            transitionBuilder: (
-                                                context,
-                                                animation,
-                                                secondaryAnimation,
-                                                child,
-                                                ) {
-                                              return SlideTransition(
-                                                position: Tween<Offset>(
-                                                  begin: const Offset(0, 1),
-                                                  end: Offset.zero,
-                                                ).animate(
-                                                  CurvedAnimation(
-                                                    parent: animation,
-                                                    curve: Curves.easeOutCubic,
-                                                  ),
-                                                ),
-                                                child: child,
-                                              );
-                                            },
-                                          );
-
-                                          if (shouldDelete != true || !mounted) return;
-
-                                          context.read<EventsBloc>().add(
-                                            DeleteEvent(
-                                              eventId: eventData.id!,
-                                              partyId: widget.partyId,
-                                              politicianId: widget.politicianId,
-                                              fromWhichPage: widget.fromWhichPage,
-                                            ),
-                                          );
-                                        }, fromWhichPage: widget.fromWhichPage, isPolitician: isPolitician,
-                                      ),
-                                    ),
-
-                                  ],
-                                )
-                              : ReusableEventCard(
-                                  eventData: eventData,
-                                  isAdmin: isAdmin,
-                                  fromTime: eventData.timeFrom.toString(),
-                                  isJoining:
-                                      state.joiningEventId == eventData.id,
-
-                                  onShare: () {
-                                    shareFeed(eventData);
-                                  },
-
-                                  onJoin: () {
-                                    context.read<EventsBloc>().add(
-                                      joinUnJoinButtonEvent(
-                                        eventId: eventData.id!,
-                                      ),
-                                    );
-                                  },
-                                  onEdit: () async {
-                                    if (_hasEventStarted(eventData)) {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        const SnackBar(
-                                          backgroundColor: Colors.red,
-                                          content: Text(
-                                            "This event cannot be edited because it has already started.",
-                                          ),
-                                        ),
-                                      );
-
-                                      return;
-                                    }
-
-                                    final bool? updated =
-                                        await Navigator.push<bool>(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) {
-                                              return BlocProvider(
-                                                create: (_) =>
-                                                    EventsBloc(EventApis()),
-                                                child: AddEvent(
-                                                  partyId: widget.partyId,
-                                                  eventToEdit: eventData,
-                                                  fromWhichPage: widget.fromWhichPage,
-                                                  isPolitician:isPolitician,
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        );
-
-                                    if (updated == true && mounted) {
-                                      context.read<EventsBloc>().add(
-                                        GetEventEvent(
-                                          partyId: widget.partyId,
-                                          politicianId: widget.politicianId,
-                                          page: 0,
-                                          size: 20,
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  onDelete: () async {
-                                    final shouldDelete =
-                                        await showGeneralDialog<bool>(
-                                          context: context,
-                                          barrierDismissible: true,
-                                          barrierLabel: 'Delete',
-                                          barrierColor: Colors.black
-                                              .withValues(alpha: 0.25),
-                                          transitionDuration: const Duration(
-                                            milliseconds: 250,
-                                          ),
-                                          pageBuilder: (dialogContext, _, _) {
-                                            return popUpMessageForDeleteOrCancel(
-                                              dialogContext,
-                                              PartyPageData.calenderIcon,
-                                              "Would you like to Delete Event?",
-                                              "Once deleted, this event will be permanently removed.",
-                                              () {
-                                                
-                                              },
-                                            );
-                                          },
-                                            transitionBuilder: (context, animation, secondaryAnimation, child){
-                                              return SlideTransition(
-                                                position: Tween<Offset>(
-                                                  begin: const Offset(0,1),
-                                                  end: Offset.zero,
-                                                ).animate(
-                                                  CurvedAnimation(parent: animation,
-                                                    curve: Curves.easeOutCubic,
-                                                  ),
-                                                ),
-                                                child: child,
-                                              );
-                                            }
-                                        );
-                                    if (shouldDelete == true && mounted) {context.read<EventsBloc>().add(
-                                      DeleteEvent(
-                                        eventId: eventData.id!,
+                              final bool? updated = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) {
+                                    return BlocProvider(
+                                      create: (_) => EventsBloc(EventApis()),
+                                      child: AddEvent(
                                         partyId: widget.partyId,
-                                        politicianId: widget.politicianId,
+                                        eventToEdit: eventData,
                                         fromWhichPage: widget.fromWhichPage,
+                                        isPolitician: isPolitician,
                                       ),
                                     );
-                                    }
-                                  }, fromWhichPage: widget.fromWhichPage, isPolitician:isPolitician ,
+                                  },
                                 ),
+                              );
+
+                              if (updated == true && context.mounted) {
+                                context.read<EventsBloc>().add(
+                                  GetEventEvent(
+                                    partyId: widget.partyId,
+                                    politicianId: widget.politicianId,
+                                    page: 0,
+                                    size: 20,
+                                  ),
+                                );
+                              }
+                            },
+                            onDelete: () async {
+                              final shouldDelete = await showGeneralDialog<bool>(
+                                context: context,
+                                barrierDismissible: true,
+                                barrierLabel: 'Delete',
+                                barrierColor: Colors.black.withValues(
+                                  alpha: 0.25,
+                                ),
+                                transitionDuration: const Duration(
+                                  milliseconds: 250,
+                                ),
+                                pageBuilder: (dialogContext, _, _) {
+                                  return popUpMessageForDeleteOrCancel(
+                                    dialogContext,
+                                    PartyPageData.calenderIcon,
+                                    "Would you like to Delete Event?",
+                                    "Once deleted, this event will be permanently removed.",
+                                    () {},
+                                  );
+                                },
+                                transitionBuilder:
+                                    (
+                                      context,
+                                      animation,
+                                      secondaryAnimation,
+                                      child,
+                                    ) {
+                                      return SlideTransition(
+                                        position:
+                                            Tween<Offset>(
+                                              begin: const Offset(0, 1),
+                                              end: Offset.zero,
+                                            ).animate(
+                                              CurvedAnimation(
+                                                parent: animation,
+                                                curve: Curves.easeOutCubic,
+                                              ),
+                                            ),
+                                        child: child,
+                                      );
+                                    },
+                              );
+
+                              if (shouldDelete != true || !context.mounted) {
+                                return;
+                              }
+
+                              context.read<EventsBloc>().add(
+                                DeleteEvent(
+                                  eventId: eventData.id!,
+                                  partyId: widget.partyId,
+                                  politicianId: widget.politicianId,
+                                  fromWhichPage: widget.fromWhichPage,
+                                ),
+                              );
+                            },
+                          ),
                         );
                       },
 

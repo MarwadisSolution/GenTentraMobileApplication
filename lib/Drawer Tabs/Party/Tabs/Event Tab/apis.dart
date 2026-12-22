@@ -29,6 +29,21 @@ class EventPaginationResponse {
 class EventApis{
   final Dio _dio= apiClient;
 
+  Future<Author?> fetchPreviewAuthor() async {
+    try {
+      final response = await _dio.get('$api/api/v1/profile/me');
+      final body = response.data;
+      if (body is! Map || body['success'] == false) return null;
+      final account = body['data'];
+      final photo = account is Map ? account['avatarUrl'] : null;
+      if (photo is! String || photo.trim().isEmpty) return null;
+      return Author(photoUrl: photo);
+    } on DioException {
+      // The draft remains viewable without a profile photo.
+      return null;
+    }
+  }
+
   Future<EventModel> postTheEvent({
     required EventModel event,
     required int partyId,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -32,6 +34,8 @@ class FullEventDesc extends StatefulWidget {
   final bool isJoiningOverride;
   final bool useSoftJoinedStyle;
   final bool isFullScreen;
+  final bool isPreview;
+  final Map<String, File> previewFiles;
   const FullEventDesc({
     super.key,
     required this.eventData,
@@ -46,6 +50,8 @@ class FullEventDesc extends StatefulWidget {
     this.isJoiningOverride = false,
     this.useSoftJoinedStyle = false,
     this.isFullScreen = false,
+    this.isPreview = false,
+    this.previewFiles = const {},
   });
 
   @override
@@ -53,6 +59,25 @@ class FullEventDesc extends StatefulWidget {
 }
 
 class _FullEventDescState extends State<FullEventDesc> {
+  Widget _eventImage(String url, {double height = double.infinity}) {
+    final file = widget.previewFiles[url];
+    if (file != null) {
+      return Image.file(
+        file,
+        width: double.infinity,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+      );
+    }
+    return buildImageWidget(
+      url,
+      width: double.infinity,
+      height: height,
+      fit: BoxFit.cover,
+    );
+  }
+
   bool _hasEventStarted(EventModel event) {
     if (event.eventFrom == null || event.timeFrom == null) {
       return false;
@@ -77,8 +102,7 @@ class _FullEventDescState extends State<FullEventDesc> {
     final h = size.height;
 
     Future<void> shareFeed(dynamic event) async {
-      final String shareLink =
-          'https://gentantrabackend-production.up.railway.app/event/${event.uuid}';
+      final String shareLink = '$api/event/${event.uuid}';
       await SharePlus.instance.share(
         ShareParams(text: 'Check out this post: \n$shareLink'),
       );
@@ -144,10 +168,7 @@ class _FullEventDescState extends State<FullEventDesc> {
         decoration: BoxDecoration(
           borderRadius: widget.isFullScreen
               ? BorderRadius.zero
-              : const BorderRadius.only(
-                  topRight: Radius.circular(20),
-                  topLeft: Radius.circular(20),
-                ),
+              : BorderRadius.vertical(top: Radius.circular(w * .05)),
           color: Colors.white,
         ),
         child: Stack(
@@ -162,11 +183,9 @@ class _FullEventDescState extends State<FullEventDesc> {
                     ? Stack(
                         fit: StackFit.expand,
                         children: [
-                          buildImageWidget(
+                          _eventImage(
                             eventData.bgImageUrl!,
-                            width: double.infinity,
                             height: (h * 0.56) + topInset,
-                            fit: BoxFit.cover,
                           ),
                           DecoratedBox(
                             decoration: BoxDecoration(
@@ -202,17 +221,15 @@ class _FullEventDescState extends State<FullEventDesc> {
                     isJoining: isJoining,
                     useSoftJoinedStyle: widget.useSoftJoinedStyle,
                     margin: EdgeInsets.symmetric(horizontal: w * 0.042),
-                    onShare: () {
-                      shareFeed(eventData);
-                    },
-                    onJoin: widget.onJoinOverride ??
-                        () {
-                          context.read<EventsBloc>().add(
-                                joinUnJoinButtonEvent(
-                                  eventId: eventData.id!,
-                                ),
+                    onShare: widget.isPreview ? null : () => shareFeed(eventData),
+                    onJoin: widget.isPreview
+                        ? null
+                        : widget.onJoinOverride ??
+                            () {
+                              context.read<EventsBloc>().add(
+                                joinUnJoinButtonEvent(eventId: eventData.id!),
                               );
-                        },
+                            },
                     onEdit: widget.onEditOverride ??
                         () async {
                           if (_hasEventStarted(eventData)) {
@@ -315,23 +332,24 @@ class _FullEventDescState extends State<FullEventDesc> {
                   child: Container(
                     width: double.infinity,
                     clipBehavior: Clip.antiAlias,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(28),
-                        topRight: Radius.circular(28),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(w * .072),
                       ),
                     ),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(
-                        parent: AlwaysScrollableScrollPhysics(),
+                    child: ScrollConfiguration(
+                      behavior: const ScrollBehavior().copyWith(
+                        overscroll: false,
                       ),
-                      padding: EdgeInsets.fromLTRB(
-                        w * 0.045,
-                        h * 0.022,
-                        w * 0.045,
-                        h * 0.035,
-                      ),
+                      child: SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          w * 0.045,
+                          h * 0.022,
+                          w * 0.045,
+                          h * 0.035,
+                        ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -387,20 +405,18 @@ class _FullEventDescState extends State<FullEventDesc> {
                                 twoMediaHeight: (w * 0.56).clamp(200.0, 270.0),
                                 threeOrMoreMediaHeight:
                                     (w * 0.88).clamp(300.0, 380.0),
-                                spacing: 4,
-                                borderRadius: BorderRadius.circular(4),
+                                spacing: w * .01,
+                                borderRadius: BorderRadius.circular(w * .01),
                                 isVideo: (item) => item.mediaType == "VIDEO",
                                 mediaPreview: (item) {
                                   final url = item.url ?? "";
                                   if (item.mediaType == "VIDEO") {
-                                    return VideoPreview(url: url);
+                                    return VideoPreview(
+                                      url: url,
+                                      localFile: widget.previewFiles[url],
+                                    );
                                   }
-                                  return buildImageWidget(
-                                    url,
-                                    width: double.infinity,
-                                    height: double.infinity,
-                                    fit: BoxFit.cover,
-                                  );
+                                  return _eventImage(url);
                                 },
                                 onMediaTap: (context, index) {
                                   Navigator.push(
@@ -414,8 +430,10 @@ class _FullEventDescState extends State<FullEventDesc> {
                                             item.mediaType == "VIDEO",
                                         videoBuilder: (item) => FullScreenVideo(
                                           url: item.url ?? "",
+                                          localFile: widget.previewFiles[item.url],
                                         ),
                                         imageUrlBuilder: (item) => item.url,
+                                        localFiles: widget.previewFiles,
                                       ),
                                     ),
                                   );
@@ -441,6 +459,7 @@ class _FullEventDescState extends State<FullEventDesc> {
                         ],
                       ),
                     ),
+                    ),
                   ),
                 ),
               ],
@@ -462,14 +481,14 @@ class _FullEventDescState extends State<FullEventDesc> {
                         color: Colors.white,
                         fontWeight: FontWeight.w600,
                         fontSize: (w * 0.045).clamp(16.0, 19.0),
-                        letterSpacing: 0.5,
+                        letterSpacing: w * .0013,
                       ),
                     ),
                   InkWell(
                     onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(w * .05),
                     child: Container(
-                      padding: const EdgeInsets.all(7),
+                      padding: EdgeInsets.all(w * .018),
                       decoration: BoxDecoration(
                         color: hasBgImage
                             ? Colors.black.withValues(alpha: 0.25)
@@ -574,7 +593,7 @@ class _TaggedPeoplePill extends StatelessWidget {
     final h = size.height;
 
     final preview = taggedPeople.take(3).toList();
-    final double avatarSize = (w * 0.062).clamp(22.0, 28.0);
+    final double avatarSize = (w * 0.082).clamp(28.0, 36.0);
     final double overlapStep = avatarSize * 0.58;
     final double stackWidth =
         preview.isEmpty ? 0 : (preview.length - 1) * overlapStep + avatarSize;
@@ -584,10 +603,10 @@ class _TaggedPeoplePill extends StatelessWidget {
       borderRadius: BorderRadius.circular(w * 0.08),
       child: Container(
         padding: EdgeInsets.fromLTRB(
-          w * 0.02,
-          h * 0.006,
-          w * 0.03,
-          h * 0.006,
+          w * 0.026,
+          h * 0.009,
+          w * 0.038,
+          h * 0.009,
         ),
         decoration: BoxDecoration(
           color: const Color(0xFFF0F0F2),
@@ -608,7 +627,7 @@ class _TaggedPeoplePill extends StatelessWidget {
                         child: Container(
                           width: avatarSize,
                           height: avatarSize,
-                          padding: const EdgeInsets.all(1.2),
+                          padding: EdgeInsets.all(avatarSize * .045),
                           decoration: const BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
@@ -626,20 +645,20 @@ class _TaggedPeoplePill extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: w * 0.02),
+              SizedBox(width: w * 0.025),
             ],
             Text(
               "Tagged People",
               style: TextStyle(
-                fontSize: (w * 0.032).clamp(11.5, 14.0),
+                fontSize: (w * 0.038).clamp(14.0, 16.5),
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFF1F1F1F),
               ),
             ),
-            SizedBox(width: w * 0.012),
+            SizedBox(width: w * 0.015),
             Icon(
               Icons.north_east_rounded,
-              size: (w * 0.038).clamp(14.0, 17.0),
+              size: (w * 0.046).clamp(17.0, 21.0),
               color: const Color(0xFFFE3A31),
             ),
           ],

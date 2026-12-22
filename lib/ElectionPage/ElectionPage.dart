@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../Reusable Functions/reusable_functions.dart';
 import '../Reusable Functions/sliver_app_bar_reusable.dart';
@@ -291,8 +290,11 @@ class _ElectionPageState extends State<ElectionPage>
           top: h * 0.012,
           bottom: h * 0.03,
         ),
-        itemCount: state.upcomingElections.length,
+        itemCount: state.upcomingElections.length + 1,
         itemBuilder: (context, index) {
+          if (index >= state.upcomingElections.length) {
+            return SizedBox(height: h * 0.063);
+          }
           final election = state.upcomingElections[index];
           return ElectionCard(
             election: election,
@@ -361,18 +363,24 @@ class _ElectionPageState extends State<ElectionPage>
           top: h * 0.012,
           bottom: h * 0.03,
         ),
-        itemCount:
-            state.pastElections.length + (state.isLoadingMorePast ? 1 : 0),
+        itemCount: state.pastElections.length + 1,
         itemBuilder: (context, index) {
           if (index >= state.pastElections.length) {
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: h * 0.02),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Color(0xFFFE3A31),
-                ),
-              ),
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (state.isLoadingMorePast)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: h * 0.02),
+                    child: const Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: Color(0xFFFE3A31),
+                      ),
+                    ),
+                  ),
+                SizedBox(height: h * 0.063),
+              ],
             );
           }
 

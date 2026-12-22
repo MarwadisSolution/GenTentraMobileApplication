@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import '../Login Page/politician_link.dart';
 // String temporarySavingOtp="";
 String api = "https://gentantrabackend-production.up.railway.app";
 
@@ -55,6 +56,7 @@ Future<void> logoutUser() async {
   await prefs.remove("refreshToken");
   await prefs.remove("userUuid");
   await prefs.remove("politicianId");
+  await PoliticianLink.clear(prefs);
   await prefs.remove("userId");
   if(prefs.getString('role')=="ROLE_PARTY_ADMIN") {
     await prefs.remove("AdminOfParty");

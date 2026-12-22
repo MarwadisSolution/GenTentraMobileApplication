@@ -86,11 +86,11 @@ class EventModel {
       aboutEvent: json["aboutEvent"],
 
       eventFrom: json["eventFrom"] != null
-          ? DateTime.parse(json["eventFrom"])
+          ? DateTime.tryParse(json["eventFrom"].toString())
           : null,
 
       eventTo: json["eventTo"] != null
-          ? DateTime.parse(json["eventTo"])
+          ? DateTime.tryParse(json["eventTo"].toString())
           : null,
 
       timeFrom: _parseTime(json["timeFrom"]),
@@ -123,7 +123,7 @@ class EventModel {
       schedule: json["schedule"],
 
       scheduledAt: json["scheduledAt"] != null
-          ? DateTime.parse(json["scheduledAt"])
+          ? DateTime.tryParse(json["scheduledAt"].toString())
           : null,
 
       address: json["address"] != null

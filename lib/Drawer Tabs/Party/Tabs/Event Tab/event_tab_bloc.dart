@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Event%20Tab/event_tab_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../Reusable Functions/Drawer/profile_data_cache.dart';
 import 'apis.dart';
 import 'event_modal.dart';
 import 'event_tab_event.dart';class EventsBloc extends Bloc<EventsEvent, EventTabState> {
@@ -572,13 +574,37 @@ import 'event_tab_event.dart';class EventsBloc extends Bloc<EventsEvent, EventTa
       final bool newAttendingStatus = !wasAttending;
 
       // --------------------------------------------------------
-      // UPDATE ATTENDEE COUNT
+      // UPDATE ATTENDEE COUNT & PREVIEW
       // --------------------------------------------------------
       final int oldCount = currentEvent.attendeeCount ?? 0;
 
-      final int newCount = newAttendingStatus
+      int newCount = newAttendingStatus
           ? oldCount + 1
           : (oldCount > 0 ? oldCount - 1 : 0);
+      List<AttendeePreview>? updatedPreview = currentEvent.attendeesPreview;
+
+      try {
+        final attendance = await api.attendanceData(event.eventId, 0, 5);
+        updatedPreview = attendance.items;
+        if (attendance.totalItems > 0 || !newAttendingStatus) {
+          newCount = attendance.totalItems;
+        }
+      } catch (_) {
+        updatedPreview = await _fallbackUpdatedPreview(
+          currentPreview: currentEvent.attendeesPreview,
+          joined: newAttendingStatus,
+          eventId: event.eventId,
+        );
+      }
+
+      if (newAttendingStatus &&
+          (updatedPreview == null || updatedPreview.isEmpty)) {
+        updatedPreview = await _fallbackUpdatedPreview(
+          currentPreview: currentEvent.attendeesPreview,
+          joined: true,
+          eventId: event.eventId,
+        );
+      }
 
       // --------------------------------------------------------
       // UPDATE EVENT
@@ -586,6 +612,7 @@ import 'event_tab_event.dart';class EventsBloc extends Bloc<EventsEvent, EventTa
       final updatedEvent = currentEvent.copyWith(
         isRequestorAttending: newAttendingStatus,
         attendeeCount: newCount,
+        attendeesPreview: updatedPreview,
       );
 
       // --------------------------------------------------------
@@ -627,6 +654,55 @@ import 'event_tab_event.dart';class EventsBloc extends Bloc<EventsEvent, EventTa
       );
     }
   }
+  Future<List<AttendeePreview>?> _fallbackUpdatedPreview({
+    required List<AttendeePreview>? currentPreview,
+    required bool joined,
+    required int eventId,
+  }) async {
+    final list = List<AttendeePreview>.from(currentPreview ?? const []);
+    final prefs = await SharedPreferences.getInstance();
+    final profile = await ProfileCache().getProfile();
+    final int? profileUserId = int.tryParse(
+      (prefs.get('userId') ?? profile?['userId'] ?? profile?['id'] ?? '')
+          .toString(),
+    );
+
+    if (!joined) {
+      if (profileUserId != null) {
+        list.removeWhere(
+          (item) =>
+              item.userId == profileUserId || item.user?.id == profileUserId,
+        );
+      }
+      return list;
+    }
+
+    if (profileUserId != null &&
+        list.any(
+          (item) =>
+              item.userId == profileUserId || item.user?.id == profileUserId,
+        )) {
+      return list;
+    }
+
+    final String? avatar =
+        (profile?['avatarUrl'] ?? profile?['imageUrl'])?.toString();
+    final String? name = profile?['firstName']?.toString();
+    list.insert(
+      0,
+      AttendeePreview(
+        eventId: eventId,
+        userId: profileUserId,
+        user: AttendeeUser(
+          id: profileUserId,
+          name: name,
+          imageUrl: avatar,
+        ),
+      ),
+    );
+    return list;
+  }
+
   void _onResetEventForm(
       ResetEventForm event,
       Emitter<EventTabState> emit,

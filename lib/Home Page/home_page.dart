@@ -30,24 +30,28 @@ class _HomePageState extends State<HomePage> {
   }
   @override
   Widget build(BuildContext context) {
+    final h = MediaQuery.sizeOf(context).height;
 
     return CustomScrollView(
       slivers: [
         ReusableSliverAppBar(
           titleWidget: SvgPicture.asset(HomePageData.logo),
-          height: MediaQuery.of(context).size.height*0.06,
+          height: h * 0.06,
           automaticallyImplyLeading: false,
           onMenuTap: () {
             widget.scaffoldKey.currentState?.openDrawer();
           },
         ),
-       SliverSections(child: SingleChildScrollView(
-       child: Column(
-       children:[],
-     ),
-      ),
-       ),
-
+        SliverSections(
+          child: SingleChildScrollView(
+            child: Column(
+              children: [],
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: SizedBox(height: h * 0.063),
+        ),
       ],
     );
   }

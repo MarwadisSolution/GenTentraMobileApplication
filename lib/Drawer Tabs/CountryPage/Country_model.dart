@@ -418,7 +418,60 @@ class SymbolView {
   }
 }
 
-/// leadership, places, symbols, and national metadata.
+/// One entry from a country or state profile's geographies array.
+class ProfileGeography {
+  final String? mapUrl;
+  final String? detail;
+  final String? area;
+  final String? registrationCode;
+  final String? population;
+
+  ProfileGeography.fromJson(Map json)
+    : mapUrl = _mapUrl(json['map']),
+      detail = _text(json['detail']),
+      area = _text(json['area']),
+      registrationCode = _text(json['registrationCode']),
+      population = _text(json['population']);
+
+  static String? _text(Object? value) {
+    if (value is! String && value is! num) return null;
+    final text = value.toString().trim();
+    return text.isEmpty || text.toLowerCase() == 'null' ? null : text;
+  }
+
+  static String? _mapUrl(Object? value) {
+    if (value is! String) return null;
+    final url = value.trim();
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    if (url.startsWith('/') && !uri.hasAuthority && uri.path.length > 1) {
+      return url;
+    }
+    if ((uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty) {
+      return url;
+    }
+    return null;
+  }
+
+  static List<ProfileGeography> fromProfile(
+    Map<String, dynamic> profile, {
+    required String ownerType,
+  }) {
+    final entries = profile['geographies'];
+    if (entries is! List) return const [];
+    final id = _parseInt(profile['id']);
+    return [
+      for (final entry in entries.whereType<Map>())
+        if ((entry['ownerType'] == null ||
+                _text(entry['ownerType'])?.toUpperCase() == ownerType) &&
+            (id == null ||
+                entry['ownerId'] == null ||
+                _parseInt(entry['ownerId']) == id))
+          ProfileGeography.fromJson(entry),
+    ];
+  }
+}
+
 class CountryModel {
   final int id;
   final String name;
@@ -428,8 +481,7 @@ class CountryModel {
   final int? unionTerritories;
   final String? statesCount;
   final String? population;
-  final String? area;
-  final String? geographicDescription;
+  final List<ProfileGeography> geographies;
   final String? president;
   final String? primeMinister;
   final String? defenceMinister;
@@ -454,8 +506,7 @@ class CountryModel {
     this.unionTerritories,
     this.statesCount,
     this.population,
-    this.area,
-    this.geographicDescription,
+    this.geographies = const [],
     this.president,
     this.primeMinister,
     this.defenceMinister,
@@ -555,16 +606,7 @@ class CountryModel {
       unionTerritories: _parseInt(json['unionTerritories']),
       statesCount: json['states']?.toString() ?? json['statesCount']?.toString(),
       population: json['population']?.toString(),
-      area: json['area']?.toString() ??
-          json['totalArea']?.toString() ??
-          json['geographicArea']?.toString() ??
-          json['areaSqKm']?.toString(),
-      geographicDescription: json['geographicDescription']?.toString() ??
-          json['geography']?.toString() ??
-          json['geographic']?.toString() ??
-          json['geoDescription']?.toString() ??
-          json['geographyDescription']?.toString() ??
-          json['geographicInfo']?.toString(),
+      geographies: ProfileGeography.fromProfile(json, ownerType: 'COUNTRY'),
       president: parsedPresident,
       primeMinister: parsedPrimeMinister,
       defenceMinister: parsedDefenceMinister,
@@ -591,8 +633,7 @@ class CountryModel {
     int? unionTerritories,
     String? statesCount,
     String? population,
-    String? area,
-    String? geographicDescription,
+    List<ProfileGeography>? geographies,
     String? president,
     String? primeMinister,
     String? defenceMinister,
@@ -617,8 +658,7 @@ class CountryModel {
       unionTerritories: unionTerritories ?? this.unionTerritories,
       statesCount: statesCount ?? this.statesCount,
       population: population ?? this.population,
-      area: area ?? this.area,
-      geographicDescription: geographicDescription ?? this.geographicDescription,
+      geographies: geographies ?? this.geographies,
       president: president ?? this.president,
       primeMinister: primeMinister ?? this.primeMinister,
       defenceMinister: defenceMinister ?? this.defenceMinister,

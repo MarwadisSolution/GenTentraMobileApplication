@@ -85,8 +85,14 @@ class _AddEventState extends State<AddEvent> {
 
     return media;
   }
-  void _previewEvent() {
-    final state = context.read<EventsBloc>().state;
+
+  Future<void> _previewEvent() async {
+    FocusScope.of(context).unfocus();
+    final events = context.read<EventsBloc>();
+    final state = events.state;
+    final author = !isEditMode && widget.isPolitician
+        ? events.api.fetchPreviewAuthor()
+        : null;
 
     final previewMedia = _getPreviewMedia(state);
 
@@ -121,10 +127,10 @@ class _AddEventState extends State<AddEvent> {
       schedule: scheduleController.text.trim(),
 
       // Background image
-      bgImageUrl: state.bgImageUrl != null
-          ? state.bgImageUrl!.path
-          : state.existingBgImage,
-       bgImage:state.bgImage,
+      bgImageUrl: state.hasBackgroundImage
+          ? state.bgImageUrl?.path ?? state.existingBgImage
+          : null,
+      bgImage: state.hasBackgroundImage,
       // Existing + newly selected media
       medias: previewMedia,
 
@@ -147,22 +153,32 @@ class _AddEventState extends State<AddEvent> {
       widget.eventToEdit?.attendeeCount,
     );
 
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (previewContext) {
-        return BlocProvider.value(
-          value: context.read<EventsBloc>(),
-          child: FullEventDesc(
-            eventData: event,
-            partyId: widget.partyId,
-            isAdmin: false,
-            fromWhichPage: widget.fromWhichPage,
-            isPolitician: widget.isPolitician,
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          backgroundColor: Colors.white,
+          body: FutureBuilder<Author?>(
+            future: author,
+            builder: (_, snapshot) => FullEventDesc(
+              eventData: snapshot.hasData
+                  ? event.copyWith(author: snapshot.data)
+                  : event,
+              partyId: widget.partyId,
+              isAdmin: false,
+              fromWhichPage: widget.fromWhichPage,
+              isPolitician: false,
+              useParentEventsBloc: false,
+              useSoftJoinedStyle: true,
+              isFullScreen: true,
+              isPreview: true,
+              previewFiles: {
+                for (final file in [?state.bgImageUrl, ...state.images])
+                  file.path: file,
+              },
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -515,8 +531,8 @@ class _AddEventState extends State<AddEvent> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(25),
-                              topRight: Radius.circular(25),
+                              topLeft: Radius.circular(w * .064),
+                              topRight: Radius.circular(w * .064),
                             ),
                           ),
                           child: Padding(
@@ -761,7 +777,10 @@ class _AddEventState extends State<AddEvent> {
                                         },
                                         child: SvgPicture.asset(
                                           PartyPageData.locationIcon,
-                                          color: Colors.blue,
+                                          colorFilter: const ColorFilter.mode(
+                                            Colors.blue,
+                                            BlendMode.srcIn,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -845,7 +864,7 @@ class _AddEventState extends State<AddEvent> {
                                         children: [
                                           SizedBox(height: h*0.04,),
                                           ClipRRect(
-                                            borderRadius: BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(w * .04),
                                             child: buildImageWidget(
                                               state.existingBgImage!,
                                               width: double.infinity,
@@ -855,8 +874,8 @@ class _AddEventState extends State<AddEvent> {
                                           ),
 
                                           Positioned(
-                                            top: 8,
-                                            right: 8,
+                                            top: w * .02,
+                                            right: w * .02,
                                             child: InkWell(
                                               onTap: () {
                                                 context.read<EventsBloc>().add(
@@ -864,15 +883,15 @@ class _AddEventState extends State<AddEvent> {
                                                 );
                                               },
                                               child: Container(
-                                                padding: const EdgeInsets.all(6),
+                                                padding: EdgeInsets.all(w * .015),
                                                 decoration: const BoxDecoration(
                                                   color: Colors.black54,
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons.close,
                                                   color: Colors.white,
-                                                  size: 18,
+                                                  size: w * .046,
                                                 ),
                                               ),
                                             ),
@@ -895,7 +914,7 @@ class _AddEventState extends State<AddEvent> {
                                           final PickedMedia pickedMedia =
                                           await ReusableMediaPicker.pickMedia(context);
 
-                                          if (pickedMedia.images.isNotEmpty) {
+                                          if (context.mounted && pickedMedia.images.isNotEmpty) {
                                             final imageFile = File(
                                               pickedMedia.images.first.path,
                                             );
@@ -924,7 +943,7 @@ class _AddEventState extends State<AddEvent> {
                                           await ReusableMediaPicker.pickMedia(context);
 
                                           // Background = IMAGE ONLY
-                                          if (pickedMedia.images.isNotEmpty) {
+                                          if (context.mounted && pickedMedia.images.isNotEmpty) {
                                             final imageFile = File(
                                               pickedMedia.images.first.path,
                                             );
@@ -1062,7 +1081,7 @@ class _AddEventState extends State<AddEvent> {
                                         ),
                                       ];
 
-                                      if (selectedMedia.isEmpty) {
+                                      if (!context.mounted || selectedMedia.isEmpty) {
                                         return;
                                       }
 
@@ -1071,9 +1090,11 @@ class _AddEventState extends State<AddEvent> {
                                         context: context,
                                         barrierDismissible: false,
                                         builder: (_) {
-                                          return const Center(
-                                            child: CircularProgressIndicator( strokeWidth: 2.5,
-                                              color: Color(0xFFFE3A31),),
+                                          return Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: w * .0064,
+                                              color: const Color(0xFFFE3A31),
+                                            ),
                                           );
                                         },
                                       );
@@ -1185,14 +1206,11 @@ class _AddEventState extends State<AddEvent> {
                                                     .center,
                                                 children: [
                                                   SvgPicture.asset(
-                                                    PartyPageData
-                                                        .addIcon,
-                                                    color:
-                                                    ColorScheme
-                                                        .of(
-                                                      context,
-                                                    )
-                                                        .surface,
+                                                    PartyPageData.addIcon,
+                                                    colorFilter: ColorFilter.mode(
+                                                      ColorScheme.of(context).surface,
+                                                      BlendMode.srcIn,
+                                                    ),
                                                     height:
                                                     MediaQuery
                                                         .of(
@@ -1269,12 +1287,11 @@ class _AddEventState extends State<AddEvent> {
                                             ),
                                             child: Center(
                                               child: state.status == EventStatus.loading
-                                                  ? const SizedBox(
-                                                height: 22,
-                                                width: 22,
+                                                  ? SizedBox.square(
+                                                dimension: w * .056,
                                                 child: CircularProgressIndicator(
-                                                  strokeWidth: 2.5,
-                                                  color: Color(0xFFFE3A31),
+                                                  strokeWidth: w * .0064,
+                                                  color: const Color(0xFFFE3A31),
                                                 ),
                                               )
                                                   : Row(
@@ -1282,7 +1299,10 @@ class _AddEventState extends State<AddEvent> {
                                                 children: [
                                                   SvgPicture.asset(
                                                     PartyPageData.addIcon,
-                                                    color: ColorScheme.of(context).surface,
+                                                    colorFilter: ColorFilter.mode(
+                                                      ColorScheme.of(context).surface,
+                                                      BlendMode.srcIn,
+                                                    ),
                                                     height: MediaQuery.of(context).size.height * 0.02,
                                                   ),
                                                   SizedBox(
