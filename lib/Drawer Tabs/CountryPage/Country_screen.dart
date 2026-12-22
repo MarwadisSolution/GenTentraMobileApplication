@@ -190,6 +190,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                 : (218.0 / screenHeight).clamp(0.1, 0.85);
 
     final double screenWidth = MediaQuery.of(context).size.width;
+    final maxSheetRatio = CountryBannerSection.maxSheetRatio(context);
 
     return Stack(
       children: [
@@ -206,7 +207,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
         NotificationListener<DraggableScrollableNotification>(
           onNotification: (notification) {
             final progress = ((notification.extent - defaultSheetRatio) /
-                    (0.9 - defaultSheetRatio))
+                    (maxSheetRatio - defaultSheetRatio))
                 .clamp(0.0, 1.0);
             if ((progress - _sheetProgress.value).abs() > 0.005) {
               _sheetProgress.value = progress;
@@ -216,7 +217,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
           child: DraggableScrollableSheet(
             initialChildSize: defaultSheetRatio,
             minChildSize: defaultSheetRatio,
-            maxChildSize: 0.9,
+            maxChildSize: maxSheetRatio,
             builder: (context, scrollController) {
               return Container(
                   clipBehavior: Clip.antiAlias,
@@ -395,6 +396,20 @@ class CountryBannerSection extends StatefulWidget {
     this.progress = 0.0,
   });
 
+  static double _titleSize(BuildContext context) =>
+      (MediaQuery.sizeOf(context).width * 0.05).clamp(16.0, 22.0);
+
+  // Leave the same space for the back button and title on both profile pages.
+  static double maxSheetRatio(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    final textHeight = MediaQuery.textScalerOf(context).scale(_titleSize(context)) * 1.4;
+    final toolbar = textHeight < kMinInteractiveDimension
+        ? kMinInteractiveDimension
+        : textHeight;
+    final header = MediaQuery.paddingOf(context).top + toolbar;
+    return 1 - (header / height).clamp(0.1, 0.5);
+  }
+
   @override
   State<CountryBannerSection> createState() => _CountryBannerSectionState();
 }
@@ -493,61 +508,54 @@ class _CountryBannerSectionState extends State<CountryBannerSection> {
             ),
           ),
 
-          // Top bar back arrow
           Positioned(
-            top: screenHeight * 0.04,
-            left: screenWidth * 0.05,
-            child: SizedBox(
-              width: screenWidth * 0.1,
-              height: screenWidth * 0.1,
-              child: InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                borderRadius: BorderRadius.circular(screenWidth * 0.05),
-                child: Center(
-                  child: Transform.rotate(
-                    angle: 3.141592653589793,
-                    child: SvgPicture.asset(
-                      CountryPageData.arrow,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
+            top: 0,
+            left: 0,
+            right: 0,
+            height: screenHeight * (1 - CountryBannerSection.maxSheetRatio(context)),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () => Navigator.pop(context),
+                      icon: RotatedBox(
+                        quarterTurns: 2,
+                        child: SvgPicture.asset(
+                          CountryPageData.arrow,
+                          height: (screenWidth * 0.035).clamp(13.0, 17.0),
+                          colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                        ),
                       ),
-                      height: screenWidth * 0.035,
                     ),
-                  ),
+                    SizedBox(width: screenWidth * 0.02),
+                    Expanded(
+                      child: Opacity(
+                        opacity: titleOpacity,
+                        child: Text(
+                          widget.countryName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: CountryBannerSection._titleSize(context),
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
 
-                    Positioned(
-            top: screenHeight * 0.05,
-            left: screenWidth * 0.05 + screenWidth * 0.13,
-            right: screenWidth * 0.05,
-            child: Opacity(
-              opacity: titleOpacity,
-              child: Transform.translate(
-                offset: Offset(
-                  0,
-                  screenHeight * 0.022 * (1 - titleOpacity),
-                ),
-                child: Text(
-                  widget.countryName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: screenWidth * 0.05,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-                    if (banners.length > 1)
+          if (banners.length > 1)
             Positioned(
               top: screenHeight * 0.68,
               left: 0,

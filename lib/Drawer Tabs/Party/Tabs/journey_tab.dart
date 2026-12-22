@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_data.dart';
+import '../../../Reusable Functions/rich_text_editor.dart';
 import '../party_page_modal.dart';
 
 class JourneyTab extends StatefulWidget {
@@ -184,7 +185,7 @@ class _JourneyTabState extends State<JourneyTab> {
                               ? "${item.imagePath}"
                               : item.imagePath!,
                           fit: BoxFit.fill,
-                          errorBuilder: (_, __, ___) =>
+                          errorBuilder: (_, _, _) =>
                           const Center(child: Icon(Icons.image,color: Colors.grey,)),
                         ),
                       );
@@ -323,8 +324,11 @@ class _JourneyTabState extends State<JourneyTab> {
                             Expanded(
                               child: SingleChildScrollView(
                                 physics: const NeverScrollableScrollPhysics(),
-                                child: Text(
-                                  item.description,
+                                child: Text.rich(
+                                  TextSpan(
+                                    children: RichTextValue.decode(item.description)
+                                        .buildSpans(const TextStyle()),
+                                  ),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w400,

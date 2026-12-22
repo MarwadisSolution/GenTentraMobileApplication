@@ -22,7 +22,6 @@ export 'Tabs/info_tab.dart';
 export 'Tabs/flag_emblem_tab.dart';
 export 'Tabs/geographic_tab.dart';
 export 'Tabs/places_to_visit_tab.dart';
-export 'Tabs/IndiaMap/india_map_widget.dart';
 export 'StateProfile/state_model.dart';
 export 'StateProfile/state_item_model.dart';
 export 'StateProfile/state_bloc.dart';
@@ -91,7 +90,7 @@ class CountryPageData {
       case 1:
         return CountryFlagPage(country: country);
       case 2:
-        return CountryGeoPage(country: country);
+        return CountryGeoPage(country: country, isActive: isActive);
       case 3:
         return CountryPlacesToVisitPage(
           country: country,

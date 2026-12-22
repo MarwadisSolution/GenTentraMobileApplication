@@ -125,7 +125,12 @@ class _FavouritePageState extends State<FavouritePage> {
                                     }
                                     return GridView.builder(
                                         physics: const AlwaysScrollableScrollPhysics(),
-                                        padding: EdgeInsets.all(MediaQuery.of(context).size.height*0.005),
+                                        padding: EdgeInsets.fromLTRB(
+                                          h * 0.005,
+                                          h * 0.005,
+                                          h * 0.005,
+                                          h * 0.063,
+                                        ),
                                         gridDelegate:
                                          SliverGridDelegateWithFixedCrossAxisCount(
                                           crossAxisCount: gridCount,
@@ -239,7 +244,7 @@ class _FavouritePageState extends State<FavouritePage> {
                 ),
               ),
               SliverToBoxAdapter(
-                child: SizedBox(height: h*0.045,),
+                child: SizedBox(height: h * 0.063),
               )
             ],
           ),

@@ -596,62 +596,25 @@ class EventPageCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final w = size.width;
-    final h = size.height;
-
-    final bool hasBgImage =
-        eventData.bgImageUrl != null && eventData.bgImageUrl!.trim().isNotEmpty;
-    final String fromTimeStr =
-        eventData.timeFrom == null ? '-' : eventData.timeFrom.toString();
-
-    final Widget card = ReusableEventCard(
-      eventData: eventData,
-      isAdmin: canManage,
-      fromTime: fromTimeStr,
-      isJoining: isJoining,
-      fromWhichPage: (canManage && isPolitician) ? 'Politician' : 'Party',
-      isPolitician: canManage && isPolitician,
-      useSoftJoinedStyle: true,
-      onShare: onShare,
-      onJoin: onJoin,
-      onEdit: onEdit,
-      onDelete: onDelete,
-    );
-
+    final w = MediaQuery.sizeOf(context).width;
     return InkWell(
       onTap: onTap,
       overlayColor: WidgetStateProperty.all(Colors.transparent),
-      child: hasBgImage
-          ? Stack(
-              children: [
-                Positioned.fill(
-                  child: Container(
-                    margin: EdgeInsets.symmetric(horizontal: w * 0.032),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(w * 0.055),
-                      color: ColorScheme.of(context).surface,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: buildImageWidget(
-                      eventData.bgImageUrl!,
-                      width: double.infinity,
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: w * 0.55,
-                    left: w * 0.015,
-                    right: w * 0.015,
-                    bottom: h * 0.018,
-                  ),
-                  child: card,
-                ),
-              ],
-            )
-          : card,
+      child: ReusableEventCard(
+        eventData: eventData,
+        showPoster: true,
+        isAdmin: canManage,
+        fromTime: eventData.timeFrom?.toString() ?? '-',
+        isJoining: isJoining,
+        fromWhichPage: (canManage && isPolitician) ? 'Politician' : 'Party',
+        isPolitician: canManage && isPolitician,
+        useSoftJoinedStyle: true,
+        attendeeAvatarSize: (w * 0.092).clamp(30.0, 37.0),
+        onShare: onShare,
+        onJoin: onJoin,
+        onEdit: onEdit,
+        onDelete: onDelete,
+      ),
     );
   }
 }

@@ -425,7 +425,7 @@ class CountryInfoPage extends StatelessWidget {
                                   vertical: badgeVerticalPadding,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.5),
+                                  color: Colors.black.withValues(alpha: 0.5),
                                   borderRadius: BorderRadius.circular(
                                     badgeRadius,
                                   ),
@@ -451,13 +451,13 @@ class CountryInfoPage extends StatelessWidget {
                                   vertical: badgeVerticalPadding,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.5),
+                                  color: Colors.black.withValues(alpha: 0.5),
                                   borderRadius: BorderRadius.circular(
                                     badgeRadius,
                                   ),
                                 ),
                                 child: Text(
-                                  "Past${tag}",
+                                  "Past$tag",
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: (screenWidth * (12.0 / 375.0))

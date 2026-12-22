@@ -14,6 +14,7 @@ import '../Reusable Functions/Drawer/bloc_code_in_one.dart';
 import 'Login Bloc/login_event.dart';
 import 'login_apis.dart';
 import 'login_pages_data.dart';
+import 'politician_link.dart';
 import 'package:flutter/services.dart';
 class VerifyOtpPage extends StatefulWidget {
   String fromWhereICame;
@@ -168,6 +169,7 @@ class _VerifyOtpPageState extends State<VerifyOtpPage> {
 
             final prefs = await SharedPreferences.getInstance();
 
+            await PoliticianLink.capture(prefs, result);
             await prefs.setString("accessToken", auth["accessToken"]);
             await prefs.setString("refreshToken", auth["refreshToken"]);
             await prefs.setString("userUuid", auth["userUuid"]);

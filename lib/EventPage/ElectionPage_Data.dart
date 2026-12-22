@@ -7,7 +7,8 @@ class EventsPageData {
   static const String allDates = "All Dates";
   static const String retry = "RETRY";
 
-  static const String noEventsFound = "No events found";
+  static const String noEventsFound =
+      "No upcoming events for now.\nSomething exciting is coming your way. Stay tuned!";
   static const String noMyEventsFound = "You haven't created any events yet";
   static const String noPastEventsFound = "No past events found";
   static const String noEventsForDate = "No events found for selected date";

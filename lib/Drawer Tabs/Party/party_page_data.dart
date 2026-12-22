@@ -27,6 +27,7 @@ class PartyPageData {
   static final deleteIcon = "Assets/PartyPage/delete.svg";
   static final editIcon = "Assets/PartyPage/edit.svg";
   static final share = "Assets/PartyPage/share.svg";
+  static final shareEvent = "Assets/ShareEvent.svg";
   static final likeIcon = "Assets/PartyPage/likeIcon.svg";
   static final feedTitle = "ADD FEED";
   static final edit = "Edit";

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Reusable Functions/reusable_functions.dart';
+import '../politician_link.dart';
 
 final dio=Dio();
 final authService=AuthService(dio);
@@ -12,7 +13,6 @@ class AuthService{
   final Dio _dio;
   AuthService(this._dio);
   Future<bool>refreshAccessToken()async{
-    print("Yes I came");
     try{
       final prefs=await SharedPreferences.getInstance();
       final refreshToken=prefs.getString('refreshToken');
@@ -26,10 +26,7 @@ class AuthService{
       );
       if(response.statusCode==200 || response.statusCode==201){
         final auth = response.data["data"];
-        print("Refresh");
-        print(response.data);
-        print("Auths");
-        print(auth);
+        await PoliticianLink.capture(prefs, auth, refresh: true);
         await prefs.setString(
           "accessToken",
           auth["accessToken"],
@@ -46,23 +43,13 @@ class AuthService{
         );
         await prefs.setString("role", auth['role']);
         //if(auth['role']=="ROLE_PARTY_ADMIN") {await prefs.setString("AdminOfParty", response.data["partyId"].toString());}
-        print("profile2");
-        print(prefs.getString("AdminOfParty"));
         await prefs.setInt("loginTime", DateTime.now().millisecondsSinceEpoch,);
         await prefs.setBool("isLogged", true);
         return true;
       }
       return false;
     }
-    catch (e) {
-      print("========== REFRESH FAILED ==========");
-      print(e);
-
-      if (e is DioException) {
-        print("StatusCode = ${e.response?.statusCode}");
-        print("Response = ${e.response?.data}");
-      }
-
+    catch (_) {
       return false;
     }
   }
@@ -76,25 +63,42 @@ class DioClient{
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler)async{
         final prefs=await SharedPreferences.getInstance();
+        if (!_matchesSession(prefs, options)) {
+          return handler.reject(DioException(
+            requestOptions: options,
+            response: Response(requestOptions: options, statusCode: 401),
+          ));
+        }
         final token=prefs.getString("accessToken");
         if(token!=null){
           options.headers["Authorization"]="Bearer $token";
         }
-        options.headers["Content-Type"]="application/json";
+        if (options.data is! FormData) {
+          options.headers["Content-Type"]="application/json";
+        }
         handler.next(options);
       },
       onError: (DioException error, handler)async{
         if(error.requestOptions.path.contains("/auth/refresh")){
           return handler.next(error);
         }
-        if(error.response?.statusCode==403){
-          print("Refreshing Token...");
+        if(error.response?.statusCode==403 &&
+            error.requestOptions.extra['retriedAfterRefresh'] != true){
           final success=await authService.refreshAccessToken();
-          print("Refreshed");
           if(success){
             final prefs=await SharedPreferences.getInstance();
             final newToken=prefs.getString("accessToken");
             final request=error.requestOptions;
+            // A refresh can change the role. Do not replay a restricted
+            // request (including a multipart save) under the new role.
+            if (!_matchesSession(prefs, request)) {
+              return handler.next(error);
+            }
+            request.extra['retriedAfterRefresh'] = true;
+            // Dio consumes multipart streams on the first attempt.
+            if (request.data case final FormData form) {
+              request.data = form.clone();
+            }
             request.headers["Authorization"]="Bearer $newToken";
 
             try {
@@ -111,4 +115,10 @@ class DioClient{
     ));
   }
 
+  bool _matchesSession(SharedPreferences prefs, RequestOptions request) {
+    final role = request.extra['requiredRole'];
+    final uuid = request.extra['requiredUserUuid'];
+    return (role == null || prefs.getString('role') == role) &&
+        (uuid == null || prefs.getString('userUuid') == uuid);
+  }
 }

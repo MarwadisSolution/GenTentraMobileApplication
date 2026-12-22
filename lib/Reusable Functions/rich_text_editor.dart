@@ -91,6 +91,7 @@ class TextStyleRange {
   bool bold;
   bool italic;
   bool underline;
+  Color? color;
 
   TextStyleRange({
     required this.start,
@@ -98,6 +99,7 @@ class TextStyleRange {
     this.bold = false,
     this.italic = false,
     this.underline = false,
+    this.color,
   });
 
   TextStyleRange copy() {
@@ -107,6 +109,7 @@ class TextStyleRange {
       bold: bold,
       italic: italic,
       underline: underline,
+      color: color,
     );
   }
 
@@ -117,13 +120,17 @@ class TextStyleRange {
       'bold': bold,
       'italic': italic,
       'underline': underline,
+      if (color != null) 'color': '#${color!.toARGB32().toRadixString(16).substring(2)}',
     };
   }
 
   factory TextStyleRange.fromJson(
       Map<String, dynamic> json,
       ) {
+    final hex = json['color']?.toString().replaceFirst('#', '');
+    final rgb = hex?.length == 6 ? int.tryParse(hex!, radix: 16) : null;
     return TextStyleRange(
+      color: rgb == null ? null : Color(0xFF000000 | rgb),
       start: json['start'] ?? 0,
       end: json['end'] ?? 0,
       bold: json['bold'] ?? false,
@@ -160,6 +167,34 @@ class RichTextValue {
     return jsonEncode(toJson());
   }
 
+  List<TextSpan> buildSpans(TextStyle textStyle) {
+    final spans = <TextSpan>[];
+    final sorted = [...styles]..sort((a, b) => a.start.compareTo(b.start));
+    var cursor = 0;
+    for (final range in sorted) {
+      final start = range.start.clamp(cursor, text.length);
+      final end = range.end.clamp(start, text.length);
+      if (start == end) continue;
+      if (start > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, start), style: textStyle));
+      }
+      spans.add(TextSpan(
+        text: text.substring(start, end),
+        style: textStyle.copyWith(
+          color: range.color,
+          fontWeight: range.bold ? FontWeight.bold : null,
+          fontStyle: range.italic ? FontStyle.italic : null,
+          decoration: range.underline ? TextDecoration.underline : null,
+        ),
+      ));
+      cursor = end;
+    }
+    if (cursor < text.length) {
+      spans.add(TextSpan(text: text.substring(cursor), style: textStyle));
+    }
+    return spans;
+  }
+
   factory RichTextValue.decode(String? value) {
     if (value == null || value.trim().isEmpty) {
       return const RichTextValue(
@@ -171,7 +206,7 @@ class RichTextValue {
     try {
       final decoded = jsonDecode(value);
 
-      if (decoded is Map<String, dynamic>) {
+      if (decoded is Map<String, dynamic> && decoded['text'] is String) {
         return RichTextValue(
           text: decoded['text'] ?? '',
           styles: (decoded['styles'] as List? ?? [])
@@ -204,7 +239,8 @@ class RichTextEditingController
   RichTextEditingController({
     super.text,
     List<TextStyleRange>? styles,
-  })  : styles = styles ?? [];
+  }) : styles = List<TextStyleRange>.of(styles ?? const [])
+         ..sort((a, b) => a.start.compareTo(b.start));
 
   final List<TextStyleRange> styles;
 
@@ -251,14 +287,13 @@ class RichTextEditingController
       return false;
     }
 
+    var covered = start;
     for (final range in styles) {
-      if (range.start <= start &&
-          range.end >= end &&
-          checker(range)) {
-        return true;
-      }
+      if (range.end <= covered) continue;
+      if (range.start > covered || !checker(range)) return false;
+      covered = range.end;
+      if (covered >= end) return true;
     }
-
     return false;
   }
 
@@ -287,46 +322,78 @@ class RichTextEditingController
       bool Function(TextStyleRange) getter,
       void Function(TextStyleRange, bool) setter,
       ) {
+    final active = _isStyleActive(selection.start, selection.end, getter);
+    _applyStyle((range) => setter(range, !active));
+  }
+
+  void applyColor(Color? color) => _applyStyle((range) => range.color = color);
+
+  // Split existing runs at both selection boundaries before changing a style.
+  void _applyStyle(void Function(TextStyleRange) change) {
+    if (!selection.isValid || selection.isCollapsed) return;
     final start = selection.start;
     final end = selection.end;
-
-    if (start == end) {
-      return;
+    final boundaries = <int>{
+      start, end,
+      for (final range in styles) ...[range.start, range.end],
+    }.toList()..sort();
+    final runs = <TextStyleRange>[];
+    var index = 0;
+    for (var i = 1; i < boundaries.length; i++) {
+      final from = boundaries[i - 1];
+      final to = boundaries[i];
+      while (index < styles.length && styles[index].end <= from) {
+        index++;
+      }
+      final existing = index < styles.length && styles[index].start <= from
+          ? styles[index] : null;
+      final selected = from >= start && to <= end;
+      if (existing == null && !selected) continue;
+      final run = existing?.copy() ?? TextStyleRange(start: from, end: to);
+      run.start = from;
+      run.end = to;
+      if (selected) change(run);
+      runs.add(run);
     }
+    styles
+      ..clear()
+      ..addAll(runs);
+    _cleanupStyles();
+    notifyListeners();
+  }
 
-    final active = _isStyleActive(
-      start,
-      end,
-      getter,
-    );
-
-    for (int i = start; i < end; i++) {
-      TextStyleRange? existing;
-
+  @override
+  set value(TextEditingValue next) {
+    // Move ranges with the text when typing, pasting or deleting.
+    final previous = text;
+    if (styles.isNotEmpty && previous != next.text) {
+      final updated = next.text;
+      var start = 0;
+      while (start < previous.length && start < updated.length &&
+          previous[start] == updated[start] &&
+          (!selection.isValid || start < selection.start)) {
+        start++;
+      }
+      var end = previous.length;
+      var newEnd = updated.length;
+      while (end > start && newEnd > start && previous[end - 1] == updated[newEnd - 1]) {
+        end--;
+        newEnd--;
+      }
+      final delta = newEnd - end;
       for (final range in styles) {
-        if (i >= range.start &&
-            i < range.end) {
-          existing = range;
-          break;
+        if (range.end <= start) continue;
+        if (range.start >= end) {
+          range.start += delta;
+          range.end += delta;
+        } else {
+          if (range.start > start) range.start = newEnd;
+          range.end = range.end <= end ? newEnd : range.end + delta;
         }
       }
-
-      if (existing == null) {
-        final range = TextStyleRange(
-          start: i,
-          end: i + 1,
-        );
-
-        setter(range, !active);
-        styles.add(range);
-      } else {
-        setter(existing, !active);
-      }
+      _cleanupStyles();
     }
-
-    _cleanupStyles();
-
-    notifyListeners();
+    super.value = next;
   }
 
   void _cleanupStyles() {
@@ -335,7 +402,7 @@ class RichTextEditingController
       range.start >= range.end ||
           (!range.bold &&
               !range.italic &&
-              !range.underline),
+              !range.underline && range.color == null),
     );
 
     styles.sort(
@@ -355,7 +422,7 @@ class RichTextEditingController
       if (previous.end == range.start &&
           previous.bold == range.bold &&
           previous.italic == range.italic &&
-          previous.underline == range.underline) {
+          previous.underline == range.underline && previous.color == range.color) {
         previous.end = range.end;
       } else {
         merged.add(range.copy());
@@ -386,49 +453,10 @@ class RichTextEditingController
     TextStyle? style,
     required bool withComposing,
   }) {
-    if (text.isEmpty) {
-      return TextSpan(
-        text: '',
-        style: style,
-      );
-    }
-
-    final children = <TextSpan>[];
-
-    for (int i = 0; i < text.length; i++) {
-      TextStyle currentStyle =
-          style ?? const TextStyle();
-
-      for (final range in styles) {
-        if (i >= range.start &&
-            i < range.end) {
-          currentStyle = currentStyle.copyWith(
-            fontWeight: range.bold
-                ? FontWeight.bold
-                : null,
-            fontStyle: range.italic
-                ? FontStyle.italic
-                : null,
-            decoration: range.underline
-                ? TextDecoration.underline
-                : TextDecoration.none,
-          );
-
-          break;
-        }
-      }
-
-      children.add(
-        TextSpan(
-          text: text[i],
-          style: currentStyle,
-        ),
-      );
-    }
-
     return TextSpan(
       style: style,
-      children: children,
+      children: RichTextValue(text: text, styles: styles)
+          .buildSpans(style ?? const TextStyle()),
     );
   }
 }
@@ -593,7 +621,8 @@ class _AppRichTextEditorState
         incoming.styles.map(
               (e) => e.copy(),
         ),
-      );
+      )
+      ..sort((a, b) => a.start.compareTo(b.start));
 
     _internalChange = false;
   }
@@ -614,7 +643,7 @@ class _AppRichTextEditorState
           x.end != y.end ||
           x.bold != y.bold ||
           x.italic != y.italic ||
-          x.underline != y.underline) {
+          x.underline != y.underline || x.color != y.color) {
         return false;
       }
     }
@@ -835,88 +864,7 @@ class _ReadOnlyRichText extends StatelessWidget {
     required this.textStyle,
   });
 
-  List<TextSpan> _buildSpans() {
-    final text = value.text;
-
-    if (text.isEmpty) {
-      return [];
-    }
-
-    final spans = <TextSpan>[];
-
-    final positions = <int>{
-      0,
-      text.length,
-    };
-
-    for (final range in value.styles) {
-      positions.add(
-        range.start.clamp(
-          0,
-          text.length,
-        ),
-      );
-
-      positions.add(
-        range.end.clamp(
-          0,
-          text.length,
-        ),
-      );
-    }
-
-    final sortedPositions =
-    positions.toList()..sort();
-
-    for (
-    int i = 0;
-    i < sortedPositions.length - 1;
-    i++
-    ) {
-      final start = sortedPositions[i];
-      final end = sortedPositions[i + 1];
-
-      if (start >= end) {
-        continue;
-      }
-
-      bool bold = false;
-      bool italic = false;
-      bool underline = false;
-
-      for (final range in value.styles) {
-        if (start >= range.start &&
-            start < range.end) {
-          bold = range.bold;
-          italic = range.italic;
-          underline = range.underline;
-          break;
-        }
-      }
-
-      spans.add(
-        TextSpan(
-          text: text.substring(
-            start,
-            end,
-          ),
-          style: textStyle.copyWith(
-            fontWeight: bold
-                ? FontWeight.bold
-                : null,
-            fontStyle: italic
-                ? FontStyle.italic
-                : null,
-            decoration: underline
-                ? TextDecoration.underline
-                : TextDecoration.none,
-          ),
-        ),
-      );
-    }
-
-    return spans;
-  }
+  List<TextSpan> _buildSpans() => value.buildSpans(textStyle);
 
   bool _hasMoreThanThreeLines(
       BuildContext context,

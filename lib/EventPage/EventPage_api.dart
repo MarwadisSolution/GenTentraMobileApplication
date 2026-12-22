@@ -106,8 +106,13 @@ class EventPageApi {
       final Map<String, dynamic> queryParameters = {
         'page': page,
         'size': size,
-        'partyId': 4,
       };
+
+      if (politicianId != null && politicianId > 0) {
+        queryParameters['politicianId'] = politicianId;
+      } else if (partyId != null && partyId > 0) {
+        queryParameters['partyId'] = partyId;
+      }
 
       final response = await _dio.get(
         '$api/api/v1/events',
@@ -129,13 +134,21 @@ class EventPageApi {
           .map((item) => EventModel.fromJson(Map<String, dynamic>.from(item)))
           .toList();
 
+      final int resolvedPage = _toInt(data['page']) ?? page;
+      final int resolvedSize = _toInt(data['size']) ?? size;
+      final int resolvedTotalItems = _toInt(data['totalItems']) ?? events.length;
+      final int resolvedTotalPages = _toInt(data['totalPages']) ?? 1;
+      final bool hasNext = data['hasNext'] is bool
+          ? data['hasNext'] as bool
+          : (resolvedPage + 1 < resolvedTotalPages);
+
       return EventPaginationResponse(
         items: events,
-        page: _toInt(data['page']) ?? page,
-        size: _toInt(data['size']) ?? size,
-        totalItems: _toInt(data['totalItems']) ?? events.length,
-        totalPages: _toInt(data['totalPages']) ?? 1,
-        hasNext: data['hasNext'] == true,
+        page: resolvedPage,
+        size: resolvedSize,
+        totalItems: resolvedTotalItems,
+        totalPages: resolvedTotalPages,
+        hasNext: hasNext,
       );
     } on DioException catch (e) {
       final responseData = e.response?.data;
@@ -152,6 +165,14 @@ class EventPageApi {
 
   Future<String> joinUnJoinEvent(int eventId) {
     return _partyEventApis.joinUnJoinEvent(eventId);
+  }
+
+  Future<AttendeePaginationResponse> attendanceData(
+    int eventId, {
+    int page = 0,
+    int size = 5,
+  }) {
+    return _partyEventApis.attendanceData(eventId, page, size);
   }
 
   Future<String> deleteEvent(int eventId) {

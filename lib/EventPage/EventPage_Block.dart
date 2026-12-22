@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../Reusable Functions/Drawer/profile_data_cache.dart';
 import 'ElectionPage_Event.dart';
 import 'ElectionPage_Modal.dart';
 import 'ElectionPage_State.dart';
@@ -325,13 +326,43 @@ class EventsPageBloc extends Bloc<EventsPageEvent, EventsPageState> {
 
       final bool newAttendingStatus = !wasAttending;
       final int oldCount = currentEvent.attendeeCount ?? 0;
-      final int newCount = newAttendingStatus
+      int newCount = newAttendingStatus
           ? oldCount + 1
           : (oldCount > 0 ? oldCount - 1 : 0);
+      List<AttendeePreview>? updatedPreview = currentEvent.attendeesPreview;
+
+      try {
+        final attendance = await api.attendanceData(
+          event.eventId,
+          page: 0,
+          size: 5,
+        );
+        updatedPreview = attendance.items;
+        if (attendance.totalItems > 0 || !newAttendingStatus) {
+          newCount = attendance.totalItems;
+        }
+      } catch (_) {
+        updatedPreview = await _fallbackUpdatedPreview(
+          currentPreview: currentEvent.attendeesPreview,
+          joined: newAttendingStatus,
+          eventId: event.eventId,
+          currentUserId: state.userAccess.userId,
+        );
+      }
+
+      if (newAttendingStatus && (updatedPreview == null || updatedPreview.isEmpty)) {
+        updatedPreview = await _fallbackUpdatedPreview(
+          currentPreview: currentEvent.attendeesPreview,
+          joined: true,
+          eventId: event.eventId,
+          currentUserId: state.userAccess.userId,
+        );
+      }
 
       final updatedEvent = currentEvent.copyWith(
         isRequestorAttending: newAttendingStatus,
         attendeeCount: newCount,
+        attendeesPreview: updatedPreview,
       );
 
       emit(
@@ -427,6 +458,53 @@ class EventsPageBloc extends Bloc<EventsPageEvent, EventsPageState> {
     return list
         .map((item) => item.id == updated.id ? updated : item)
         .toList();
+  }
+
+  Future<List<AttendeePreview>?> _fallbackUpdatedPreview({
+    required List<AttendeePreview>? currentPreview,
+    required bool joined,
+    required int eventId,
+    required int? currentUserId,
+  }) async {
+    final list = List<AttendeePreview>.from(currentPreview ?? const []);
+    final profile = await ProfileCache().getProfile();
+    final int? profileUserId = currentUserId ??
+        int.tryParse((profile?['userId'] ?? profile?['id'] ?? '').toString());
+
+    if (!joined) {
+      if (profileUserId != null) {
+        list.removeWhere(
+          (item) =>
+              item.userId == profileUserId || item.user?.id == profileUserId,
+        );
+      }
+      return list;
+    }
+
+    if (profileUserId != null &&
+        list.any(
+          (item) =>
+              item.userId == profileUserId || item.user?.id == profileUserId,
+        )) {
+      return list;
+    }
+
+    final String? avatar =
+        (profile?['avatarUrl'] ?? profile?['imageUrl'])?.toString();
+    final String? name = profile?['firstName']?.toString();
+    list.insert(
+      0,
+      AttendeePreview(
+        eventId: eventId,
+        userId: profileUserId,
+        user: AttendeeUser(
+          id: profileUserId,
+          name: name,
+          imageUrl: avatar,
+        ),
+      ),
+    );
+    return list;
   }
 
   EventsUserAccess _inferPoliticianIdIfNeeded(
