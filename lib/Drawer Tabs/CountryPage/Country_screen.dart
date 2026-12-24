@@ -343,10 +343,18 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                         ),
                       ),
 
-                                            SliverToBoxAdapter(
-                        child: Container(
-                          color: Colors.white,
-                          height: MediaQuery.of(context).size.height * 0.06,
+                      SliverToBoxAdapter(
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _selectedTabIndex,
+                          builder: (context, selectedIndex, child) {
+                            if (selectedIndex == 2) {
+                              return const SizedBox.shrink();
+                            }
+                            return Container(
+                              color: Colors.white,
+                              height: MediaQuery.of(context).size.height * 0.06,
+                            );
+                          },
                         ),
                       ),
                     ],

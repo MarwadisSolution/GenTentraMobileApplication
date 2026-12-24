@@ -7,6 +7,7 @@ class ReusableSliverAppBar extends StatelessWidget {
   final String? title;
   final Widget? titleWidget;
   final bool? automaticallyImplyLeading;
+  final bool pinned;
   final double height;
   final Widget? child;
   final bool? isMenuNeeded;
@@ -17,6 +18,7 @@ class ReusableSliverAppBar extends StatelessWidget {
     this.title,
     this.titleWidget,
     this.automaticallyImplyLeading,
+    this.pinned = true,
     this.height=200,
     this.child,
     this.isMenuNeeded,
@@ -89,7 +91,7 @@ class ReusableSliverAppBar extends StatelessWidget {
       expandedHeight: height,
       floating: false,
       snap: false,
-      pinned: true,
+      pinned: pinned,
     flexibleSpace: Container(
       decoration: const BoxDecoration(
         gradient: GradientColors.primaryGradient,
