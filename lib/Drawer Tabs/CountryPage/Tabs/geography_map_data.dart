@@ -7,8 +7,57 @@ import 'package:flutter/foundation.dart';
 
 import '../../../Reusable Functions/reusable_functions.dart' show api;
 
-typedef _Region = ({String? label, List<List<Offset>> rings});
-typedef MapRegion = ({String? label, Path path});
+typedef _FeatureMeta = ({
+  String? name,
+  String? stateName,
+  String? stateCode,
+  String? districtName,
+  String? districtCode,
+  String? year,
+});
+
+typedef _RawFeature = ({
+  _FeatureMeta meta,
+  List<List<List<Offset>>> polygons,
+});
+
+typedef _RawRegion = ({
+  String? label,
+  String? stateName,
+  String? stateCode,
+  String? districtName,
+  String? districtCode,
+  String? year,
+  int? districtCount,
+  bool isStateGroup,
+  List<List<List<Offset>>> polygons,
+});
+
+class MapRegion {
+  final String? label;
+  final String? stateName;
+  final String? stateCode;
+  final String? districtName;
+  final String? districtCode;
+  final String? year;
+  final int? districtCount;
+  final bool isStateGroup;
+  final List<Path> paths;
+
+  const MapRegion({
+    this.label,
+    this.stateName,
+    this.stateCode,
+    this.districtName,
+    this.districtCode,
+    this.year,
+    this.districtCount,
+    this.isStateGroup = false,
+    required this.paths,
+  });
+
+  bool contains(Offset point) => paths.any((path) => path.contains(point));
+}
 
 class GeographyMapData {
   final Size size;
@@ -46,21 +95,54 @@ class GeographyMapData {
     // Flutter paths are native objects. Build them once on the UI isolate.
     final regions = <MapRegion>[];
     for (final region in geometry.regions) {
-      final path = Path()..fillType = PathFillType.evenOdd;
-      for (final ring in region.rings) {
-        path.addPolygon(ring, true);
+      final paths = <Path>[];
+      for (final rings in region.polygons) {
+        final path = Path()..fillType = PathFillType.evenOdd;
+        for (final ring in rings) {
+          path.addPolygon(ring, true);
+        }
+        paths.add(path);
       }
-      regions.add((label: region.label, path: path));
+      if (paths.isNotEmpty) {
+        regions.add(
+          MapRegion(
+            label: region.label,
+            stateName: region.stateName,
+            stateCode: region.stateCode,
+            districtName: region.districtName,
+            districtCode: region.districtCode,
+            year: region.year,
+            districtCount: region.districtCount,
+            isStateGroup: region.isStateGroup,
+            paths: paths,
+          ),
+        );
+      }
     }
-    return GeographyMapData._(geometry.size, regions);
+    return regions.isEmpty ? null : GeographyMapData._(geometry.size, regions);
   }
 }
 
+String? _propText(Object? value) {
+  if (value is! String && value is! num) return null;
+  final text = value.toString().trim();
+  return text.isEmpty || text.toLowerCase() == 'null' ? null : text;
+}
+
+const _FeatureMeta _emptyMeta = (
+  name: null,
+  stateName: null,
+  stateCode: null,
+  districtName: null,
+  districtCode: null,
+  year: null,
+);
+
 /// GeoJSON uses longitude, latitude. Project all polygons into the same local
 /// coordinates so that the drawing and hit testing share one scale.
-({Size size, List<_Region> regions})? _decodeGeometry(Uint8List bytes) {
+({Size size, List<_RawRegion> regions})? _decodeGeometry(Uint8List bytes) {
   final root = jsonDecode(utf8.decode(bytes));
-  final regions = <_Region>[];
+  final features = <_RawFeature>[];
 
   List<List<Offset>> polygonRings(Object? coordinates) {
     if (coordinates is! List) return const [];
@@ -84,52 +166,77 @@ class GeographyMapData {
     return rings;
   }
 
-  void visit(Object? node, [String? label]) {
+  void collectPolygons(Object? node, List<List<List<Offset>>> out) {
+    if (node is! Map) return;
+    switch (node['type']) {
+      case 'GeometryCollection':
+        if (node['geometries'] case List geometries) {
+          for (final geometry in geometries) {
+            collectPolygons(geometry, out);
+          }
+        }
+      case 'Polygon':
+        final rings = polygonRings(node['coordinates']);
+        if (rings.isNotEmpty) out.add(rings);
+      case 'MultiPolygon':
+        if (node['coordinates'] case List parts) {
+          for (final part in parts) {
+            final rings = polygonRings(part);
+            if (rings.isNotEmpty) out.add(rings);
+          }
+        }
+    }
+  }
+
+  void visit(Object? node, [_FeatureMeta meta = _emptyMeta]) {
     if (node is! Map) return;
     switch (node['type']) {
       case 'FeatureCollection':
-        if (node['features'] case List features) {
-          for (final feature in features) {
+        if (node['features'] case List items) {
+          for (final feature in items) {
             visit(feature);
           }
         }
       case 'Feature':
         final properties = node['properties'];
         if (properties is Map) {
-          label =
-              [properties['district'], properties['name'], properties['st_nm']]
-                  .whereType<String>()
-                  .map((s) => s.trim())
-                  .where((s) => s.isNotEmpty)
-                  .firstOrNull;
+          meta = (
+            name: _propText(properties['name']),
+            stateName: _propText(properties['st_nm']),
+            stateCode:
+                _propText(properties['st_code']) ??
+                _propText(properties['code']),
+            districtName: _propText(properties['district']),
+            districtCode: _propText(properties['dt_code']),
+            year: _propText(properties['year']),
+          );
         }
-        visit(node['geometry'], label);
+        final polygons = <List<List<Offset>>>[];
+        collectPolygons(node['geometry'], polygons);
+        if (polygons.isNotEmpty) {
+          features.add((meta: meta, polygons: polygons));
+        }
       case 'GeometryCollection':
-        if (node['geometries'] case List geometries) {
-          for (final geometry in geometries) {
-            visit(geometry, label);
-          }
-        }
       case 'Polygon':
-        final rings = polygonRings(node['coordinates']);
-        if (rings.isNotEmpty) regions.add((label: label, rings: rings));
       case 'MultiPolygon':
-        if (node['coordinates'] case List parts) {
-          // Disconnected parts of a district should highlight together.
-          final rings = parts.expand(polygonRings).toList();
-          if (rings.isNotEmpty) regions.add((label: label, rings: rings));
+        final polygons = <List<List<Offset>>>[];
+        collectPolygons(node, polygons);
+        if (polygons.isNotEmpty) {
+          features.add((meta: meta, polygons: polygons));
         }
     }
   }
 
   visit(root);
-  if (regions.isEmpty) return null;
+  if (features.isEmpty) return null;
 
   var west = double.infinity, east = double.negativeInfinity;
   var south = double.infinity, north = double.negativeInfinity;
   var shiftedWest = double.infinity, shiftedEast = double.negativeInfinity;
-  final rings = regions.expand((region) => region.rings);
-  for (final ring in rings) {
+  final allRings = features
+      .expand((feature) => feature.polygons)
+      .expand((polygon) => polygon);
+  for (final ring in allRings) {
     for (final point in ring) {
       west = math.min(west, point.dx);
       east = math.max(east, point.dx);
@@ -149,13 +256,82 @@ class GeographyMapData {
   if (west >= east || south >= north) return null;
 
   final longitudeScale = math.cos((north + south) * math.pi / 360);
-  for (final ring in rings) {
+  for (final ring in allRings) {
     for (var i = 0; i < ring.length; i++) {
       final point = ring[i];
       final lon = wrap && point.dx < 0 ? point.dx + 360 : point.dx;
       ring[i] = Offset((lon - west) * longitudeScale, north - point.dy);
     }
   }
+
+  final distinctStates = features
+      .map((f) => f.meta.stateName?.toLowerCase())
+      .whereType<String>()
+      .toSet();
+  final hasDistricts = features.any((f) => f.meta.districtName != null);
+  final shouldGroupByState = distinctStates.length > 1 && hasDistricts;
+
+  final regions = <_RawRegion>[];
+  if (shouldGroupByState) {
+    final grouped = <String, List<_RawFeature>>{};
+    for (final feature in features) {
+      final stateKey = feature.meta.stateName?.toLowerCase();
+      if (stateKey == null) {
+        final meta = feature.meta;
+        regions.add((
+          label: meta.districtName ?? meta.name,
+          stateName: meta.stateName,
+          stateCode: meta.stateCode,
+          districtName: meta.districtName,
+          districtCode: meta.districtCode,
+          year: meta.year,
+          districtCount: null,
+          isStateGroup: false,
+          polygons: feature.polygons,
+        ));
+      } else {
+        grouped.putIfAbsent(stateKey, () => []).add(feature);
+      }
+    }
+    for (final stateFeatures in grouped.values) {
+      final stateName = stateFeatures.first.meta.stateName;
+      final stateCode = stateFeatures
+          .map((f) => f.meta.stateCode)
+          .whereType<String>()
+          .firstOrNull;
+      final year = stateFeatures
+          .map((f) => f.meta.year)
+          .whereType<String>()
+          .firstOrNull;
+      regions.add((
+        label: stateName,
+        stateName: stateName,
+        stateCode: stateCode,
+        districtName: null,
+        districtCode: null,
+        year: year,
+        districtCount: stateFeatures.length,
+        isStateGroup: true,
+        polygons: stateFeatures.expand((f) => f.polygons).toList(),
+      ));
+    }
+  } else {
+    for (final feature in features) {
+      final meta = feature.meta;
+      regions.add((
+        label: meta.districtName ?? meta.name ?? meta.stateName,
+        stateName: meta.stateName,
+        stateCode: meta.stateCode,
+        districtName: meta.districtName,
+        districtCode: meta.districtCode,
+        year: meta.year,
+        districtCount: null,
+        isStateGroup: false,
+        polygons: feature.polygons,
+      ));
+    }
+  }
+
   return (
     size: Size((east - west) * longitudeScale, north - south),
     regions: regions,

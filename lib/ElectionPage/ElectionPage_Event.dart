@@ -11,3 +11,4 @@ class ChangeElectionTabEvent extends ElectionEvent {
   final int tabIndex;
   ChangeElectionTabEvent(this.tabIndex);
 }
+  

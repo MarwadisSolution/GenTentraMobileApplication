@@ -8,6 +8,7 @@ class ReusableSliverAppBar extends StatelessWidget {
   final String? title;
   final Widget? titleWidget;
   final bool? automaticallyImplyLeading;
+  final bool pinned;
   final double height;
   final Widget? child;
   final bool? isMenuNeeded;
@@ -19,7 +20,12 @@ class ReusableSliverAppBar extends StatelessWidget {
     this.title,
     this.titleWidget,
     this.automaticallyImplyLeading,
-    this.height = 200,
+// <<<<<<< HEAD
+//     this.height = 200,
+// =======
+    this.pinned = true,
+    this.height=200,
+//>>>>>>> origin/Punit3
     this.child,
     this.isMenuNeeded,
     this.onMenuTap,
@@ -87,14 +93,25 @@ class ReusableSliverAppBar extends StatelessWidget {
       expandedHeight: height,
       floating: false,
       snap: false,
-      pinned: true,
-      flexibleSpace: Container(
-        decoration: const BoxDecoration(
-          gradient: GradientColors.primaryGradient,
-          // borderRadius: BorderRadius.vertical(
-          //   bottom: Radius.circular(20),
-          // ),
-        ),
+// <<<<<<< HEAD
+//       pinned: true,
+//       flexibleSpace: Container(
+//         decoration: const BoxDecoration(
+//           gradient: GradientColors.primaryGradient,
+//           // borderRadius: BorderRadius.vertical(
+//           //   bottom: Radius.circular(20),
+//           // ),
+//         ),
+// =======
+      pinned: pinned,
+    flexibleSpace: Container(
+      decoration: const BoxDecoration(
+        gradient: GradientColors.primaryGradient,
+        // borderRadius: BorderRadius.vertical(
+        //   bottom: Radius.circular(20),
+        // ),
+      ),
+// >>>>>>> origin/Punit3
 
         child: FlexibleSpaceBar(background: child),
       ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../Drawer Tabs/Party/Tabs/Event Tab/add_event.dart';
@@ -34,20 +34,20 @@ class EventPage extends StatefulWidget {
 
 class _EventPageState extends State<EventPage> {
   late final EventsPageBloc _eventsPageBloc;
-  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _eventsPageBloc = EventsPageBloc(EventPageApi())
       ..add(InitializeEventsPageEvent());
-    _scrollController.addListener(_onScroll);
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
+  bool _onScroll(ScrollUpdateNotification notification) {
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
     final h = MediaQuery.of(context).size.height;
-    if (_scrollController.position.extentAfter < h * 0.35) {
+    if (notification.metrics.extentAfter < h * 0.35) {
       final state = _eventsPageBloc.state;
       if (state.selectedTab == EventsTabKind.my) {
         if (state.myEventsStatus == EventsPageStatus.loaded &&
@@ -63,6 +63,7 @@ class _EventPageState extends State<EventPage> {
         }
       }
     }
+    return false;
   }
 
   bool _hasEventStarted(EventModel event) {
@@ -266,7 +267,6 @@ class _EventPageState extends State<EventPage> {
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _eventsPageBloc.close();
     super.dispose();
   }
@@ -282,15 +282,6 @@ class _EventPageState extends State<EventPage> {
       child: BlocConsumer<EventsPageBloc, EventsPageState>(
         listener: (context, state) {
           if (state.isSuccessInJoining) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                backgroundColor: Colors.green,
-                duration: const Duration(seconds: 1),
-                content: Text(
-                  state.joiningActionMessage ?? 'Event updated successfully',
-                ),
-              ),
-            );
             _eventsPageBloc.add(ClearEventsPageMessagesEvent());
           }
 
@@ -329,103 +320,177 @@ class _EventPageState extends State<EventPage> {
           }
         },
         builder: (context, state) {
-          return Scaffold(
-            backgroundColor: Colors.white,
-            body: CustomScrollView(
-              physics: const NeverScrollableScrollPhysics(),
-              slivers: [
-                ReusableSliverAppBar(
-                  title: EventsPageData.title,
-                  automaticallyImplyLeading: false,
-                  height: h * 0.05,
-                  onMenuTap: () {
-                    widget.scaffoldKey.currentState?.openDrawer();
-                  },
-                  // actions: [
-                  //   if (state.userAccess.canShowMyEvents)
-                  //     IconButton(
-                  //       onPressed: () => _openCreateEvent(state.userAccess),
-                  //       icon: SvgPicture.asset(EventsPageData.plusIcon),
-                  //     )
-                  //   else
-                  //     IconButton(
-                  //       onPressed: () {},
-                  //       icon: SvgPicture.asset(EventsPageData.plusIcon),
-                  //     ),
-                  //   IconButton(
-                  //     onPressed: () {},
-                  //     icon: SvgPicture.asset(EventsPageData.bellIcon),
-                  //   ),
-                  // ],
-                ),
-                SliverFillRemaining(
-                  child: Stack(
-                    children: [
-                      Container(
-                        height: h * 0.08,
-                        width: double.infinity,
-                        decoration: const BoxDecoration(
-                          gradient: GradientColorsForBellowAppbar
-                              .gradientBelowAppbar,
-                        ),
-                      ),
-                      Positioned.fill(
-                        top: 0,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(w * 0.065),
-                              topRight: Radius.circular(w * 0.065),
-                            ),
-                          ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              EventCalendarFilter(
-                                focusedMonth: state.effectiveFocusedMonth,
-                                selectedDate: state.effectiveSelectedDate,
-                                events: state.selectedTab == EventsTabKind.my &&
-                                        (state.userAccess.politicianId != null ||
-                                            state.userAccess.adminPartyId !=
-                                                null)
-                                    ? state.myEvents
-                                    : state.events,
-                                onDateSelected: (date) {
-                                  _eventsPageBloc.add(
-                                    SelectEventDateFilterEvent(date),
-                                  );
-                                },
-                                onMonthChanged: (month) {
-                                  _eventsPageBloc.add(
-                                    ChangeCalendarMonthEvent(month),
-                                  );
-                                },
-                              ),
-                              EventTabStrip(
-                                tabs: state.availableTabs,
-                                selectedTab: state.selectedTab,
-                                onTabSelected: (tab) {
-                                  _eventsPageBloc.add(
-                                    ChangeEventsPageTabEvent(tab),
-                                  );
-                                },
-                              ),
-                              Expanded(
-                                child: _buildEventsBody(state, w, h),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+// <<<<<<< HEAD
+//           return Scaffold(
+//             backgroundColor: Colors.white,
+//             body: CustomScrollView(
+//               physics: const NeverScrollableScrollPhysics(),
+//               slivers: [
+//                 ReusableSliverAppBar(
+//                   title: EventsPageData.title,
+//                   automaticallyImplyLeading: false,
+//                   height: h * 0.05,
+//                   onMenuTap: () {
+//                     widget.scaffoldKey.currentState?.openDrawer();
+//                   },
+//
+//                 ),
+//                 SliverFillRemaining(
+//                   child: Stack(
+//                     children: [
+//                       Container(
+//                         height: h * 0.08,
+//                         width: double.infinity,
+//                         decoration: const BoxDecoration(
+//                           gradient: GradientColorsForBellowAppbar
+//                               .gradientBelowAppbar,
+//                         ),
+//                       ),
+//                       Positioned.fill(
+//                         top: 0,
+//                         child: Container(
+//                           decoration: BoxDecoration(
+//                             color: Colors.white,
+//                             borderRadius: BorderRadius.only(
+//                               topLeft: Radius.circular(w * 0.065),
+//                               topRight: Radius.circular(w * 0.065),
+//                             ),
+//                           ),
+//                           clipBehavior: Clip.antiAlias,
+//                           child: Column(
+//                             crossAxisAlignment: CrossAxisAlignment.start,
+//                             children: [
+//                               EventCalendarFilter(
+//                                 focusedMonth: state.effectiveFocusedMonth,
+//                                 selectedDate: state.effectiveSelectedDate,
+//                                 events: state.selectedTab == EventsTabKind.my &&
+//                                         (state.userAccess.politicianId != null ||
+//                                             state.userAccess.adminPartyId !=
+//                                                 null)
+//                                     ? state.myEvents
+//                                     : state.events,
+//                                 onDateSelected: (date) {
+//                                   _eventsPageBloc.add(
+//                                     SelectEventDateFilterEvent(date),
+//                                   );
+//                                 },
+//                                 onMonthChanged: (month) {
+//                                   _eventsPageBloc.add(
+//                                     ChangeCalendarMonthEvent(month),
+//                                   );
+//                                 },
+//                               ),
+//                               EventTabStrip(
+//                                 tabs: state.availableTabs,
+//                                 selectedTab: state.selectedTab,
+//                                 onTabSelected: (tab) {
+//                                   _eventsPageBloc.add(
+//                                     ChangeEventsPageTabEvent(tab),
+//                                   );
+//                                 },
+//                               ),
+//                               Expanded(
+//                                 child: _buildEventsBody(state, w, h),
+//                               ),
+//                             ],
+//                           ),
+//                         ),
+//                       ),
+//                     ],
+// =======
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle.light,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: GradientColors.primaryGradient,
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Scaffold(
+                  backgroundColor: Colors.white,
+                  body: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context).copyWith(
+                      overscroll: false,
+                      physics: const ClampingScrollPhysics(),
+                    ),
+                    child: _buildEventsScrollView(state, w, h),
+//>>>>>>> origin/Punit3
                   ),
                 ),
-              ],
+              ),
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildEventsScrollView(EventsPageState state, double w, double h) {
+    final useMyEvents = state.selectedTab == EventsTabKind.my &&
+        (state.userAccess.politicianId != null ||
+            state.userAccess.adminPartyId != null);
+
+    return NestedScrollView(
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        ReusableSliverAppBar(
+          title: EventsPageData.title,
+          automaticallyImplyLeading: false,
+          pinned: false,
+          height: h * 0.06,
+          onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
+          actions: [
+            IconButton(
+              onPressed: () => _openCreateEvent(state.userAccess),
+              icon: SvgPicture.asset(EventsPageData.plusIcon),
+            ),
+            IconButton(
+              onPressed: () {},
+              icon: SvgPicture.asset(EventsPageData.bellIcon),
+            ),
+          ],
+        ),
+        SliverToBoxAdapter(
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
+            ),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(w * 0.065),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: EventCalendarFilter(
+                focusedMonth: state.effectiveFocusedMonth,
+                selectedDate: state.effectiveSelectedDate,
+                events: useMyEvents ? state.myEvents : state.events,
+                onDateSelected: (date) {
+                  _eventsPageBloc.add(SelectEventDateFilterEvent(date));
+                },
+                onMonthChanged: (month) {
+                  _eventsPageBloc.add(ChangeCalendarMonthEvent(month));
+                },
+              ),
+            ),
+          ),
+        ),
+      ],
+      body: Column(
+        children: [
+          EventTabStrip(
+            tabs: state.availableTabs,
+            selectedTab: state.selectedTab,
+            onTabSelected: (tab) {
+              _eventsPageBloc.add(ChangeEventsPageTabEvent(tab));
+            },
+          ),
+          Expanded(
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: _onScroll,
+              child: _buildEventsBody(state, w, h),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -479,6 +544,7 @@ class _EventPageState extends State<EventPage> {
           _eventsPageBloc.add(InitializeEventsPageEvent(forceRefresh: true));
         },
         child: ListView(
+          primary: true,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(height: h * 0.18),
@@ -530,7 +596,7 @@ class _EventPageState extends State<EventPage> {
         _eventsPageBloc.add(InitializeEventsPageEvent(forceRefresh: true));
       },
       child: ListView.separated(
-        controller: _scrollController,
+        primary: true,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
           top: h * 0.015,
@@ -591,8 +657,7 @@ class _EventPageState extends State<EventPage> {
   String _emptyMessageForState(EventsPageState state) {
     final DateTime? activeDate = state.effectiveSelectedDate;
     if (activeDate != null && state.selectedTab != EventsTabKind.past) {
-      final formatted = DateFormat('dd MMM yyyy').format(activeDate);
-      return 'No events on $formatted';
+      return EventsPageData.noEventsFound;
     }
     switch (state.selectedTab) {
       case EventsTabKind.all:
