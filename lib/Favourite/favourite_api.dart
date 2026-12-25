@@ -134,4 +134,9 @@ print(data);
           return [];
         }
   }
+  Future<void>favOrderChanging(int id)async{
+    final response=await _dio.post("$api/api/v1/favourites/open/$id");
+    print("Came");
+    print(response);
+  }
 }

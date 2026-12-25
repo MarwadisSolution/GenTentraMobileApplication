@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_fetched_data.dart'
-    show PartyFetchedData;
-import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_apis.dart'
-    show PartyPageApis;
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_fetched_data.dart' show PartyFetchedData;
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_apis.dart' show PartyPageApis;
 import 'package:gen_tentra_mobile_application/Favourite/favourite_data.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/sliver_app_bar_reusable.dart';
 
@@ -32,23 +30,28 @@ class _FavouritePageState extends State<FavouritePage> {
         toggleSection(section);
       },
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           section == "PARTY"
-              ? Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Color(0xFFFE3A31)),
-                  ),
-                  child: CircleAvatar(
-                    radius: w * 0.1,
-                    backgroundColor: Colors.transparent,
+              ? Padding(
+                padding:  EdgeInsets.only(top: h*0.01),
+                child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Color(0xFFFE3A31)),
+                    ),
+                    child: CircleAvatar(
+                      radius: w * 0.1,
+                      backgroundColor: Colors.transparent,
 
-                    child: expandedSection == section
-                        ? SvgPicture.asset(FavouritePageData.downArrow)
-                        : SvgPicture.asset(FavouritePageData.downArrow),
+                      child: expandedSection == section
+                          ?
+                          Transform.rotate(
+                              angle: 3.14,
+                              child: SvgPicture.asset(FavouritePageData.downArrow))
+                          : SvgPicture.asset(FavouritePageData.downArrow),
+                    ),
                   ),
-                )
+              )
               : section == "POLITICIAN"
               ? Container(
                   width: w * 0.55,
@@ -65,7 +68,13 @@ class _FavouritePageState extends State<FavouritePage> {
                         padding:  EdgeInsets.only(right: w*0.03),
                         child: Align(
                           alignment: Alignment.topRight,
-                          child: SvgPicture.asset(FavouritePageData.downArrow),
+                          child: expandedSection == section
+                              ?
+                          Transform.rotate(
+                              angle: 3.14,
+                              child: SvgPicture.asset(FavouritePageData.downArrow))
+
+                              : SvgPicture.asset(FavouritePageData.downArrow),
                         ),
                       ),
                       SizedBox(height: h * 0.03),
@@ -85,47 +94,58 @@ class _FavouritePageState extends State<FavouritePage> {
                         fontSize: w * 0.035,
                         letterSpacing: 0.22,
                         color: Color(0xFFFE3A31),
-                      ),)
+                      ),
+                      )
                     ],
                   ),
-                ):Container(
-            height: w * 0.33,
-            decoration: BoxDecoration(
-              color: Colors.transparent,
-              border: Border.all(color: Color(0xFFFE3A31)),
-              borderRadius: BorderRadius.circular(w * 0.04),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Padding(
-                  padding:  EdgeInsets.only(right: w*0.03),
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    child: SvgPicture.asset(FavouritePageData.downArrow),
+                ):Padding(
+                  padding:  EdgeInsets.only(top:h*0.01),
+                  child: Container(
+                              height: w * 0.33,
+                              decoration: BoxDecoration(
+                                color: Colors.transparent,
+                                border: Border.all(color: Color(0xFFFE3A31)),
+                                borderRadius: BorderRadius.circular(w * 0.04),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                  Padding(
+                    padding:  EdgeInsets.only(right: w*0.03),
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: expandedSection == section
+                          ?
+                      Transform.rotate(
+                          angle: 3.14,
+                          child: SvgPicture.asset(FavouritePageData.downArrow))
+
+                          : SvgPicture.asset(FavouritePageData.downArrow),
+                    ),
                   ),
-                ),
-                SizedBox(height: h * 0.03),
-                SvgPicture.asset(FavouritePageData.statesFav),
-                SizedBox(height: h * 0.01),
-                Text(
-                  "View",
-                  style: TextStyle(
+                  SizedBox(height: h * 0.03),
+                  SvgPicture.asset(FavouritePageData.statesFav),
+                  SizedBox(height: h * 0.01),
+                  Text(
+                    "View",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: w * 0.035,
+                      letterSpacing: 0.22,
+                      color: Color(0xFFFE3A31),
+                    ),
+                  ),
+                  Text("All Favorite", style: TextStyle(
                     fontWeight: FontWeight.w400,
                     fontSize: w * 0.035,
                     letterSpacing: 0.22,
                     color: Color(0xFFFE3A31),
                   ),
+                    ),
+                                ],
+                              ),
+                            ),
                 ),
-                Text("All Favorite", style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontSize: w * 0.035,
-                  letterSpacing: 0.22,
-                  color: Color(0xFFFE3A31),
-                ),)
-              ],
-            ),
-          ),
           SizedBox(height: h * 0.01),
 Text(""),///-------------------------Only used for making cards alignment proper.
         ],
@@ -134,17 +154,15 @@ Text(""),///-------------------------Only used for making cards alignment proper
   }
 
   int getVisibleItemCount(int totalItems, String section) {
-    if (expandedSection == section) {
-      return totalItems;
-    }
- if(totalItems>3 && section =="STATE"){
-   return 4;
- }
-    else if (totalItems > 5 && (section =="PARTY" || section == "POLITICIAN")) {
-      return 6;
+    if (section == "STATE") {
+      return totalItems > 3
+          ? (expandedSection == section ? totalItems + 1 : 4)
+          : totalItems;
     }
 
-    return totalItems;
+    return totalItems > 5
+        ? (expandedSection == section ? totalItems + 1 : 6)
+        : totalItems;
   }
 
   String? expandedSection;
@@ -272,57 +290,8 @@ Text(""),///-------------------------Only used for making cards alignment proper
                                 width: w,
                                 height: h * 0.009,
                               ),
-// <<<<<<< HEAD
                               SizedBox(height: h * 0.025),
-// =======
-//                               SizedBox(height: h * 0.015),
-//                               Expanded(
-//                                 child: FutureBuilder<List<FavouritePageModal>>(
-//                                   future: favouriteFuture,
-//                                   builder: (context, snapshot) {
-//                                     if (snapshot.connectionState ==
-//                                         ConnectionState.waiting) {
-//                                       return SizedBox(
-//                                         height: MediaQuery.of(context).size.height/1.5,
-//                                         child: Center(
-//                                           child: CircularProgressIndicator(
-//                                             strokeWidth: 2.5,
-//                                             color: Color(0xFFFE3A31),
-//                                           ),
-//                                         ),
-//                                       );
-//                                     }
-//                                     final favourites = snapshot.data ?? [];
-//                                     if (favourites.isEmpty) {
-//                                       return const Center(
-//                                         child: Padding(
-//                                           padding: EdgeInsets.symmetric(vertical: 40),
-//                                           child: Text("No favourite parties found."),
-//                                         ),
-//                                       );
-//                                     }
-//                                     return GridView.builder(
-//                                         physics: const AlwaysScrollableScrollPhysics(),
-//                                         padding: EdgeInsets.fromLTRB(
-//                                           h * 0.005,
-//                                           h * 0.005,
-//                                           h * 0.005,
-//                                           h * 0.063,
-//                                         ),
-//                                         gridDelegate:
-//                                          SliverGridDelegateWithFixedCrossAxisCount(
-//                                           crossAxisCount: gridCount,
-//                                            crossAxisSpacing: 5,
-//                                            mainAxisSpacing: 5,
-//                                            childAspectRatio: 0.9,
-//                                         ),
-//                                         itemCount: favourites.length,
-//                                         itemBuilder: (context, index) {
-//                                           final party = favourites[index];
-//                                           return InkWell(
-//                                             onTap: () async {
-//                                               if (_isLoadingParty) return;
-// >>>>>>> origin/Punit3
+
 
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
@@ -417,9 +386,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
               itemCount: visibleCount,
               itemBuilder: (context, index) {
                 // Sixth item: View More
-                if (expandedSection != "PARTY" &&
-                    favourites.length > 5 &&
-                    index == 5) {
+                if (favourites.length > 5 && index == visibleCount - 1) {
                   return _buildViewMoreCard(section: "PARTY");
                 }
 
@@ -427,6 +394,8 @@ Text(""),///-------------------------Only used for making cards alignment proper
 
                 return InkWell(
                   onTap: () async {
+                    favouriteApi.favOrderChanging(party.id);
+                    print("done");
                     final partyData = await apiServiceParty
                         .fetchPartySingleWithId(party.id);
 
@@ -537,9 +506,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
               ),
               itemCount: visibleCount,
               itemBuilder: (context, index) {
-                if (expandedSection != "POLITICIAN" &&
-                    favourites.length > 5 &&
-                    index == 5) {
+                if (favourites.length > 5 && index == visibleCount - 1) {
                   return _buildViewMoreCard(section: "POLITICIAN");
                 }
 
@@ -604,6 +571,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
                                 fontSize: w * 0.04,
                                 fontWeight: FontWeight.w400,
                                 height: 1.25,
+                                color: Color(0xFF666666)
                               ),
                             )
                           ],
@@ -682,9 +650,7 @@ Text(""),///-------------------------Only used for making cards alignment proper
               ),
               itemCount: visibleCount,
               itemBuilder: (context, index) {
-                if (expandedSection != "STATE" &&
-                    favourites.length > 3 &&
-                    index == 3) {
+                if (favourites.length > 3 && index == visibleCount - 1) {
                   return _buildViewMoreCard(section: "STATE");
                 }
 
