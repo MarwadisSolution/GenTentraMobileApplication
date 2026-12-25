@@ -1,3 +1,5 @@
+import '../country_model.dart' show civicText;
+
 /// [STATE ITEM MODEL]
 /// Data model for state list items matching `GET /api/v1/civic/countries/{countryId}/states`.
 class StateItemModel {
@@ -16,21 +18,22 @@ class StateItemModel {
       id: json['id'] is int
           ? json['id']
           : (int.tryParse(json['id']?.toString() ?? '0') ?? 0),
-      name: (json['name'] ?? json['stateName'] ?? '').toString().trim(),
+      name: civicText(json['name'] ?? json['stateName']) ?? '',
       electoralFootprint:
-          (json['electoralFootprint'] ?? json['electoral_footprint'] ?? '')
-              .toString()
-              .trim(),
+          civicText(
+            json['electoralFootprint'] ?? json['electoral_footprint'],
+          ) ??
+          '',
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'electoralFootprint': electoralFootprint,
-      };
+    'id': id,
+    'name': name,
+    'electoralFootprint': electoralFootprint,
+  };
 
-  /// Extracted Assembly Seats text, e.g. "182 Assembly Seats"
+  /// Extracted Assembly Seats text.
   String get assemblySeatsText {
     if (electoralFootprint.isEmpty) return '';
     final match = RegExp(
@@ -47,7 +50,7 @@ class StateItemModel {
     return '';
   }
 
-  /// Extracted Lok Sabha Seats text, e.g. "26 Lok Sabha Seats" or "02 Lok Sabha Seats"
+  /// Extracted Lok Sabha Seats text.
   String get lokSabhaSeatsText {
     if (electoralFootprint.isEmpty) return '';
     final match = RegExp(
@@ -65,22 +68,4 @@ class StateItemModel {
   /// Returns true if both assembly and lok sabha seats were parsed separately.
   bool get hasBothSeats =>
       assemblySeatsText.isNotEmpty && lokSabhaSeatsText.isNotEmpty;
-
-  /// Full formatted electoral footprint fallback
-  String get formattedElectoralFootprint {
-    if (electoralFootprint.isEmpty) return '';
-    String text = electoralFootprint;
-    if (text.contains('Assembly Seats') || text.contains('Lok Sabha Seats')) {
-      return text;
-    }
-    text = text.replaceAll(
-      RegExp(r'\s+Loksabha|\s+Lok Sabha', caseSensitive: false),
-      ' Lok Sabha Seats',
-    );
-    text = text.replaceAll(
-      RegExp(r'\s+Assembly', caseSensitive: false),
-      ' Assembly Seats',
-    );
-    return text;
-  }
 }

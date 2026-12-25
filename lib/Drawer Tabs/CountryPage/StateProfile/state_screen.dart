@@ -204,12 +204,7 @@ class _StateProfileViewState extends State<_StateProfileView>
           valueListenable: _sheetProgress,
           builder: (context, progress, child) {
             return CountryBannerSection(
-              banners: state.bannerImages.isNotEmpty
-                  ? state.bannerImages
-                  : const [
-                      'https://gentantrabackend-production.up.railway.app/api/v1/public/media/0b8c4436-9087-485a-adbf-5d08a5ed106a',
-                      'https://gentantrabackend-production.up.railway.app/api/v1/public/media/752a753c-98ce-4184-9fdc-bd0d50d16637',
-                    ],
+              banners: state.bannerImages,
               countryName: state.name,
               progress: progress,
             );
@@ -363,6 +358,7 @@ class _StateProfileViewState extends State<_StateProfileView>
                                   offstage: selectedIndex != 1,
                                   child: CountryFlagPage(
                                     country: countryRepresentation,
+                                    symbolInfo: state.symbolInfo,
                                   ),
                                 ),
 
@@ -486,29 +482,20 @@ class _StateDetailsSectionState extends State<StateDetailsSection> {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
-    final String stateName = widget.state.name.trim().isNotEmpty
-        ? widget.state.name.trim()
-        : '';
-
-    final String nativeName = widget.state.nativeName?.trim() ?? '';
-
-    final String titleDisplay = nativeName.isNotEmpty
-        ? "$stateName - $nativeName"
-        : stateName;
-
-    final String capitalCity = widget.state.capital?.trim() ?? '';
-
-    final String districtsValue = widget.state.districtsCount?.trim().isNotEmpty == true
-        ? widget.state.districtsCount!.trim()
-        : '-';
-
-    final String stateCodeValue = widget.state.code?.trim().isNotEmpty == true
-        ? widget.state.code!.trim()
-        : '-';
-
-    final String registrationValue = widget.state.code?.trim().isNotEmpty == true
-        ? widget.state.code!.trim().toUpperCase()
-        : '-';
+    final titleDisplay = [widget.state.name, widget.state.nativeName]
+        .whereType<String>()
+        .map((name) => name.trim())
+        .where((name) => name.isNotEmpty)
+        .join(' - ');
+    final capitalCity = widget.state.capital?.trim() ?? '';
+    final stats = <(String, String)>[
+      if (widget.state.districtsCount?.trim().isNotEmpty == true)
+        ('DISTRICTS', widget.state.districtsCount!.trim()),
+      if (widget.state.code?.trim().isNotEmpty == true)
+        ('STATE CODE', widget.state.code!.trim()),
+      if (widget.state.registrationCode?.trim().isNotEmpty == true)
+        ('REGISTRATION', widget.state.registrationCode!.trim()),
+    ];
 
     return Container(
       padding: EdgeInsets.only(
@@ -572,101 +559,48 @@ class _StateDetailsSectionState extends State<StateDetailsSection> {
               ),
             ),
           ],
-          SizedBox(height: h * 0.018),
-
-          // 3 Stats: DISTRICTS | STATE CODE | REGISTRATION
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // DISTRICTS
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'DISTRICTS',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                      letterSpacing: 0.22,
-                      color: const Color(0xFF666666),
+          if (stats.isNotEmpty) ...[
+            SizedBox(height: h * 0.018),
+            Row(
+              children: [
+                for (var i = 0; i < stats.length; i++) ...[
+                  if (i > 0)
+                    Container(
+                      height: h * 0.045,
+                      width: w * 0.003,
+                      color: const Color(0xFFE0E0E0),
+                      margin: EdgeInsets.symmetric(horizontal: w * 0.05),
                     ),
-                  ),
-                  SizedBox(height: h * 0.003),
-                  Text(
-                    districtsValue,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                      letterSpacing: 0.3,
-                      color: const Color(0xFF333333),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                height: h * 0.045,
-                width: w * 0.003,
-                color: const Color(0xFFE0E0E0),
-                margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-              ),
-              // STATE CODE
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'STATE CODE',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                      letterSpacing: 0.22,
-                      color: const Color(0xFF666666),
-                    ),
-                  ),
-                  SizedBox(height: h * 0.003),
-                  Text(
-                    stateCodeValue,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                      letterSpacing: 0.3,
-                      color: const Color(0xFF333333),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          stats[i].$1,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
+                            letterSpacing: 0.22,
+                            color: const Color(0xFF666666),
+                          ),
+                        ),
+                        SizedBox(height: h * 0.003),
+                        Text(
+                          stats[i].$2,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
+                            letterSpacing: 0.3,
+                            color: const Color(0xFF333333),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              ),
-              Container(
-                height: h * 0.045,
-                width: w * 0.003,
-                color: const Color(0xFFE0E0E0),
-                margin: EdgeInsets.symmetric(horizontal: w * 0.05),
-              ),
-              // REGISTRATION
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'REGISTRATION',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: (w * (11.0 / 375.0)).clamp(10.0, 12.0),
-                      letterSpacing: 0.22,
-                      color: const Color(0xFF666666),
-                    ),
-                  ),
-                  SizedBox(height: h * 0.003),
-                  Text(
-                    registrationValue,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: (w * (24.0 / 375.0)).clamp(20.0, 26.0),
-                      letterSpacing: 0.3,
-                      color: const Color(0xFF333333),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );

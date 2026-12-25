@@ -11,9 +11,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Reusable Functions/reusable_functions.dart';
 import 'country_page_data.dart' show CountryPageData;
 
-/// Formats date string from yyyy-MM-dd to a human-readable string (e.g. 15 August 1947)
+/// Formats the date provided by the profile.
 String formatCountryDate(String? rawDate) {
-  if (rawDate == null || rawDate.trim().isEmpty) return '-';
+  if (rawDate == null || rawDate.trim().isEmpty) return '';
   try {
     final parsed = DateTime.tryParse(rawDate.trim());
     if (parsed == null) return rawDate;

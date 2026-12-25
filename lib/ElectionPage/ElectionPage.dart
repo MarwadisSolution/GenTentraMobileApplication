@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../Reusable Functions/reusable_functions.dart';
@@ -14,10 +15,7 @@ import 'Resuable_Functions.dart';
 class ElectionPage extends StatefulWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
 
-  const ElectionPage({
-    super.key,
-    required this.scaffoldKey,
-  });
+  const ElectionPage({super.key, required this.scaffoldKey});
 
   @override
   State<ElectionPage> createState() => _ElectionPageState();
@@ -27,7 +25,6 @@ class _ElectionPageState extends State<ElectionPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late ElectionBloc _electionBloc;
-  final ScrollController _pastScrollController = ScrollController();
 
   @override
   void initState() {
@@ -43,21 +40,20 @@ class _ElectionPageState extends State<ElectionPage>
         _electionBloc.add(ChangeElectionTabEvent(_tabController.index));
       }
     });
-
-    _pastScrollController.addListener(_onPastScroll);
   }
 
-  void _onPastScroll() {
-    if (!_pastScrollController.hasClients) return;
-    final h = MediaQuery.of(context).size.height;
-    if (_pastScrollController.position.extentAfter < h * 0.35) {
-      final state = _electionBloc.state;
-      if (state.pastStatus == ElectionStatus.loaded &&
-          state.pastHasMore &&
-          !state.isLoadingMorePast) {
-        _electionBloc.add(FetchPastElectionsEvent(loadMore: true));
-      }
+  bool _onPastScroll(ScrollUpdateNotification notification) {
+    final metrics = notification.metrics;
+    if (notification.depth != 0 || metrics.axis != Axis.vertical) return false;
+
+    final state = _electionBloc.state;
+    if (metrics.extentAfter < MediaQuery.sizeOf(context).height * 0.35 &&
+        state.pastStatus == ElectionStatus.loaded &&
+        state.pastHasMore &&
+        !state.isLoadingMorePast) {
+      _electionBloc.add(FetchPastElectionsEvent(loadMore: true));
     }
+    return false;
   }
 
   void _openResultScreen(ElectionModel election) {
@@ -74,7 +70,6 @@ class _ElectionPageState extends State<ElectionPage>
 
   @override
   void dispose() {
-    _pastScrollController.dispose();
     _tabController.dispose();
     _electionBloc.close();
     super.dispose();
@@ -88,158 +83,154 @@ class _ElectionPageState extends State<ElectionPage>
 
     return BlocProvider.value(
       value: _electionBloc,
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        body: CustomScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          slivers: [
-            ReusableSliverAppBar(
-              title: ElectionPageData.title,
-              automaticallyImplyLeading: false,
-              height: h * 0.06,
-              onMenuTap: () {
-                widget.scaffoldKey.currentState?.openDrawer();
-              },
-              // actions: [
-              //   IconButton(
-              //     onPressed: () {},
-              //     icon: SvgPicture.asset(ElectionPageData.plusIcon),
-              //   ),
-              //   IconButton(
-              //     onPressed: () {},
-              //     icon: SvgPicture.asset(ElectionPageData.bellIcon),
-              //   ),
-              // ],
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: GradientColors.primaryGradient,
+          ),
+          child: SafeArea(
+            bottom: false,
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(
+                  overscroll: false,
+                  physics: const ClampingScrollPhysics(),
+                ),
+                child: _buildElectionLayout(w, h),
+              ),
             ),
-            SliverFillRemaining(
-              child: Stack(
-                children: [
-                  Container(
-                    height: h * 0.08,
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
-                    ),
-                  ),
-                  Positioned.fill(
-                    top: h * 0.02,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(w * 0.065),
-                          topRight: Radius.circular(w * 0.065),
-                        ),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: BlocBuilder<ElectionBloc, ElectionState>(
-                        builder: (context, state) {
-                          final activeLabel = state.activeLabel;
-                          final activeDescription = state.activeDescription;
+          ),
+        ),
+      ),
+    );
+  }
 
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (activeLabel.isNotEmpty ||
-                                  activeDescription.isNotEmpty)
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    left: w * 0.05,
-                                    right: w * 0.05,
-                                    top: h * 0.022,
-                                    bottom: h * 0.008,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      if (activeLabel.isNotEmpty)
-                                        Text(
-                                          activeLabel,
-                                          style: TextStyle(
-                                            fontSize:
-                                                (w * 0.042).clamp(15.0, 19.0),
-                                            fontWeight: FontWeight.w700,
-                                            color: const Color(0xFF1A1A1A),
-                                          ),
-                                        ),
-                                      if (activeDescription.isNotEmpty) ...[
-                                        SizedBox(height: h * 0.004),
-                                        Text(
-                                          activeDescription,
-                                          style: TextStyle(
-                                            fontSize:
-                                                (w * 0.034).clamp(12.0, 15.0),
-                                            fontWeight: FontWeight.w400,
-                                            color: const Color(0xFF666666),
-                                            height: 1.35,
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              TabBar(
-                                controller: _tabController,
-                                onTap: (index) {
-                                  _electionBloc
-                                      .add(ChangeElectionTabEvent(index));
-                                },
-                                isScrollable: true,
-                                tabAlignment: TabAlignment.start,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: w * 0.01,
-                                ),
-                                labelPadding: EdgeInsets.symmetric(
-                                  horizontal: w * 0.045,
-                                ),
-                                overlayColor: WidgetStateProperty.all(
-                                  Colors.transparent,
-                                ),
-                                indicatorColor: const Color(0xFFFE3A31),
-                                indicatorSize: TabBarIndicatorSize.label,
-                                indicatorWeight: (h * 0.003).clamp(2.0, 3.5),
-                                dividerColor: ColorScheme.of(context)
-                                    .onSurface
-                                    .withValues(alpha: 0.15),
-                                labelColor: Colors.black,
-                                unselectedLabelColor: const Color(0xFF666666),
-                                labelStyle: TextStyle(
-                                  fontSize: (w * 0.034).clamp(12.0, 15.0),
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.3,
-                                ),
-                                unselectedLabelStyle: TextStyle(
-                                  fontSize: (w * 0.034).clamp(12.0, 15.0),
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.3,
-                                ),
-                                tabs: const [
-                                  Tab(text: ElectionPageData.upcomingTab),
-                                  Tab(text: ElectionPageData.pastResultTab),
-                                ],
-                              ),
-                              Expanded(
-                                child: TabBarView(
-                                  controller: _tabController,
-                                  children: [
-                                    _buildUpcomingTab(state, w, h),
-                                    _buildPastTab(state, w, h),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+  Widget _buildElectionLayout(double w, double h) {
+    return CustomScrollView(
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
+      slivers: [
+        ReusableSliverAppBar(
+          title: ElectionPageData.title,
+          automaticallyImplyLeading: false,
+          height: h * 0.06,
+          onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
+        ),
+        SliverFillRemaining(
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(w * 0.06)),
+            clipBehavior: Clip.antiAlias,
+            child: BlocBuilder<ElectionBloc, ElectionState>(
+              builder: (context, state) =>
+                  _buildElectionScrollView(state, w, h),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildElectionScrollView(ElectionState state, double w, double h) {
+    final label = state.activeLabel;
+    final description = state.activeDescription;
+    final tabs = _buildElectionTabs(w, h);
+
+    return NestedScrollView(
+      physics: const _ElectionHeaderPhysics(),
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+        if (label.isNotEmpty || description.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                w * 0.05,
+                h * 0.022,
+                w * 0.05,
+                h * 0.008,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: h * 0.004,
+                children: [
+                  if (label.isNotEmpty)
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: (w * 0.042).clamp(15.0, 19.0),
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1A1A1A),
                       ),
                     ),
-                  ),
+                  if (description.isNotEmpty)
+                    Text(
+                      description,
+                      style: TextStyle(
+                        fontSize: (w * 0.034).clamp(12.0, 15.0),
+                        fontWeight: FontWeight.w400,
+                        color: const Color(0xFF666666),
+                        height: 1.35,
+                      ),
+                    ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+      ],
+      // A long description can leave only part of the tab strip visible.
+      body: Stack(
+        children: [
+          Positioned(top: 0, left: 0, right: 0, child: tabs),
+          Positioned.fill(
+            top: tabs.preferredSize.height,
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                _buildUpcomingTab(state, w, h),
+                NotificationListener<ScrollUpdateNotification>(
+                  onNotification: _onPastScroll,
+                  child: _buildPastTab(state, w, h),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  TabBar _buildElectionTabs(double w, double h) {
+    return TabBar(
+      controller: _tabController,
+      onTap: (index) {
+        _electionBloc.add(ChangeElectionTabEvent(index));
+      },
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      padding: EdgeInsets.symmetric(horizontal: w * 0.01),
+      labelPadding: EdgeInsets.symmetric(horizontal: w * 0.045),
+      overlayColor: WidgetStateProperty.all(Colors.transparent),
+      indicatorColor: const Color(0xFFFE3A31),
+      indicatorSize: TabBarIndicatorSize.label,
+      indicatorWeight: (h * 0.003).clamp(2.0, 3.5),
+      dividerColor: ColorScheme.of(context).onSurface.withValues(alpha: 0.15),
+      labelColor: Colors.black,
+      unselectedLabelColor: const Color(0xFF666666),
+      labelStyle: TextStyle(
+        fontSize: (w * 0.034).clamp(12.0, 15.0),
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
+      ),
+      unselectedLabelStyle: TextStyle(
+        fontSize: (w * 0.034).clamp(12.0, 15.0),
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.3,
+      ),
+      tabs: const [
+        Tab(text: ElectionPageData.upcomingTab),
+        Tab(text: ElectionPageData.pastResultTab),
+      ],
     );
   }
 
@@ -270,6 +261,7 @@ class _ElectionPageState extends State<ElectionPage>
           _electionBloc.add(FetchUpcomingElectionsEvent());
         },
         child: ListView(
+          primary: true,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(height: h * 0.25),
@@ -293,21 +285,17 @@ class _ElectionPageState extends State<ElectionPage>
         _electionBloc.add(FetchUpcomingElectionsEvent());
       },
       child: ListView.builder(
+        key: const PageStorageKey('upcoming-elections'),
+        primary: true,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: h * 0.012,
-          bottom: h * 0.03,
-        ),
+        padding: EdgeInsets.only(top: h * 0.012, bottom: h * 0.03),
         itemCount: state.upcomingElections.length + 1,
         itemBuilder: (context, index) {
           if (index >= state.upcomingElections.length) {
             return SizedBox(height: h * 0.063);
           }
           final election = state.upcomingElections[index];
-          return ElectionCard(
-            election: election,
-            isPast: false,
-          );
+          return ElectionCard(election: election, isPast: false);
         },
       ),
     );
@@ -342,6 +330,7 @@ class _ElectionPageState extends State<ElectionPage>
           _electionBloc.add(FetchPastElectionsEvent(loadMore: false));
         },
         child: ListView(
+          primary: true,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             SizedBox(height: h * 0.25),
@@ -365,12 +354,10 @@ class _ElectionPageState extends State<ElectionPage>
         _electionBloc.add(FetchPastElectionsEvent(loadMore: false));
       },
       child: ListView.builder(
-        controller: _pastScrollController,
+        key: const PageStorageKey('past-elections'),
+        primary: true,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.only(
-          top: h * 0.012,
-          bottom: h * 0.03,
-        ),
+        padding: EdgeInsets.only(top: h * 0.012, bottom: h * 0.03),
         itemCount: state.pastElections.length + 1,
         itemBuilder: (context, index) {
           if (index >= state.pastElections.length) {
@@ -448,6 +435,33 @@ class _ElectionPageState extends State<ElectionPage>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Keep the tabs pinned when switching between descriptions of different heights.
+class _ElectionHeaderPhysics extends ScrollPhysics {
+  const _ElectionHeaderPhysics({super.parent});
+
+  @override
+  _ElectionHeaderPhysics applyTo(ScrollPhysics? ancestor) =>
+      _ElectionHeaderPhysics(parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({
+    required ScrollMetrics oldPosition,
+    required ScrollMetrics newPosition,
+    required bool isScrolling,
+    required double velocity,
+  }) {
+    if (oldPosition.extentBefore > 0 && oldPosition.extentAfter == 0) {
+      return newPosition.maxScrollExtent;
+    }
+    return super.adjustPositionForNewDimensions(
+      oldPosition: oldPosition,
+      newPosition: newPosition,
+      isScrolling: isScrolling,
+      velocity: velocity,
     );
   }
 }

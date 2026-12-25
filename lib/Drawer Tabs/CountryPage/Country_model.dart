@@ -9,6 +9,20 @@ int? _parseInt(dynamic value) {
   return null;
 }
 
+/// Missing profile fields stay absent. Numeric zero is a valid value.
+String? civicText(Object? value) {
+  if (value is! String && value is! num) return null;
+  final text = value.toString().trim();
+  if (text.isEmpty || text == '-' || text.toLowerCase() == 'null') return null;
+  return text;
+}
+
+List<String> civicMediaUrls(Object? values) {
+  if (values is String) values = [values];
+  if (values is! List) return const [];
+  return values.whereType<String>().map(civicText).whereType<String>().toList();
+}
+
 bool _parseBool(dynamic value, {bool defaultValue = false}) {
   if (value == null) return defaultValue;
   if (value is bool) return value;
@@ -77,41 +91,11 @@ class NationalLeader {
     this.partyLogo,
   });
 
-  static String currentBadge(String office) {
-    final role = office.trim();
-    return switch (role.toLowerCase()) {
-      'prime minister' || 'pm' => 'Current PM',
-      'chief minister' || 'cm' => 'Current CM',
-      '' => 'Current',
-      _ => 'Current $role',
-    };
-  }
-
-  // A profile may identify the incumbent by name even when post history omits status.
-  static void includeCurrentHolder(List<NationalLeader> posts, String? holder, String office) {
-    final name = holder?.trim() ?? '';
-    if (name.isEmpty || posts.any((post) => post.isCurrent == true)) return;
-    bool matches(NationalLeader post) => post.name.toLowerCase() == name.toLowerCase();
-    final index = posts.indexWhere((post) => matches(post) && post.isCurrent == null);
-    final previous = index < 0 ? null : posts.removeAt(index);
-    final start = previous?.tenure ?? '';
-    posts.insert(0, NationalLeader(
-      postId: previous?.postId,
-      title: previous?.title ?? office,
-      name: previous?.name ?? name,
-      isCurrent: true,
-      tenure: start.isEmpty ? 'Present' : '$start - Present',
-      badge: currentBadge(office),
-      imageUrl: previous?.imageUrl ?? '',
-      partyLogo: previous?.partyLogo,
-    ));
-  }
-
   static String? profileHolderName(dynamic value) {
     final name = value is Map
         ? value['holderName'] ?? value['displayName'] ?? value['name'] ?? value['leaderName']
         : value;
-    return name is String && name.trim().isNotEmpty ? name.trim() : null;
+    return name is String ? civicText(name) : null;
   }
 
   static List<NationalLeader> fromGovPostGroups(dynamic groups) {
@@ -156,35 +140,21 @@ class NationalLeader {
         .toString()
         .trim();
 
-    final label = (json['badge'] ?? json['tag'] ?? json['label'] ?? '').toString().trim();
-    final term = (json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration'] ?? '').toString().trim();
-    final years = RegExp(r'\b\d{4}\b');
-    final termYears = years.allMatches(term).map((m) => m.group(0)!).toList();
-    final start = years.firstMatch('$from')?.group(0) ?? termYears.firstOrNull;
-    final end = years.firstMatch('$to')?.group(0) ?? (termYears.length > 1 ? termYears.last : null);
+    final label = civicText(json['badge'] ?? json['tag'] ?? json['label']);
+    final term = civicText(json['tenure'] ?? json['term'] ?? json['period'] ?? json['duration']);
     final flag = json['current'] ?? json['isCurrent'];
-    final openEnd = from != null && (to == null || '$to'.trim().isEmpty) &&
-        ['validTo', 'to', 'endDate', 'endYear'].any(json.containsKey);
-    final markedCurrent = label.toLowerCase().startsWith('current') ||
-        RegExp(r'\b(present|current|ongoing)\b', caseSensitive: false).hasMatch('$term $to');
-    final bool? current;
-    if (flag != null) {
-      current = _parseBool(flag);
-    } else if (end != null) {
-      current = false;
-    } else {
-      current = openEnd || markedCurrent ? true : null;
-    }
-    final tenure = [start, current == true ? 'Present' : end].whereType<String>().join(' - ');
-    final badge = label.toLowerCase().startsWith('current') ? label : currentBadge(title);
+    final current = flag == null ? null : _parseBool(flag);
+    final year = RegExp(r'\b\d{4}\b');
+    final start = year.firstMatch('$from')?.group(0);
+    final end = year.firstMatch('$to')?.group(0);
 
     return NationalLeader(
       postId: int.tryParse('${json['id']}'),
-      title: title,
-      name: name,
+      title: civicText(title) ?? '',
+      name: civicText(name) ?? '',
       isCurrent: current,
-      tenure: tenure,
-      badge: current == true ? badge : '',
+      tenure: term ?? [start, end].whereType<String>().join(' - '),
+      badge: label ?? (current == true ? 'Current' : ''),
       imageUrl: _portraitPath({
         ...json,
         'holderImageUrl': json['holderImageUrl'],
@@ -229,8 +199,8 @@ class CabinetMinister {
       return Colors.transparent;
     }
 
-    String first = (json['firstName'] ?? json['name'] ?? json['ministerName'] ?? '').toString().trim();
-    String last = (json['lastName'] ?? json['surname'] ?? '').toString().trim();
+    String first = civicText(json['firstName'] ?? json['name'] ?? json['ministerName']) ?? '';
+    String last = civicText(json['lastName'] ?? json['surname']) ?? '';
     if (last.isEmpty && first.contains(' ')) {
       final parts = first.split(' ');
       first = parts.first;
@@ -271,9 +241,9 @@ class PlaceView {
   factory PlaceView.fromJson(Map<String, dynamic> json) {
     return PlaceView(
       id: _parseInt(json['id']) ?? 0,
-      name: json['name']?.toString() ?? '',
-      description: json['description']?.toString(),
-      imageUrl: json['imageUrl']?.toString(),
+      name: civicText(json['name']) ?? '',
+      description: civicText(json['description']),
+      imageUrl: civicText(json['imageUrl']),
       ownerId: _parseInt(json['ownerId']),
       category: json['category']?.toString(),
     );
@@ -302,7 +272,7 @@ class PlacesToVisit {
       }
     }
     return PlacesToVisit(
-      description: json['description']?.toString(),
+      description: civicText(json['description']),
       showDetails: _parseBool(json['showDetails'], defaultValue: true),
       places: placesList,
     );
@@ -358,24 +328,16 @@ class SymbolView {
   }
 
   factory SymbolView.fromJson(Map<String, dynamic> json) {
-    List<String> urlsList = [];
+    final kind = civicText(json['kind'] ?? json['type'] ?? json['category']);
     final rawUrls = json['urls'] ??
-        json['partyLogo'] ??
         json['images'] ??
         json['url'] ??
         json['symbolUrl'] ??
         json['imageUrl'] ??
-        json['flagUrl'] ??
-        json['emblemUrl'] ??
+        (kind?.toUpperCase().endsWith('FLAG') == true ? json['flagUrl'] : null) ??
+        (kind?.toUpperCase().endsWith('EMBLEM') == true ? json['emblemUrl'] : null) ??
         json['mediaUrl'];
-    if (rawUrls != null && rawUrls is List) {
-      urlsList = rawUrls.map((e) => e.toString()).toList();
-    } else if (rawUrls is String && rawUrls.isNotEmpty) {
-      urlsList = [rawUrls];
-    }
-
     final rawDesc = json['description'] ??
-        json['logoDescription'] ??
         json['details'] ??
         json['info'] ??
         json['content'];
@@ -384,31 +346,14 @@ class SymbolView {
         json['title'] ??
         json['symbolName'];
 
-    String? parsedLabel;
-    String? parsedDesc;
-
-    if (rawDesc != null && rawDesc.toString().isNotEmpty) {
-      parsedDesc = rawDesc.toString();
-      parsedLabel = rawLabel?.toString();
-    } else if (rawLabel != null) {
-      final labelStr = rawLabel.toString();
-      // If label is long paragraph, treat as description
-      if (labelStr.length > 50 || labelStr.contains('\n')) {
-        parsedDesc = labelStr;
-        parsedLabel = json['kind']?.toString() ?? json['type']?.toString();
-      } else {
-        parsedLabel = labelStr;
-      }
-    }
-
     return SymbolView(
       id: _parseInt(json['id']) ?? 0,
       ownerType: json['ownerType']?.toString(),
       ownerId: _parseInt(json['ownerId']),
-      kind: (json['kind'] ?? json['type'] ?? json['category'])?.toString(),
-      urls: urlsList,
-      label: parsedLabel,
-      description: parsedDesc,
+      kind: kind,
+      urls: civicMediaUrls(rawUrls),
+      label: civicText(rawLabel),
+      description: civicText(rawDesc),
       isDefault: _parseBool(json['isDefault'], defaultValue: false),
       downloadable: _parseBool(
         json['downloadable'] ?? json['downloadEnabled'],
@@ -428,16 +373,10 @@ class ProfileGeography {
 
   ProfileGeography.fromJson(Map json)
     : mapUrl = _mapUrl(json['map']),
-      detail = _text(json['detail']),
-      area = _text(json['area']),
-      registrationCode = _text(json['registrationCode']),
-      population = _text(json['population']);
-
-  static String? _text(Object? value) {
-    if (value is! String && value is! num) return null;
-    final text = value.toString().trim();
-    return text.isEmpty || text.toLowerCase() == 'null' ? null : text;
-  }
+      detail = civicText(json['detail']),
+      area = civicText(json['area']),
+      registrationCode = civicText(json['registrationCode']),
+      population = civicText(json['population']);
 
   static String? _mapUrl(Object? value) {
     if (value is! String) return null;
@@ -463,7 +402,7 @@ class ProfileGeography {
     return [
       for (final entry in entries.whereType<Map>())
         if ((entry['ownerType'] == null ||
-                _text(entry['ownerType'])?.toUpperCase() == ownerType) &&
+                civicText(entry['ownerType'])?.toUpperCase() == ownerType) &&
             (id == null ||
                 entry['ownerId'] == null ||
                 _parseInt(entry['ownerId']) == id))
@@ -524,15 +463,6 @@ class CountryModel {
   });
 
   factory CountryModel.fromJson(Map<String, dynamic> json) {
-    // Parse banner images array
-    final List<String> banners = [];
-    final rawBanners = json['bannerImages'];
-    if (rawBanners != null && rawBanners is List) {
-      for (final b in rawBanners) {
-        banners.add(b.toString());
-      }
-    }
-
     // Parse hydrated places
     PlacesToVisit? places;
     if (json['placesToVisit'] != null && json['placesToVisit'] is Map) {
@@ -566,7 +496,7 @@ class CountryModel {
     }
 
 
-    final parsedName = json['name']?.toString() ?? '';
+    final parsedName = civicText(json['name']) ?? '';
     final parsedPresident = NationalLeader.profileHolderName(json['president']);
     final parsedPrimeMinister = NationalLeader.profileHolderName(json['primeMinister']);
     final parsedDefenceMinister = NationalLeader.profileHolderName(json['defenceMinister'] ?? json['defenseMinister']);
@@ -600,23 +530,23 @@ class CountryModel {
     return CountryModel(
       id: _parseInt(json['id']) ?? 0,
       name: parsedName,
-      capital: json['capital']?.toString(),
+      capital: civicText(json['capital']),
       numericCode: _parseInt(json['numericCode']),
-      registrationCode: json['registrationCode']?.toString(),
+      registrationCode: civicText(json['registrationCode']),
       unionTerritories: _parseInt(json['unionTerritories']),
-      statesCount: json['states']?.toString() ?? json['statesCount']?.toString(),
-      population: json['population']?.toString(),
+      statesCount: civicText(json['statesCount']) ?? civicText(json['states']),
+      population: civicText(json['population']),
       geographies: ProfileGeography.fromProfile(json, ownerType: 'COUNTRY'),
       president: parsedPresident,
       primeMinister: parsedPrimeMinister,
       defenceMinister: parsedDefenceMinister,
       homeMinister: parsedHomeMinister,
-      independenceDay: json['independenceDay']?.toString(),
-      nationalAnthem: json['nationalAnthem']?.toString(),
-      info: json['info']?.toString(),
-      cultureAndTradition: json['cultureAndTradition']?.toString(),
-      economy: json['economy']?.toString(),
-      bannerImages: banners,
+      independenceDay: civicText(json['independenceDay']),
+      nationalAnthem: civicText(json['nationalAnthem']),
+      info: civicText(json['info']),
+      cultureAndTradition: civicText(json['cultureAndTradition']),
+      economy: civicText(json['economy']),
+      bannerImages: civicMediaUrls(json['bannerImages']),
       placesToVisit: places,
       symbols: symbolsList,
       leaders: leadersList,

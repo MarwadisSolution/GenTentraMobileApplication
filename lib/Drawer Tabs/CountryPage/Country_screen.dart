@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -191,6 +192,48 @@ class _CountryProfileViewState extends State<_CountryProfileView>
 
     final double screenWidth = MediaQuery.of(context).size.width;
     final maxSheetRatio = CountryBannerSection.maxSheetRatio(context);
+    final tabBar = TabBar(
+      controller: _tabController,
+      onTap: (index) {
+        _selectedTabIndex.value = index;
+      },
+      tabAlignment: TabAlignment.center,
+      overlayColor: WidgetStateProperty.all(
+        Colors.transparent,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.02,
+      ),
+      isScrollable: true,
+      labelStyle: TextStyle(
+        fontSize: screenWidth * (14.0 / 375.0),
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.25,
+      ),
+      unselectedLabelStyle: TextStyle(
+        fontSize: screenWidth * (14.0 / 375.0),
+        fontWeight: FontWeight.w400,
+        letterSpacing: 0.25,
+      ),
+      labelColor: const Color(0xFF1E1E1E),
+      unselectedLabelColor: const Color(0xFF757575),
+      indicator: SmallTabIndicator(
+        color: const Color(0xFFFE3A31),
+        width: screenWidth * (42.0 / 375.0),
+        height: screenHeight * (4.0 / 812.0),
+        borderRadius: BorderRadius.circular(screenWidth * (2.0 / 375.0)),
+      ),
+      dividerColor: ColorScheme.of(context)
+          .onSurface
+          .withValues(alpha: 0.2),
+      tabs: const [
+        Tab(text: CountryPageData.infoTab),
+        Tab(text: CountryPageData.flagEmblemTab),
+        Tab(text: CountryPageData.geographicTab),
+        Tab(text: CountryPageData.placesTab),
+      ],
+    );
+    final tabBody = _buildTabBody(country, screenHeight);
 
     return Stack(
       children: [
@@ -238,7 +281,7 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                     controller: scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
-                                            SliverToBoxAdapter(
+                      SliverToBoxAdapter(
                         child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -252,110 +295,25 @@ class _CountryProfileViewState extends State<_CountryProfileView>
                         ),
                       ),
 
-                                            SliverPersistentHeader(
+                      SliverPersistentHeader(
                         pinned: true,
-                        delegate: SliverTabBarDelegate(
-                          TabBar(
-                            controller: _tabController,
-                            onTap: (index) {
-                              _selectedTabIndex.value = index;
-                            },
-                            tabAlignment: TabAlignment.center,
-                            overlayColor: WidgetStateProperty.all(
-                              Colors.transparent,
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.02,
-                            ),
-                            isScrollable: true,
-                            labelStyle: TextStyle(
-                              fontSize: screenWidth * (14.0 / 375.0),
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.25,
-                            ),
-                            unselectedLabelStyle: TextStyle(
-                              fontSize: screenWidth * (14.0 / 375.0),
-                              fontWeight: FontWeight.w400,
-                              letterSpacing: 0.25,
-                            ),
-                            labelColor: const Color(0xFF1E1E1E),
-                            unselectedLabelColor: const Color(0xFF757575),
-                            indicator: SmallTabIndicator(
-                              color: const Color(0xFFFE3A31),
-                              width: screenWidth * (42.0 / 375.0),
-                              height: screenHeight * (4.0 / 812.0),
-                              borderRadius: BorderRadius.circular(screenWidth * (2.0 / 375.0)),
-                            ),
-                            dividerColor: ColorScheme.of(context)
-                                .onSurface
-                                .withValues(alpha: 0.2),
-                            tabs: const [
-                              Tab(text: CountryPageData.infoTab),
-                              Tab(text: CountryPageData.flagEmblemTab),
-                              Tab(text: CountryPageData.geographicTab),
-                              Tab(text: CountryPageData.placesTab),
-                            ],
-                          ),
-                          dividerHeight: 0,
-                        ),
+                        delegate: SliverTabBarDelegate(tabBar),
                       ),
-
-                                            SliverToBoxAdapter(
-                        child: Container(
-                          color: Colors.white,
-                          child: ValueListenableBuilder<int>(
-                            valueListenable: _selectedTabIndex,
-                            builder: (context, selectedIndex, child) {
-                              return Stack(
-                                children: [
-                                                                    Offstage(
-                                    offstage: selectedIndex != 0,
-                                    child: _buildTabContent(
-                                      index: 0,
-                                      country: country,
-                                    ),
-                                  ),
-                                                                    Offstage(
-                                    offstage: selectedIndex != 1,
-                                    child: _buildTabContent(
-                                      index: 1,
-                                      country: country,
-                                    ),
-                                  ),
-                                                                    Offstage(
-                                    offstage: selectedIndex != 2,
-                                    child: _buildTabContent(
-                                      index: 2,
-                                      country: country,
-                                    ),
-                                  ),
-                                                                    Offstage(
-                                    offstage: selectedIndex != 3,
-                                    child: _buildTabContent(
-                                      index: 3,
-                                      country: country,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-
-                      SliverToBoxAdapter(
-                        child: ValueListenableBuilder<int>(
-                          valueListenable: _selectedTabIndex,
-                          builder: (context, selectedIndex, child) {
-                            if (selectedIndex == 2) {
-                              return const SizedBox.shrink();
-                            }
-                            return Container(
-                              color: Colors.white,
-                              height: MediaQuery.of(context).size.height * 0.06,
-                            );
-                          },
-                        ),
+                      SliverLayoutBuilder(
+                        builder: (context, constraints) {
+                          // Short tabs need enough scroll range to keep the
+                          // country details above the pinned tab bar.
+                          final availableHeight = constraints.viewportMainAxisExtent -
+                              tabBar.preferredSize.height;
+                          return SliverToBoxAdapter(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: math.max(0, availableHeight),
+                              ),
+                              child: tabBody,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -379,14 +337,30 @@ class _CountryProfileViewState extends State<_CountryProfileView>
       ],
     );
   }
-  Widget _buildTabContent({
-    required int index,
-    required CountryModel country,
-  }) {
-    return CountryPageData.buildTabContent(
-      index: index,
-      country: country,
-      isActive: _selectedTabIndex.value == index,
+
+  Widget _buildTabBody(CountryModel country, double screenHeight) {
+    return ValueListenableBuilder<int>(
+      valueListenable: _selectedTabIndex,
+      builder: (context, selectedIndex, child) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: selectedIndex == 2 ? 0 : screenHeight * 0.06,
+          ),
+          child: Stack(
+            children: [
+              for (var index = 0; index < _tabController.length; index++)
+                Offstage(
+                  offstage: selectedIndex != index,
+                  child: CountryPageData.buildTabContent(
+                    index: index,
+                    country: country,
+                    isActive: selectedIndex == index,
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -682,7 +656,7 @@ class _CountryDetailsSectionState extends State<CountryDetailsSection> {
 
     final String capitalText = widget.country.capital?.trim() ?? '';
 
-    final String statesValue = widget.country.statesCount?.trim() ?? '28';
+    final String statesValue = widget.country.statesCount?.trim() ?? '';
 
     final String utValue = widget.country.unionTerritories != null
         ? widget.country.unionTerritories!.toString().padLeft(2, '0')

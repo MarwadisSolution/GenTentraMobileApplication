@@ -26,74 +26,25 @@ class CountryProfileRepository {
     return UrbanCreatorPageData.fromJson(body['data'] as Map<String, dynamic>);
   }
 
-  /// [FETCH COUNTRY PROFILE] `GET /api/v1/civic/countries/{id}`
-  /// Directly fetches the specific country profile by ID.
-  Future<CountryModel> fetchCountryProfile({
-    required int countryId,
-  }) async {
-    try {
-      final response = await _dio.get(
-        '$api/api/v1/civic/countries/$countryId',
-        options: Options(validateStatus: (status) => status != null && status < 500),
-      );
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        print(response);
-        return await _parseAndEnrich(response.data);
-      }
-
-      // If requested ID returned 404, discover the active country ID from the list
-      if (response.statusCode == 404 || response.statusCode == 400) {
-        final countries = await fetchCountriesList();
-        if (countries.isNotEmpty) {
-          final matched = countries.firstWhere(
-            (c) =>
-                c.id == countryId ||
-                c.registrationCode?.toUpperCase() == 'IND' ||
-                c.name.toLowerCase().contains('india'),
-            orElse: () => countries.first,
-          );
-          final res = await _dio.get(
-            '$api/api/v1/civic/countries/${matched.id}',
-            options: Options(validateStatus: (s) => s != null && s < 500),
-          );
-          if (res.statusCode == 200 || res.statusCode == 201) {
-            return await _parseAndEnrich(res.data);
-          }
-          return matched;
-        }
-
-        // Try common civic IDs on the backend
-        for (final tryId in [1, 2, 3, 4, 5, 13]) {
-          try {
-            final r = await _dio.get(
-              '$api/api/v1/civic/countries/$tryId',
-              options: Options(validateStatus: (s) => s != null && s < 500),
-            );
-            if (r.statusCode == 200 || r.statusCode == 201) {
-              return await _parseAndEnrich(r.data);
-            }
-          } catch (_) {}
-        }
-      }
-
-      throw Exception('Failed to load country profile (${response.statusCode})');
-    } on DioException catch (e) {
-      throw Exception(e.message ?? 'Failed to fetch country profile');
+  Future<Map<String, dynamic>> _fetchProfile(String resource, int id) async {
+    final response = await _dio.get(
+      '$api/api/v1/civic/$resource/$id',
+      options: Options(validateStatus: (status) => status != null && status < 500),
+    );
+    final body = response.data;
+    if ((response.statusCode != 200 && response.statusCode != 201) ||
+        body is! Map || body['success'] == false) {
+      throw Exception('Unable to load profile');
     }
+    final data = body.containsKey('data') ? body['data'] : body;
+    if (data is! Map || int.tryParse('${data['id']}') != id) {
+      throw Exception('Invalid profile response');
+    }
+    return Map<String, dynamic>.from(data);
   }
 
-  /// Parses response data and enriches with symbols + places via supplementary calls.
-  Future<CountryModel> _parseAndEnrich(dynamic responseData) async {
-    // Unwrap standard { success, data, traceId, ts } response envelope
-    final dynamic rawData = responseData is Map<String, dynamic>
-        ? (responseData['data'] ?? responseData)
-        : responseData;
-
-    if (rawData is! Map) {
-      throw Exception('Invalid country profile response format');
-    }
-
-    final countryMap = Map<String, dynamic>.from(rawData);
+  Future<CountryModel> fetchCountryProfile({required int countryId}) async {
+    final countryMap = await _fetchProfile('countries', countryId);
     CountryModel country = CountryModel.fromJson(countryMap);
 
     final hasEmbeddedPosts = countryMap['govPosts'] is List && (countryMap['govPosts'] as List).isNotEmpty;
@@ -222,26 +173,13 @@ class CountryProfileRepository {
         merged.add(post);
       } else {
         final original = merged[index];
-        final status = post.isCurrent ?? original.isCurrent;
-        var tenure = post.tenure.isEmpty ||
-                (post.isCurrent == null && original.tenure.isNotEmpty)
-            ? original.tenure
-            : post.tenure;
-        if (status == true) {
-          final year = RegExp(r'^\d{4}');
-          final start = year.firstMatch(tenure) ?? year.firstMatch(original.tenure) ??
-              year.firstMatch(post.tenure);
-          tenure = start == null ? 'Present' : '${start.group(0)} - Present';
-        } else if (status == false && post.tenure.isEmpty) {
-          tenure = tenure.replaceFirst(RegExp(r'( - )?Present$'), '');
-        }
         merged[index] = NationalLeader(
           postId: post.postId ?? original.postId,
           title: original.title.isEmpty ? post.title : original.title,
           name: original.name.isEmpty ? post.name : original.name,
-          isCurrent: status,
-          tenure: tenure,
-          badge: post.isCurrent == null ? original.badge : post.badge,
+          isCurrent: post.isCurrent ?? original.isCurrent,
+          tenure: post.tenure.isNotEmpty ? post.tenure : original.tenure,
+          badge: post.badge.isNotEmpty || post.isCurrent != null ? post.badge : original.badge,
           partyLogo: original.partyLogo ?? post.partyLogo,
           imageUrl: original.imageUrl.isNotEmpty ? original.imageUrl : post.imageUrl,
         );
@@ -484,58 +422,8 @@ class CountryProfileRepository {
     return [];
   }
 
-  /// [FETCH STATE PROFILE]
-  /// Directly calls `GET /api/v1/civic/states/{id}` for the user-selected state
-  /// and enriches it with state leaders, symbols, and places.
   Future<StateModel> fetchStateProfile(int stateId) async {
-    try {
-      final response = await _dio.get(
-        '$api/api/v1/civic/states/$stateId',
-        options: Options(validateStatus: (status) => status != null && status < 500),
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final responseData = response.data;
-        final dynamic rawData = responseData is Map<String, dynamic>
-            ? (responseData['data'] ?? responseData)
-            : responseData;
-
-        if (rawData is Map) {
-          return await _parseAndEnrichState(rawData);
-        }
-      }
-    } catch (e) {
-      debugPrint('Error directly fetching state $stateId: $e');
-    }
-
-    // Secondary fallback: get basic name and electoralFootprint from state list
-    try {
-      final allStates = await fetchCountryStatesList();
-      final matched = allStates.firstWhere(
-        (s) => s.id == stateId,
-        orElse: () => StateItemModel(id: stateId, name: '', electoralFootprint: ''),
-      );
-      if (matched.name.isNotEmpty) {
-        return StateModel(
-          id: matched.id,
-          name: matched.name,
-          electoralFootprint: matched.electoralFootprint,
-        );
-      }
-    } catch (e) {
-      debugPrint('Error finding state $stateId in list: $e');
-    }
-
-    return StateModel(id: stateId, name: '');
-  }
-
-  /// Parses state response data and enriches with supplementary state symbols, places, leaders.
-  Future<StateModel> _parseAndEnrichState(dynamic rawData) async {
-    if (rawData is! Map) {
-      throw Exception('Invalid state profile response format');
-    }
-
-    final stateMap = Map<String, dynamic>.from(rawData);
+    final stateMap = await _fetchProfile('states', stateId);
     StateModel state = StateModel.fromJson(stateMap);
 
     final hasEmbeddedPosts = stateMap['govPosts'] is List && (stateMap['govPosts'] as List).isNotEmpty;
