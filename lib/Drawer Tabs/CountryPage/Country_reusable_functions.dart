@@ -1,4 +1,5 @@
 ﻿// Country Profile Reusable Functions & UI Components
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -15,6 +16,15 @@ String? civicText(Object? value) {
   final text = value.toString().trim();
   if (text.isEmpty || text == '-' || text.toLowerCase() == 'null') return null;
   return text;
+}
+
+/// The read-only editor accepts plain text or an encoded rich-text document.
+String? civicRichText(Object? value) {
+  if (value is String) return civicText(value);
+  if (value is Map && value['text'] is String && civicText(value['text']) != null) {
+    return jsonEncode(value);
+  }
+  return null;
 }
 
 List<String> civicMediaUrls(Object? values) {

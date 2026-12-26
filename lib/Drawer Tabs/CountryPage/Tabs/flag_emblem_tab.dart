@@ -15,7 +15,7 @@ class CountryFlagPage extends StatelessWidget {
 
   CountryFlagPage({super.key, required CountryModel country})
     : symbols = country.symbols,
-      symbolInfo = null,
+      symbolInfo = country.symbolInfo,
       _isState = false;
 
   CountryFlagPage.forState({super.key, required StateModel state})
@@ -94,7 +94,7 @@ class CountryFlagPage extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: size.width * 0.05,
-        vertical: size.height * 0.018,
+        vertical: size.height * 0.016,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -427,6 +427,7 @@ class CountryModel {
   final String? independenceDay;
   final String? nationalAnthem;
   final String? info;
+  final String? symbolInfo;
   final String? cultureAndTradition;
   final String? economy;
   final List<String> bannerImages;
@@ -452,6 +453,7 @@ class CountryModel {
     this.independenceDay,
     this.nationalAnthem,
     this.info,
+    this.symbolInfo,
     this.cultureAndTradition,
     this.economy,
     this.bannerImages = const [],
@@ -543,6 +545,7 @@ class CountryModel {
       independenceDay: civicText(json['independenceDay']),
       nationalAnthem: civicText(json['nationalAnthem']),
       info: civicText(json['info']),
+      symbolInfo: civicRichText(json['symbolInfo']),
       cultureAndTradition: civicText(json['cultureAndTradition']),
       economy: civicText(json['economy']),
       bannerImages: civicMediaUrls(json['bannerImages']),
@@ -570,6 +573,7 @@ class CountryModel {
     String? independenceDay,
     String? nationalAnthem,
     String? info,
+    String? symbolInfo,
     String? cultureAndTradition,
     String? economy,
     List<String>? bannerImages,
@@ -595,6 +599,7 @@ class CountryModel {
       independenceDay: independenceDay ?? this.independenceDay,
       nationalAnthem: nationalAnthem ?? this.nationalAnthem,
       info: info ?? this.info,
+      symbolInfo: symbolInfo ?? this.symbolInfo,
       cultureAndTradition: cultureAndTradition ?? this.cultureAndTradition,
       economy: economy ?? this.economy,
       bannerImages: bannerImages ?? this.bannerImages,
