@@ -92,7 +92,6 @@ class _StateSelectionScreenState extends State<StateSelectionScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // COUNTRY INDIA ▼
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -323,10 +322,10 @@ class _StateSelectionScreenState extends State<StateSelectionScreen> {
                                               ),
                                             ],
                                           ),
-                                        ] else if (state.formattedElectoralFootprint.isNotEmpty) ...[
+                                        ] else if (state.electoralFootprint.isNotEmpty) ...[
                                           SizedBox(height: screenHeight * (5.0 / 812.0)),
                                           Text(
-                                            state.formattedElectoralFootprint,
+                                            state.electoralFootprint,
                                             style: TextStyle(
                                               fontSize: (screenWidth * (13.0 / 375.0)).clamp(12.0, 14.0),
                                               fontWeight: FontWeight.w400,

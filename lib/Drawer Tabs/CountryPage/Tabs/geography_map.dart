@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../../Reusable Functions/reusable_functions.dart'
+    show GradientColors;
 import 'geography_map_data.dart';
 
 class GeographyMap extends StatefulWidget {
@@ -21,9 +23,9 @@ class GeographyMap extends StatefulWidget {
 
 class _GeographyMapState extends State<GeographyMap> {
   CancelToken? _request;
-  GeographyMapData? _data;
-  MapRegion? _selected;
-  bool _isSheetOpen = false;
+  final _map = ValueNotifier<({GeographyMapData data, MapRegion? selected})?>(
+    null,
+  );
 
   @override
   void initState() {
@@ -38,10 +40,9 @@ class _GeographyMapState extends State<GeographyMap> {
     if (changedUrl) {
       _request?.cancel();
       _request = null;
-      _data = null;
-      _selected = null;
+      _map.value = null;
     }
-    if (!widget.isActive || _request != null || _data != null) return;
+    if (!widget.isActive || _request != null || _map.value != null) return;
     if (changedUrl || !oldWidget.isActive) _load();
   }
 
@@ -50,7 +51,7 @@ class _GeographyMapState extends State<GeographyMap> {
     try {
       final data = await widget.load(widget.url, request);
       if (mounted && !request.isCancelled && data != null) {
-        setState(() => _data = data);
+        _map.value = (data: data, selected: null);
       }
     } on Exception {
       // Unavailable or invalid media should leave only the profile details.
@@ -62,133 +63,130 @@ class _GeographyMapState extends State<GeographyMap> {
   @override
   void dispose() {
     _request?.cancel();
+    _map.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
-    if (data == null) return const SizedBox.shrink();
+    final screen = MediaQuery.sizeOf(context);
+    final h = screen.height;
+    return ValueListenableBuilder(
+      valueListenable: _map,
+      builder: (context, map, _) {
+        if (map == null) return const SizedBox.shrink();
+        final (:data, :selected) = map;
 
-    final h = MediaQuery.sizeOf(context).height;
-    final selected = _selected;
+        return Padding(
+          padding: EdgeInsets.only(top: h * 0.02),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final size = applyBoxFit(
+                BoxFit.contain,
+                data.size,
+                Size(constraints.maxWidth, h * 0.65),
+              ).destination;
+              final scale = size.width / data.size.width;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Center(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (tap) {
+                        final point = tap.localPosition / scale;
+                        final hit = selected?.contains(point) == true
+                            ? null
+                            : data.regions.reversed
+                                  .where((region) => region.contains(point))
+                                  .firstOrNull;
+                        _map.value = (data: data, selected: hit);
+                      },
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          size: size,
+                          painter: _MapPainter(data, selected),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (selected != null)
+                    _buildSelectedInfoCard(screen, selected),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSelectedInfoCard(Size screen, MapRegion region) {
+    final w = screen.width;
+    final h = screen.height;
+    final isDistrict = !region.isStateGroup && region.districtName != null;
+    final card = isDistrict
+        ? _buildDistrictInfoCard(w, h, region)
+        : _buildStateInfoCard(w, h, region);
+    if (card == null) return const SizedBox.shrink();
+
     return Padding(
-      padding: EdgeInsets.only(top: h * 0.02),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final size = applyBoxFit(
-            BoxFit.contain,
-            data.size,
-            Size(constraints.maxWidth, h * 0.65),
-          ).destination;
-          final scale = size.width / data.size.width;
+      padding: EdgeInsets.only(
+        top: h * 0.02,
+        // Only district cards have a trailing badge to clear the profile button.
+        bottom: isDistrict
+            ? MediaQuery.paddingOf(context).bottom +
+                  screen.shortestSide * (62 / 375) +
+                  h * 0.08
+            : 2,
+      ),
+      child: card,
+    );
+  }
 
-          return Center(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTapUp: (tap) {
-                final point = tap.localPosition / scale;
-                final hit = (selected != null && selected.contains(point))
-                    ? selected
-                    : data.regions.reversed
-                          .where((region) => region.contains(point))
-                          .firstOrNull;
-                final next = hit == selected ? null : hit;
-                setState(() => _selected = next);
-                if (next != null) {
-                  _showRegionSheet(next);
-                }
-              },
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  size: size,
-                  painter: _MapPainter(data, selected),
+  Widget _buildDetails(double w, List<String> details) {
+    final fontSize = (w * 0.035).clamp(12.0, 14.0);
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (var i = 0; i < details.length; i++) ...[
+            if (i > 0)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: fontSize * 0.5),
+                  child: SizedBox.square(
+                    dimension: fontSize * 0.4,
+                    child: const DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: GradientColors.primaryGradient,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          );
-        },
+            TextSpan(text: details[i]),
+          ],
+        ],
+      ),
+      semanticsLabel: details.join(', '),
+      style: TextStyle(
+        fontSize: fontSize,
+        fontWeight: FontWeight.w500,
+        color: const Color(0xFF757575),
       ),
     );
   }
 
-  void _showRegionSheet(MapRegion region) {
-    if (_isSheetOpen || !mounted) return;
-    final hasContent =
-        region.label != null ||
-        region.stateName != null ||
-        region.districtName != null ||
-        region.stateCode != null ||
-        region.districtCount != null;
-    if (!hasContent) return;
-
-    _isSheetOpen = true;
-    final screenSize = MediaQuery.sizeOf(context);
-    final w = screenSize.width;
-    final h = screenSize.height;
-
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      barrierColor: Colors.black.withValues(alpha: 0.14),
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(w * 0.05)),
-      ),
-      builder: (sheetContext) {
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              w * 0.04,
-              h * 0.012,
-              w * 0.04,
-              h * 0.016,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 36,
-                  height: 4,
-                  margin: EdgeInsets.only(bottom: h * 0.014),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0E0E0),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                _buildSelectedInfoCard(w, h, region),
-              ],
-            ),
-          ),
-        );
-      },
-    ).whenComplete(() {
-      _isSheetOpen = false;
-      if (mounted && _selected == region) {
-        setState(() => _selected = null);
-      }
-    });
-  }
-
-  Widget _buildSelectedInfoCard(double w, double h, MapRegion region) {
-    final isDistrict = !region.isStateGroup && region.districtName != null;
-    if (isDistrict) return _buildDistrictInfoCard(w, h, region);
-    return _buildStateInfoCard(w, h, region);
-  }
-
-  /// State / region info card matching the earlier India map bottom card.
-  Widget _buildStateInfoCard(double w, double h, MapRegion region) {
+  Widget? _buildStateInfoCard(double w, double h, MapRegion region) {
     final title = region.label ?? region.stateName;
     final details = [
       if (region.districtCount case final count?)
         '$count ${count == 1 ? 'District' : 'Districts'}',
-      if (region.stateCode case final code?)
-        'Code: $code'
-      else if (region.districtCount != null)
-        'Code: -',
+      if (region.stateCode case final code?) 'State code: $code',
     ];
-    if (title == null && details.isEmpty) return const SizedBox.shrink();
+    if (title == null && details.isEmpty) return null;
 
     return Container(
       padding: EdgeInsets.all(w * 0.04),
@@ -232,14 +230,7 @@ class _GeographyMapState extends State<GeographyMap> {
                   ),
                 if (details.isNotEmpty) ...[
                   if (title != null) SizedBox(height: h * 0.003),
-                  Text(
-                    details.join('  •  '),
-                    style: TextStyle(
-                      fontSize: (w * 0.035).clamp(12.0, 14.0),
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF757575),
-                    ),
-                  ),
+                  _buildDetails(w, details),
                 ],
               ],
             ),
@@ -249,11 +240,9 @@ class _GeographyMapState extends State<GeographyMap> {
     );
   }
 
-  /// District info card matching the earlier state map bottom card.
   Widget _buildDistrictInfoCard(double w, double h, MapRegion region) {
     final details = [
-      if (region.districtCode != null || region.stateName != null)
-        'District Code: ${region.districtCode ?? '-'}',
+      if (region.districtCode case final code?) 'District Code: $code',
       ?region.stateName,
     ];
 
@@ -299,14 +288,7 @@ class _GeographyMapState extends State<GeographyMap> {
                 ),
                 if (details.isNotEmpty) ...[
                   SizedBox(height: h * 0.003),
-                  Text(
-                    details.join('  •  '),
-                    style: TextStyle(
-                      fontSize: (w * 0.035).clamp(12.0, 14.0),
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF757575),
-                    ),
-                  ),
+                  _buildDetails(w, details),
                 ],
               ],
             ),

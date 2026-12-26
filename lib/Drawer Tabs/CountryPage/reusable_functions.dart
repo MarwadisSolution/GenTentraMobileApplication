@@ -10,10 +10,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Reusable Functions/reusable_functions.dart';
 import 'country_page_data.dart' show CountryPageData;
+String? civicText(Object? value) {
+  if (value is! String && value is! num) return null;
+  final text = value.toString().trim();
+  if (text.isEmpty || text == '-' || text.toLowerCase() == 'null') return null;
+  return text;
+}
 
-/// Formats date string from yyyy-MM-dd to a human-readable string (e.g. 15 August 1947)
+List<String> civicMediaUrls(Object? values) {
+  if (values is String) values = [values];
+  if (values is! List) return const [];
+  return values.whereType<String>().map(civicText).whereType<String>().toList();
+}
+/// Formats the date provided by the profile.
 String formatCountryDate(String? rawDate) {
-  if (rawDate == null || rawDate.trim().isEmpty) return '-';
+  if (rawDate == null || rawDate.trim().isEmpty) return '';
   try {
     final parsed = DateTime.tryParse(rawDate.trim());
     if (parsed == null) return rawDate;

@@ -22,8 +22,10 @@ class CountryPlacesToVisitPage extends StatelessWidget {
     final double w = MediaQuery.of(context).size.width;
     final double h = MediaQuery.of(context).size.height;
 
-    final List<PlaceView> places =
-        country.placesToVisit?.places ?? [];
+    final places = country.placesToVisit?.places.where((place) =>
+        place.name.trim().isNotEmpty ||
+        place.description?.trim().isNotEmpty == true ||
+        place.imageUrl?.trim().isNotEmpty == true).toList() ?? const <PlaceView>[];
 
     final String introText =
         country.placesToVisit?.description?.trim() ?? '';
@@ -113,60 +115,40 @@ class CountryPlacesToVisitPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Destination image.
-          ClipRRect(
-            borderRadius: BorderRadius.circular(borderRadius),
-            child: SizedBox(
-              width: double.infinity,
-              height: imageHeight,
-              child: imageUrl.isEmpty
-                  ? _buildImagePlaceholder(w)
-                  : Builder(
-                      builder: (imageContext) {
-                        final scrollable =
-                            Scrollable.maybeOf(imageContext);
-
-                        // Fallback if no Scrollable is available.
-                        if (scrollable == null) {
-                          return buildImageWidget(
-                            imageUrl,
-                            fit: BoxFit.cover,
-                          );
-                        }
-
-                        // Vertical scrolling parallax.
-                        return Flow(
-                          delegate: _ParallaxFlowDelegate(
-                            scrollable: scrollable,
-                            listItemContext: imageContext,
-                          ),
-                          children: [
-                            buildImageWidget(
-                              imageUrl,
-                              fit: BoxFit.cover,
-                            ),
-                          ],
-                        );
-                      },
-                    ),
+          if (imageUrl.isNotEmpty) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(borderRadius),
+              child: SizedBox(
+                width: double.infinity,
+                height: imageHeight,
+                child: Builder(
+                  builder: (imageContext) {
+                    final scrollable = Scrollable.maybeOf(imageContext);
+                    final image = buildImageWidget(imageUrl, fit: BoxFit.cover);
+                    if (scrollable == null) return image;
+                    return Flow(
+                      delegate: _ParallaxFlowDelegate(
+                        scrollable: scrollable,
+                        listItemContext: imageContext,
+                      ),
+                      children: [image],
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
-
-          SizedBox(height: h * 0.014),
-
-          // Place name.
-          Text(
-            (place.name.trim().isNotEmpty
-                    ? place.name.trim()
-                    : 'DESTINATION')
-                .toUpperCase(),
-            style: TextStyle(
-              fontSize: (w * (16.0 / 375.0)).clamp(15.0, 18.0),
-              fontWeight: FontWeight.w800,
-              color: const Color(0xFF1E1E1E),
-              letterSpacing: 0.3,
+            SizedBox(height: h * 0.014),
+          ],
+          if (place.name.trim().isNotEmpty)
+            Text(
+              place.name.trim().toUpperCase(),
+              style: TextStyle(
+                fontSize: (w * (16.0 / 375.0)).clamp(15.0, 18.0),
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF1E1E1E),
+                letterSpacing: 0.3,
+              ),
             ),
-          ),
 
           // Description.
           if (place.description?.trim().isNotEmpty == true) ...[
@@ -182,20 +164,6 @@ class CountryPlacesToVisitPage extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  /// Placeholder for missing destination images.
-  Widget _buildImagePlaceholder(double w) {
-    return Container(
-      color: const Color(0xFFF0F0F0),
-      child: Center(
-        child: Icon(
-          Icons.landscape_rounded,
-          size: w * 0.12,
-          color: const Color(0xFFBDBDBD),
-        ),
       ),
     );
   }

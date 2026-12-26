@@ -407,14 +407,18 @@ class _EventPageState extends State<EventPage> {
               child: SafeArea(
                 bottom: false,
                 child: Scaffold(
-                  backgroundColor: Colors.white,
+                  backgroundColor: Colors.transparent,
                   body: ScrollConfiguration(
                     behavior: ScrollConfiguration.of(context).copyWith(
                       overscroll: false,
                       physics: const ClampingScrollPhysics(),
                     ),
-                    child: _buildEventsScrollView(state, w, h),
-//>>>>>>> origin/Punit3
+// <<<<<<< HEAD
+//                     child: _buildEventsScrollView(state, w, h),
+// //>>>>>>> origin/Punit3
+// =======
+                    child: _buildEventsLayout(state, w, h),
+// >>>>>>> origin/Punit3
                   ),
                 ),
               ),
@@ -425,17 +429,14 @@ class _EventPageState extends State<EventPage> {
     );
   }
 
-  Widget _buildEventsScrollView(EventsPageState state, double w, double h) {
-    final useMyEvents = state.selectedTab == EventsTabKind.my &&
-        (state.userAccess.politicianId != null ||
-            state.userAccess.adminPartyId != null);
-
-    return NestedScrollView(
-      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+  Widget _buildEventsLayout(EventsPageState state, double w, double h) {
+    return CustomScrollView(
+      primary: false,
+      physics: const NeverScrollableScrollPhysics(),
+      slivers: [
         ReusableSliverAppBar(
           title: EventsPageData.title,
           automaticallyImplyLeading: false,
-          pinned: false,
           height: h * 0.06,
           onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
           actions: [
@@ -449,29 +450,38 @@ class _EventPageState extends State<EventPage> {
             ),
           ],
         ),
+        SliverFillRemaining(
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(w * 0.06),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: _buildEventsScrollView(state, w, h),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEventsScrollView(EventsPageState state, double w, double h) {
+    final useMyEvents = state.selectedTab == EventsTabKind.my &&
+        (state.userAccess.politicianId != null ||
+            state.userAccess.adminPartyId != null);
+
+    return NestedScrollView(
+      headerSliverBuilder: (context, innerBoxIsScrolled) => [
         SliverToBoxAdapter(
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
-            ),
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(w * 0.065),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: EventCalendarFilter(
-                focusedMonth: state.effectiveFocusedMonth,
-                selectedDate: state.effectiveSelectedDate,
-                events: useMyEvents ? state.myEvents : state.events,
-                onDateSelected: (date) {
-                  _eventsPageBloc.add(SelectEventDateFilterEvent(date));
-                },
-                onMonthChanged: (month) {
-                  _eventsPageBloc.add(ChangeCalendarMonthEvent(month));
-                },
-              ),
-            ),
+          child: EventCalendarFilter(
+            focusedMonth: state.effectiveFocusedMonth,
+            selectedDate: state.effectiveSelectedDate,
+            events: useMyEvents ? state.myEvents : state.events,
+            onDateSelected: (date) {
+              _eventsPageBloc.add(SelectEventDateFilterEvent(date));
+            },
+            onMonthChanged: (month) {
+              _eventsPageBloc.add(ChangeCalendarMonthEvent(month));
+            },
           ),
         ),
       ],

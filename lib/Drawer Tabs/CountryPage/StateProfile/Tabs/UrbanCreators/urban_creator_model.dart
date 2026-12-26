@@ -1,3 +1,6 @@
+import '../../../country_model.dart' show civicText, civicMediaUrls;
+import '../../../reusable_functions.dart';
+
 class UrbanCreator {
   final int id;
   final String name;
@@ -10,11 +13,7 @@ class UrbanCreator {
     : id = json['id'] as int,
       name = _text(json['builderName']),
       logo = _text(json['logo']),
-      images = (json['images'] as List? ?? [])
-          .whereType<String>()
-          .map((url) => url.trim())
-          .where((url) => url.isNotEmpty)
-          .toList(),
+      images = civicMediaUrls(json['images']),
       city = _text(json['cityName']),
       statistics = {
         'Passion at Work': _text(json['passionateWork']),
@@ -23,7 +22,7 @@ class UrbanCreator {
         'Customers': _text(json['customers']),
       }..removeWhere((_, value) => value.isEmpty);
 
-  static String _text(dynamic value) => value?.toString().trim() ?? '';
+  static String _text(dynamic value) => civicText(value) ?? '';
 }
 
 class UrbanCreatorPageData {

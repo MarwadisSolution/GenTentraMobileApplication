@@ -15,8 +15,8 @@ class CountryInfoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isIndia =
         country.name.toLowerCase().contains('india') ||
-        country.name.isEmpty ||
-        country.registrationCode == 'IND';
+            country.name.isEmpty ||
+            country.registrationCode == 'IND';
     final String countryName = country.name.isNotEmpty
         ? country.name
         : (isIndia ? 'India' : '');
@@ -53,14 +53,14 @@ class CountryInfoPage extends StatelessWidget {
       final name = entry.value?.trim();
       if (name == null || name.isEmpty) continue;
       final role = offices.keys.firstWhere(
-        (title) => title.trim().toLowerCase() == entry.key.toLowerCase(),
+            (title) => title.trim().toLowerCase() == entry.key.toLowerCase(),
         orElse: () => entry.key,
       );
-      NationalLeader.includeCurrentHolder(
-        offices.putIfAbsent(role, () => []),
-        name,
-        entry.key,
-      );
+      // NationalLeader.includeCurrentHolder(
+      //   offices.putIfAbsent(role, () => []),
+      //   name,
+      //   entry.key,
+      // );
     }
 
     final presidents = offices['President'];
@@ -69,7 +69,7 @@ class CountryInfoPage extends StatelessWidget {
       var index = presidents.indexWhere((leader) => leader.badge.isNotEmpty);
       if (index < 0) {
         index = presidents.indexWhere(
-          (leader) => leader.name.trim().toLowerCase() == currentName,
+              (leader) => leader.name.trim().toLowerCase() == currentName,
         );
       }
       if (index > 0) {
@@ -233,8 +233,8 @@ class CountryInfoPage extends StatelessWidget {
                       iconAsset: CountryPageData.dateOfIndependenceIcon,
                       label: CountryPageData.dateOfIndependence,
                       value:
-                          country.independenceDay?.trim().isNotEmpty == true &&
-                              formatCountryDate(country.independenceDay) != '-'
+                      country.independenceDay?.trim().isNotEmpty == true &&
+                          formatCountryDate(country.independenceDay) != '-'
                           ? formatCountryDate(country.independenceDay)
                           : (isIndia ? '15 August 1947' : '-'),
                     ),
@@ -265,12 +265,12 @@ class CountryInfoPage extends StatelessWidget {
   }
 
   Widget _buildCivicDetailRow(
-    BuildContext context, {
-    required String iconAsset,
-    required String label,
-    required String value,
-    Widget? trailing,
-  }) {
+      BuildContext context, {
+        required String iconAsset,
+        required String label,
+        required String value,
+        Widget? trailing,
+      }) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
 
@@ -323,11 +323,11 @@ class CountryInfoPage extends StatelessWidget {
   }
 
   Widget _buildLeaderHorizontalSection(
-    BuildContext context, {
-    required String title,
-    required List<NationalLeader> leaders,
-    bool showPartyLogo = true,
-  }) {
+      BuildContext context, {
+        required String title,
+        required List<NationalLeader> leaders,
+        bool showPartyLogo = true,
+      }) {
     print(title);
     final Map<String, int> leaderOrder = {
       'PRIME MINISTER': 0,
@@ -411,9 +411,9 @@ class CountryInfoPage extends StatelessWidget {
                             borderRadius: BorderRadius.circular(cardRadius),
                             child: leader.imageUrl.isNotEmpty
                                 ? CivicPortrait(
-                                    leader.imageUrl,
-                                    fit: BoxFit.cover,
-                                  )
+                              leader.imageUrl,
+                              fit: BoxFit.cover,
+                            )
                                 : const SizedBox.shrink(),
                           ),
                           if (leader.badge.isNotEmpty) ...[
@@ -537,9 +537,9 @@ class CountryInfoPage extends StatelessWidget {
   }
 
   Widget _buildOtherCabinetsSection(
-    BuildContext context,
-    List<CabinetMinister> cabinets,
-  ) {
+      BuildContext context,
+      List<CabinetMinister> cabinets,
+      ) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
 
@@ -593,9 +593,9 @@ class CountryInfoPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(ministerRadius),
                         child: minister.imageUrl.isNotEmpty
                             ? CivicPortrait(
-                                minister.imageUrl,
-                                fit: BoxFit.cover,
-                              )
+                          minister.imageUrl,
+                          fit: BoxFit.cover,
+                        )
                             : const SizedBox.shrink(),
                       ),
                     ),

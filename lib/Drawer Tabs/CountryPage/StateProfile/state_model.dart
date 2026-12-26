@@ -1,4 +1,5 @@
 import '../country_model.dart';
+import '../reusable_functions.dart';
 
 int? _parseInt(dynamic value) {
   if (value == null) return null;
@@ -13,6 +14,7 @@ class StateModel {
   final int id;
   final int? countryId;
   final String? code;
+  final String? registrationCode;
   final String? urbanCreatorDescription;
   final String name;
   final String? nativeName;
@@ -36,12 +38,13 @@ class StateModel {
   final List<ProfileGeography> geographies;
   final List<NationalLeader> leaders;
   final List<CabinetMinister> otherCabinets;
-  final int favouriteCount;
+  final int? favouriteCount;
 
   const StateModel({
     required this.id,
     this.countryId,
     this.code,
+    this.registrationCode,
     this.urbanCreatorDescription,
     required this.name,
     this.nativeName,
@@ -65,21 +68,10 @@ class StateModel {
     this.geographies = const [],
     this.leaders = const [],
     this.otherCabinets = const [],
-    this.favouriteCount = 0,
+    this.favouriteCount,
   });
 
   factory StateModel.fromJson(Map<String, dynamic> json) {
-    // Parse banner images array
-    final List<String> banners = [];
-    final rawBanners = json['bannerImages'];
-    if (rawBanners != null && rawBanners is List) {
-      for (final b in rawBanners) {
-        if (b != null && b.toString().trim().isNotEmpty) {
-          banners.add(b.toString().trim());
-        }
-      }
-    }
-
     // Parse places
     PlacesToVisit? places;
     if (json['placesToVisit'] != null && json['placesToVisit'] is Map) {
@@ -124,36 +116,37 @@ class StateModel {
       }
     }
 
-    final rawName = json['name']?.toString().trim() ?? '';
+    final rawName = civicText(json['name']) ?? '';
 
     return StateModel(
       id: _parseInt(json['id']) ?? 0,
       countryId: _parseInt(json['countryId']),
-      code: json['code']?.toString().trim(),
-      urbanCreatorDescription: json['urbanCreatorDescription']?.toString().trim(),
+      code: civicText(json['code']),
+      registrationCode: civicText(json['registrationCode']),
+      urbanCreatorDescription: civicText(json['urbanCreatorDescription']),
       name: rawName,
-      nativeName: json['nativeName']?.toString().trim(),
-      capital: json['capital']?.toString().trim(),
-      population: json['population']?.toString().trim(),
+      nativeName: civicText(json['nativeName']),
+      capital: civicText(json['capital']),
+      population: civicText(json['population']),
       chiefMinister: NationalLeader.profileHolderName(json['chiefMinister']),
       governor: NationalLeader.profileHolderName(json['governor']),
-      info: json['info']?.toString().trim(),
-      cultureAndTradition: json['cultureAndTradition']?.toString().trim(),
-      economy: json['economy']?.toString().trim(),
-      symbolInfo: json['symbolInfo']?.toString().trim(),
-      districtsCount: json['districtsCount']?.toString().trim() ?? json['districts']?.toString().trim(),
-      spokenLanguage: json['spokenLanguage']?.toString().trim() ?? json['language']?.toString().trim(),
-      rulingParty: json['rulingParty']?.toString().trim() ?? json['party']?.toString().trim(),
-      electoralFootprint: json['electoralFootprint']?.toString().trim(),
-      lastElection: json['lastElection']?.toString().trim(),
-      nextElection: json['nextElection']?.toString().trim(),
-      bannerImages: banners,
+      info: civicText(json['info']),
+      cultureAndTradition: civicText(json['cultureAndTradition']),
+      economy: civicText(json['economy']),
+      symbolInfo: civicText(json['symbolInfo']),
+      districtsCount: civicText(json['districtsCount']) ?? civicText(json['districts']),
+      spokenLanguage: civicText(json['spokenLanguage']) ?? civicText(json['language']),
+      rulingParty: civicText(json['rulingParty']) ?? civicText(json['party']),
+      electoralFootprint: civicText(json['electoralFootprint']),
+      lastElection: civicText(json['lastElection']),
+      nextElection: civicText(json['nextElection']),
+      bannerImages: civicMediaUrls(json['bannerImages']),
       placesToVisit: places,
       symbols: symbolsList,
       geographies: ProfileGeography.fromProfile(json, ownerType: 'STATE'),
       leaders: leadersList,
       otherCabinets: cabinetsList,
-      favouriteCount: _parseInt(json['favouriteCount']) ?? 0,
+      favouriteCount: _parseInt(json['favouriteCount']),
     );
   }
 
@@ -161,6 +154,7 @@ class StateModel {
     int? id,
     int? countryId,
     String? code,
+    String? registrationCode,
     String? urbanCreatorDescription,
     String? name,
     String? nativeName,
@@ -190,6 +184,7 @@ class StateModel {
       id: id ?? this.id,
       countryId: countryId ?? this.countryId,
       code: code ?? this.code,
+      registrationCode: registrationCode ?? this.registrationCode,
       urbanCreatorDescription: urbanCreatorDescription ?? this.urbanCreatorDescription,
       name: name ?? this.name,
       nativeName: nativeName ?? this.nativeName,
@@ -224,18 +219,13 @@ class StateModel {
       id: id,
       name: name,
       capital: capital,
-      numericCode: _parseInt(code),
-      registrationCode: code,
-      unionTerritories: null,
-      statesCount: districtsCount,
+      registrationCode: registrationCode,
       population: population,
-      geographies: geographies,
-      president: governor,
-      primeMinister: chiefMinister,
       info: info,
       cultureAndTradition: cultureAndTradition,
       economy: economy,
       bannerImages: bannerImages,
+      geographies: geographies,
       placesToVisit: placesToVisit,
       symbols: symbols,
       leaders: leaders,
