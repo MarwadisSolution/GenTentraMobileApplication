@@ -158,7 +158,7 @@ class CountryProfileRepository {
 
     return items
         .whereType<Map>()
-        .map((e) => SymbolView.fromJson(Map<String, dynamic>.from(e)))
+        .map((e) => SymbolView.fromCountryJson(Map<String, dynamic>.from(e)))
         .toList();
   }
 
@@ -427,15 +427,12 @@ class CountryProfileRepository {
     StateModel state = StateModel.fromJson(stateMap);
 
     final hasEmbeddedPosts = stateMap['govPosts'] is List && (stateMap['govPosts'] as List).isNotEmpty;
-    final needsSymbols = state.symbols.isEmpty;
     final needsPosts = !hasEmbeddedPosts ||
         state.leaders.any((l) => !l.isCabinetMinister && l.name.isNotEmpty && l.partyLogo == null);
     final needsPlaces = state.placesToVisit == null || state.placesToVisit!.places.isEmpty;
 
-    final (fetchedSymbols, posts, fetchedPlaces) = await (
-      needsSymbols
-          ? fetchStateSymbols(state.id).catchError((_) => <SymbolView>[])
-          : Future.value(const <SymbolView>[]),
+    // An empty state symbol list is authoritative, including after a deletion.
+    final (posts, fetchedPlaces) = await (
       needsPosts
           ? _loadGovPostsSafely(stateId: state.id, label: 'state')
           : Future<List<NationalLeader>?>.value(null),
@@ -443,10 +440,6 @@ class CountryProfileRepository {
           ? fetchStatePlaces(state.id).catchError((_) => <PlaceView>[])
           : Future.value(const <PlaceView>[]),
     ).wait;
-
-    if (fetchedSymbols.isNotEmpty) {
-      state = state.copyWith(symbols: fetchedSymbols);
-    }
 
     if (posts != null) {
       final embeddedIds = state.leaders.map((leader) => leader.postId).whereType<int>().toSet();
@@ -467,21 +460,6 @@ class CountryProfileRepository {
     }
 
     return state;
-  }
-
-  /// [STATE SYMBOLS] `GET /api/v1/civic/symbols?ownerType=STATE&ownerId={id}`
-  Future<List<SymbolView>> fetchStateSymbols(int stateId) async {
-    try {
-      final response = await _dio.get(
-        '$api/api/v1/civic/symbols',
-        queryParameters: {
-          'ownerType': 'STATE',
-          'ownerId': stateId,
-        },
-      );
-      return _parseSymbolsResponse(response.data);
-    } catch (_) {}
-    return [];
   }
 
   /// [STATE PLACES] `GET /api/v1/civic/places?category=STATE&ownerId={id}`

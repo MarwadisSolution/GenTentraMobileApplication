@@ -1,39 +1,67 @@
 import 'package:flutter/material.dart';
-import '../../../Reusable Functions/reusable_functions.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../../Reusable Functions/reusable_functions.dart' show api;
 import '../../../Reusable Functions/rich_text_editor.dart';
 import '../Country_model.dart';
 import '../Country_reusable_functions.dart';
+import '../StateProfile/state_model.dart';
 
 /// Uses the description, label, and media of each symbol independently.
 class CountryFlagPage extends StatelessWidget {
-  final CountryModel country;
+  final List<SymbolView> symbols;
   final String? symbolInfo;
+  final bool _isState;
 
-  const CountryFlagPage({super.key, required this.country, this.symbolInfo});
+  CountryFlagPage({super.key, required CountryModel country})
+    : symbols = country.symbols,
+      symbolInfo = null,
+      _isState = false;
+
+  CountryFlagPage.forState({super.key, required StateModel state})
+    : symbols = state.symbols,
+      symbolInfo = state.symbolInfo,
+      _isState = true;
+
+  String? _richText(String? value) {
+    return civicText(RichTextValue.decode(value).text) == null ? null : value;
+  }
+
+  String? _imageUrl(String value) {
+    final path = civicText(value);
+    if (path == null) return null;
+    final uri = Uri.tryParse(path);
+    if (uri == null || uri.path.isEmpty || uri.path == '/') return null;
+    if (uri.hasScheme) {
+      if (!uri.isScheme('http') && !uri.isScheme('https')) return null;
+      return uri.host.isEmpty ? null : uri.toString();
+    }
+    if (uri.hasAuthority || (!path.contains('/') && !uri.path.contains('.'))) {
+      return null;
+    }
+    return Uri.parse(api).resolveUri(uri).toString();
+  }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final intro = civicText(symbolInfo);
-    print("Symbol Info");
-    print(symbolInfo);
-    final symbols = <Widget>[];
-    for (final symbol in country.symbols) {
+    final intro = _richText(symbolInfo);
+    final sections = <Widget>[];
+    for (final symbol in symbols) {
       final kind = symbol.kind?.trim().toUpperCase().replaceAll(' ', '_');
-      final label = civicText(symbol.label);
-      final description = civicText(symbol.description);
-      final url = symbol.urls.map(civicText).whereType<String>().firstOrNull;
-      // Never assign a symbol by its position in the response.
       final isFlag =
-          kind == 'FLAG' || kind == 'NATIONAL_FLAG' || kind == 'STATE_FLAG';
+          kind == 'FLAG' || kind == (_isState ? 'STATE_FLAG' : 'NATIONAL_FLAG');
       final isEmblem =
           kind == 'EMBLEM' ||
-          kind == 'NATIONAL_EMBLEM' ||
-          kind == 'STATE_EMBLEM';
+          kind == (_isState ? 'STATE_EMBLEM' : 'NATIONAL_EMBLEM');
       if (!isFlag && !isEmblem) continue;
-      if (label == null && description == null && url == null) continue;
 
-      symbols.add(
+      final label = civicText(symbol.label);
+      final description = _richText(symbol.description);
+      final urls = symbol.urls.map(_imageUrl).whereType<String>().toList();
+      if (label == null && description == null && urls.isEmpty) continue;
+
+      sections.add(
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: size.height * 0.014,
@@ -44,7 +72,8 @@ class CountryFlagPage extends StatelessWidget {
                 value: description,
                 readOnly: true,
               ),
-            if (url != null) Center(child: _symbolImage(url, isFlag, size)),
+            for (final url in urls)
+              Center(child: _symbolImage(url, isFlag, size)),
             if (label != null)
               Text(
                 label,
@@ -60,7 +89,7 @@ class CountryFlagPage extends StatelessWidget {
         ),
       );
     }
-    if (intro == null && symbols.isEmpty) return const SizedBox.shrink();
+    if (intro == null && sections.isEmpty) return const SizedBox.shrink();
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -77,7 +106,7 @@ class CountryFlagPage extends StatelessWidget {
               value: intro,
               readOnly: true,
             ),
-          ...symbols,
+          ...sections,
         ],
       ),
     );
@@ -86,32 +115,43 @@ class CountryFlagPage extends StatelessWidget {
   Widget _symbolImage(String url, bool isFlag, Size size) {
     final width = size.width * (180.0 / 375.0);
     final height = isFlag ? width : width * (193.0 / 180.0);
-    final uri = Uri.tryParse(url);
-    if (uri == null) return const SizedBox.shrink();
-    final fullUrl = Uri.parse(api).resolveUri(uri).toString();
-    final image = buildImageWidget(
-      fullUrl,
+    if (Uri.parse(url).path.toLowerCase().endsWith('.svg')) {
+      return SvgPicture.network(
+        url,
+        key: ValueKey(url),
+        width: width,
+        height: height,
+        fit: BoxFit.contain,
+        placeholderBuilder: (_) => const SizedBox.shrink(),
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    }
+    return Image.network(
+      url,
+      key: ValueKey(url),
       width: width,
       height: height,
       fit: BoxFit.contain,
-    );
-    if (!isFlag) return image;
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(width * (8.0 / 180.0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: width * (8.0 / 180.0),
-            offset: Offset(0, size.height * 0.002),
+      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      frameBuilder: (_, image, frame, _) {
+        if (frame == null) return const SizedBox.shrink();
+        if (!isFlag) return image;
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(width * (8.0 / 180.0)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: width * (8.0 / 180.0),
+                offset: Offset(0, size.height * 0.002),
+              ),
+            ],
           ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: image,
+          clipBehavior: Clip.antiAlias,
+          child: image,
+        );
+      },
     );
   }
 }

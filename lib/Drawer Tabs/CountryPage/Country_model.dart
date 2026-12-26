@@ -318,6 +318,21 @@ class SymbolView {
   }
 
   factory SymbolView.fromJson(Map<String, dynamic> json) {
+    return SymbolView(
+      id: _parseInt(json['id']) ?? 0,
+      ownerType: civicText(json['ownerType']),
+      ownerId: _parseInt(json['ownerId']),
+      kind: civicText(json['kind']),
+      urls: civicMediaUrls(json['urls']),
+      label: civicText(json['label']),
+      description: civicText(json['description']),
+      isDefault: _parseBool(json['isDefault']),
+      downloadable: _parseBool(json['downloadable']),
+    );
+  }
+
+  // Legacy country responses use additional field names. State profiles do not.
+  factory SymbolView.fromCountryJson(Map<String, dynamic> json) {
     final kind = civicText(json['kind'] ?? json['type'] ?? json['category']);
     final rawUrls = json['urls'] ??
         json['images'] ??
@@ -336,20 +351,14 @@ class SymbolView {
         json['title'] ??
         json['symbolName'];
 
-    return SymbolView(
-      id: _parseInt(json['id']) ?? 0,
-      ownerType: json['ownerType']?.toString(),
-      ownerId: _parseInt(json['ownerId']),
-      kind: kind,
-      urls: civicMediaUrls(rawUrls),
-      label: civicText(rawLabel),
-      description: civicText(rawDesc),
-      isDefault: _parseBool(json['isDefault'], defaultValue: false),
-      downloadable: _parseBool(
-        json['downloadable'] ?? json['downloadEnabled'],
-        defaultValue: false,
-      ),
-    );
+    return SymbolView.fromJson({
+      ...json,
+      'kind': kind,
+      'urls': rawUrls,
+      'label': rawLabel,
+      'description': rawDesc,
+      'downloadable': json['downloadable'] ?? json['downloadEnabled'],
+    });
   }
 }
 
@@ -468,7 +477,7 @@ class CountryModel {
       symbolsList = rawSymbols
           .whereType<Map>()
           .map(
-            (e) => SymbolView.fromJson(Map<String, dynamic>.from(e)),
+            (e) => SymbolView.fromCountryJson(Map<String, dynamic>.from(e)),
       )
           .toList();
     } else if (rawSymbols != null && rawSymbols is Map) {
@@ -480,7 +489,7 @@ class CountryModel {
       if (items is List) {
         symbolsList = items
             .whereType<Map>()
-            .map((e) => SymbolView.fromJson(Map<String, dynamic>.from(e)))
+            .map((e) => SymbolView.fromCountryJson(Map<String, dynamic>.from(e)))
             .toList();
       }
     }
