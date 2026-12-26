@@ -52,7 +52,7 @@ class EventApis{
     required String fromWhichPage,
   }) async {
     print("========== postTheEvent() HIT ==========");
-print(event.tags);
+print(event.tags?.first.name);
     try {
       final FormData formData = FormData();
 
@@ -64,11 +64,6 @@ print(event.tags);
         eventJson.remove("authorPartyId");
       }
 
-
-      print("========== EVENT JSON ==========");
-      print(jsonEncode(eventJson));
-      print("bgImage flag: ${eventJson["bgImage"]}");
-      print("================================");
 
       formData.fields.add(
         MapEntry(
@@ -107,23 +102,17 @@ print(event.tags);
           ),
         );
       }
-      print(formData);
       final response = await _dio.post(
         "$api/api/v1/events",
         data: formData,
       );
-
-
+print("here");
+      print(event.tags?.first.name);
       return EventModel.fromJson(
         response.data["data"],
       );
 
     } on DioException catch (e) {
-      debugPrint("========== CREATE EVENT API ERROR ==========");
-      debugPrint("Status code: ${e.response?.statusCode}");
-      debugPrint("Request URL: ${e.requestOptions.uri}");
-      debugPrint("Request method: ${e.requestOptions.method}");
-      debugPrint("Response body: ${e.response?.data}");
 
       final responseData = e.response?.data;
 

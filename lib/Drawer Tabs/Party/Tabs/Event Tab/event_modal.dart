@@ -110,8 +110,8 @@ class EventModel {
           .toList()
           : null,
 
-      tags: json["tags"] != null
-          ? (json["tags"] as List)
+      tags: json["taggedPoliticians"] != null
+          ? (json["taggedPoliticians"] as List)
           .map(
             (e) => Tagged.fromJson(
           e as Map<String, dynamic>,
@@ -178,9 +178,10 @@ class EventModel {
 
       "scheduledAt": scheduledAt?.toUtc().toIso8601String(),
 
-      "tags": tags
-          ?.map((tag) => tag.toJson())
-          .toList(),
+      "taggedPoliticianIds": tags
+          ?.map((tag) => tag.id)
+          .whereType<int>()
+          .toList() ?? [],
     };
   }
 

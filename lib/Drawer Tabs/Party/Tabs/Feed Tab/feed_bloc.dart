@@ -19,20 +19,18 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
   final OfflineFeedRepository offlineRepository;
 
   FeedBloc(this.api, {OfflineFeedRepository? offlineRepository})
-      : offlineRepository = offlineRepository ?? OfflineFeedRepository(),
-        super(FeedState.initial()) {
+    : offlineRepository = offlineRepository ?? OfflineFeedRepository(),
+      super(FeedState.initial()) {
     on<LoadFeedEvent>(_loadFeed);
     on<AddNewFeedEvent>(_addNewFeed);
     on<YearWiseFeedEvent>(_yearWiseFeed);
     on<DeleteFeedEvent>(_deleteFeed);
     on<UpdateFeedEvent>(_updateFeed);
     on<ReportFeedViewEvent>(_reportFeedView);
+    on<LikeFeedEvent>(_likeFeed);
   }
 
-  Future<void> _loadFeed(
-      LoadFeedEvent event,
-      Emitter<FeedState> emit,
-      ) async {
+  Future<void> _loadFeed(LoadFeedEvent event, Emitter<FeedState> emit) async {
     final bool isFirstPage = event.page == 0;
 
     // Don't make duplicate pagination requests
@@ -41,35 +39,29 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         return;
       }
 
-      emit(
-        state.copyWith(
-          isLoadingMore: true,
-          isError: false,
-        ),
-      );
+      emit(state.copyWith(isLoadingMore: true, isError: false));
     } else {
-      emit(
-        state.copyWith(
-          isLoading: true,
-          isError: false,
-        ),
-      );
+      emit(state.copyWith(isLoading: true, isError: false));
     }
 
     try {
-      final newFeeds = event.fromWhichPage=="Party"?await api.getFeeds(
-        partyId: event.partyId,
-        page: event.page,
-        size: event.size,
-        fromWhichPage: "Party",
-        politicianId: 0,///-----------Not used so only kept 0
-      ):await api.getFeeds(
-          partyId: event.partyId,
-          page: event.page,
-          size: event.size,
-          fromWhichPage: "Politician",
-        politicianId: event.politicianId,
-      );
+      final newFeeds = event.fromWhichPage == "Party"
+          ? await api.getFeeds(
+              partyId: event.partyId,
+              page: event.page,
+              size: event.size,
+              fromWhichPage: "Party",
+              politicianId: 0,
+
+              ///-----------Not used so only kept 0
+            )
+          : await api.getFeeds(
+              partyId: event.partyId,
+              page: event.page,
+              size: event.size,
+              fromWhichPage: "Politician",
+              politicianId: event.politicianId,
+            );
       // If less than 20 came back, there is no next page.
       final bool hasMore = newFeeds.length == event.size;
 
@@ -91,11 +83,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
             isLoadingMore: false,
             isError: false,
 
-
-            feeds: [
-              ...state.feeds,
-              ...newFeeds,
-            ],
+            feeds: [...state.feeds, ...newFeeds],
 
             currentPage: event.page,
             hasMore: hasMore,
@@ -114,8 +102,10 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     }
   }
 
-  Future<void> _addNewFeed(AddNewFeedEvent event,
-      Emitter<FeedState> emit,) async {
+  Future<void> _addNewFeed(
+    AddNewFeedEvent event,
+    Emitter<FeedState> emit,
+  ) async {
     emit(
       state.copyWith(
         isPosting: true,
@@ -133,22 +123,23 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       ///---------Internet Checking
       final connectivity = await Connectivity().checkConnectivity();
       if (!connectivity.hasConnectivity) {
-        debugPrint(
-          "NO INTERNET -> SAVING FEED TO Sqllit",);
-        await offlineRepository.savePost(feed: event.feed,
-            mediaFiles: event.mediaFiles
+        debugPrint("NO INTERNET -> SAVING FEED TO Sqllit");
+        await offlineRepository.savePost(
+          feed: event.feed,
+          mediaFiles: event.mediaFiles,
         );
-        emit(state.copyWith(
-          isPosting: false,
-          isError: false,
-          isPostSuccess: true,
-          isOfflineQueued: true,
-          errorMessage: '',
-         // lastFetchedAt: DateTime.now(),
-        )
+        emit(
+          state.copyWith(
+            isPosting: false,
+            isError: false,
+            isPostSuccess: true,
+            isOfflineQueued: true,
+            errorMessage: '',
+            // lastFetchedAt: DateTime.now(),
+          ),
         );
 
-        debugPrint("FEED SAVED OFFLINE SUCCESSFULLY",);
+        debugPrint("FEED SAVED OFFLINE SUCCESSFULLY");
         return;
       }
 
@@ -157,10 +148,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       try {
         // STEP 1: Publish the feed.
         // Only errors from this API should trigger offline saving.
-        await api.postTheFeed(
-          feed: event.feed,
-          mediaFiles: event.mediaFiles,
-        );
+        await api.postTheFeed(feed: event.feed, mediaFiles: event.mediaFiles);
 
         debugPrint("POST API SUCCESS");
         debugPrint("Page: ${event.fromWhichPage}");
@@ -174,19 +162,19 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         try {
           refreshedFeeds = event.fromWhichPage == "Party"
               ? await api.getFeeds(
-            partyId: event.partyId,
-            page: 0,
-            size: 20,
-            fromWhichPage: "Party",
-            politicianId: 0,
-          )
+                  partyId: event.partyId,
+                  page: 0,
+                  size: 20,
+                  fromWhichPage: "Party",
+                  politicianId: 0,
+                )
               : await api.getFeeds(
-            partyId: event.partyId,
-            page: 0,
-            size: 20,
-            fromWhichPage: "Politician",
-            politicianId: event.politicianId,
-          );
+                  partyId: event.partyId,
+                  page: 0,
+                  size: 20,
+                  fromWhichPage: "Politician",
+                  politicianId: event.politicianId,
+                );
 
           debugPrint("FEED LIST REFRESH SUCCESS");
         } catch (refreshError, refreshStackTrace) {
@@ -253,9 +241,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         // A genuine publishing error goes to the outer catch.
         rethrow;
       }
-
-    }
-    catch (e, stackTrace) {
+    } catch (e, stackTrace) {
       debugPrint("PUBLISH ERROR: $e");
       debugPrint("$stackTrace");
 
@@ -269,7 +255,6 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         ),
       );
     }
-
   }
 
   void _yearWiseFeed(YearWiseFeedEvent event, Emitter<FeedState> emit) {
@@ -286,19 +271,23 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       final message = await api.deletePost(event.id);
 
       debugPrint("Delete response: $message");
-      final feed = event.fromWhichPage=="Party"?await api.getFeeds(
-        partyId: event.partyId,
-        page: 0,
-        size: 20,
-        fromWhichPage: "Party",
-          politicianId: 0,///------------Not used in party so kept 0
-      ):await api.getFeeds(
-        partyId: event.partyId,
-        page: 0,
-        size: 20,
-        fromWhichPage: "Politician",
-        politicianId: event.politicianId,
-      );
+      final feed = event.fromWhichPage == "Party"
+          ? await api.getFeeds(
+              partyId: event.partyId,
+              page: 0,
+              size: 20,
+              fromWhichPage: "Party",
+              politicianId: 0,
+
+              ///------------Not used in party so kept 0
+            )
+          : await api.getFeeds(
+              partyId: event.partyId,
+              page: 0,
+              size: 20,
+              fromWhichPage: "Politician",
+              politicianId: event.politicianId,
+            );
       emit(
         state.copyWith(
           isLoading: false,
@@ -325,9 +314,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
   }
 
   Future<void> _updateFeed(
-      UpdateFeedEvent event,
-      Emitter<FeedState> emit,
-      ) async {
+    UpdateFeedEvent event,
+    Emitter<FeedState> emit,
+  ) async {
     emit(
       state.copyWith(
         isPosting: true,
@@ -343,9 +332,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       debugPrint("======================================");
 
       FeedModel updatedFeed = event.feed;
-// =========================================================
-// 1. UPLOAD NEW MEDIA
-// =========================================================
+      // =========================================================
+      // 1. UPLOAD NEW MEDIA
+      // =========================================================
 
       final List<FeedMedia> newlyUploadedMedia = [];
 
@@ -366,47 +355,35 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
           final uploadedUrl = uploaded.first;
 
           newlyUploadedMedia.add(
-            FeedMedia(
-              id: null,
-              url: uploadedUrl,
-              mediaType: mediaType,
-            ),
+            FeedMedia(id: null, url: uploadedUrl, mediaType: mediaType),
           );
 
-          debugPrint(
-            "Uploaded successfully: $uploadedUrl | type=$mediaType",
-          );
+          debugPrint("Uploaded successfully: $uploadedUrl | type=$mediaType");
         }
       }
-// =========================================================
-// 2. ADD UPLOADED MEDIA TO FEED
-// =========================================================
+      // =========================================================
+      // 2. ADD UPLOADED MEDIA TO FEED
+      // =========================================================
 
       final List<FeedMedia> currentMedia = List<FeedMedia>.from(
         updatedFeed.media ?? <FeedMedia>[],
       );
 
-// Remove media that user deleted
+      // Remove media that user deleted
       currentMedia.removeWhere(
-            (media) =>
-        media.id != null &&
-            event.deletedMediaIds.contains(media.id),
+        (media) => media.id != null && event.deletedMediaIds.contains(media.id),
       );
 
-// Add newly uploaded media
+      // Add newly uploaded media
       // Add newly uploaded media
       currentMedia.addAll(newlyUploadedMedia);
 
-      updatedFeed = updatedFeed.copyWith(
-        media: currentMedia,
-      );
+      updatedFeed = updatedFeed.copyWith(media: currentMedia);
 
       debugPrint("MEDIA AFTER DELETE + ADD:");
 
       for (final media in currentMedia) {
-        debugPrint(
-          "id=${media.id}, url=${media.url}, type=${media.mediaType}",
-        );
+        debugPrint("id=${media.id}, url=${media.url}, type=${media.mediaType}");
       }
 
       // =========================================================
@@ -414,9 +391,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       // =========================================================
 
       debugPrint("Final feed before PATCH:");
-      debugPrint(
-        jsonEncode(updatedFeed.toJson()),
-      );
+      debugPrint(jsonEncode(updatedFeed.toJson()));
 
       final result = await api.updateThePost(
         feed: updatedFeed,
@@ -427,13 +402,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       // 4. UPDATE LOCAL BLOC STATE
       // =========================================================
 
-      final updatedFeeds = List<FeedModel>.from(
-        state.feeds,
-      );
+      final updatedFeeds = List<FeedModel>.from(state.feeds);
 
-      final index = updatedFeeds.indexWhere(
-            (feed) => feed.id == result.id,
-      );
+      final index = updatedFeeds.indexWhere((feed) => feed.id == result.id);
 
       if (index != -1) {
         updatedFeeds[index] = result;
@@ -469,9 +440,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
   }
 
   Future<void> _reportFeedView(
-      ReportFeedViewEvent event,
-      Emitter<FeedState> emit,
-      ) async {
+    ReportFeedViewEvent event,
+    Emitter<FeedState> emit,
+  ) async {
     final postId = event.postId;
 
     // Already successfully viewed in this FeedBloc session.
@@ -481,7 +452,6 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
 
     // Request for this post is already in progress.
     if (state.reportingViewIds.contains(postId)) {
-
       return;
     }
 
@@ -489,37 +459,21 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     // Mark request as in progress
     // ----------------------------------------------------------
 
-    final reportingIds = Set<int>.from(
-      state.reportingViewIds,
-    )..add(postId);
+    final reportingIds = Set<int>.from(state.reportingViewIds)..add(postId);
 
-    emit(
-      state.copyWith(
-        reportingViewIds: reportingIds,
-      ),
-    );
+    emit(state.copyWith(reportingViewIds: reportingIds));
 
     try {
-
-      final success = await api.reportFeedViews(
-        [postId],
-      );
+      final success = await api.reportFeedViews([postId]);
 
       // Remove from "currently reporting"
-      final updatedReportingIds = Set<int>.from(
-        state.reportingViewIds,
-      )..remove(postId);
+      final updatedReportingIds = Set<int>.from(state.reportingViewIds)
+        ..remove(postId);
 
       if (!success) {
-        emit(
-          state.copyWith(
-            reportingViewIds: updatedReportingIds,
-          ),
-        );
+        emit(state.copyWith(reportingViewIds: updatedReportingIds));
 
-        debugPrint(
-          "VIEW NOT REPORTED: $postId",
-        );
+        debugPrint("VIEW NOT REPORTED: $postId");
 
         return;
       }
@@ -528,9 +482,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       // API SUCCESS
       // ----------------------------------------------------------
 
-      final viewedIds = Set<int>.from(
-        state.viewedPostIds,
-      )..add(postId);
+      final viewedIds = Set<int>.from(state.viewedPostIds)..add(postId);
 
       emit(
         state.copyWith(
@@ -539,37 +491,69 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         ),
       );
 
-      debugPrint(
-        "VIEW REPORTED SUCCESSFULLY: $postId",
-      );
+      debugPrint("VIEW REPORTED SUCCESSFULLY: $postId");
 
       // IMPORTANT:
       // Do NOT increment feed.viewCount here.
       //
       // Backend is the source of truth for the actual count.
     } catch (e, stackTrace) {
-      debugPrint(
-        "REPORT VIEW ERROR: $e",
-      );
+      debugPrint("REPORT VIEW ERROR: $e");
 
-      debugPrint(
-        "$stackTrace",
-      );
+      debugPrint("$stackTrace");
 
       // Remove from reporting so it can be retried later.
-      final updatedReportingIds = Set<int>.from(
-        state.reportingViewIds,
-      )..remove(postId);
+      final updatedReportingIds = Set<int>.from(state.reportingViewIds)
+        ..remove(postId);
 
-      emit(
-        state.copyWith(
-          reportingViewIds: updatedReportingIds,
-        ),
-      );
+      emit(state.copyWith(reportingViewIds: updatedReportingIds));
     }
   }
 
+  Future<void> _likeFeed(LikeFeedEvent event, Emitter<FeedState> emit) async {
+    final postId = event.postId;
+    final index = state.feeds.indexWhere((feed) => feed.id == postId);
+    if (index == -1) return;
+    if (state.likingPostIds.contains(postId)) return;
+    final originalFeed = state.feeds[index];
+    final previousReacted = originalFeed.reacted ?? false;
+    final previousLikeCount = originalFeed.likeCount ?? 0;
+    final newReacted = !previousReacted;
+    final updatedFeeds = List<FeedModel>.from(state.feeds);
+    updatedFeeds[index] = originalFeed.copyWith(
+      reacted: newReacted,
+      likeCount: newReacted
+          ? previousLikeCount + 1
+          : (previousLikeCount > 0 ? previousLikeCount - 1 : 0),
+    );
+    final updatedLikingIds = Set<int>.from(state.likingPostIds)..add(postId);
+
+    ///-----------Updating Ui
+    emit(state.copyWith(feeds: updatedFeeds, likingPostIds: updatedLikingIds));
+    try {
+      final success = await api.likeThePost(postId);
+      final currentLikingIds = Set<int>.from(state.likingPostIds)
+        ..remove(postId);
+      emit(state.copyWith(likingPostIds: currentLikingIds));
+    } catch (e) {
+      final currentFeeds = List<FeedModel>.from(state.feeds);
+      final currentIndex = currentFeeds.indexWhere((feed) => feed.id == postId);
+      if (currentIndex != -1) {
+        currentFeeds[currentIndex] ==
+            currentFeeds[currentIndex].copyWith(
+              reacted: previousReacted,
+              likeCount: previousLikeCount,
+            );
+      }
+      final currentLikingIds = Set<int>.from(state.likingPostIds)
+        ..remove(postId);
+      emit(
+        state.copyWith(feeds: currentFeeds, likingPostIds: currentLikingIds),
+      );
+    }
+  }
 }
+
 bool isNetworkError(Object error) {
   /*
    * Direct socket error
@@ -590,7 +574,7 @@ bool isNetworkError(Object error) {
         return true;
 
       case DioExceptionType.badResponse:
-      /*
+        /*
          * Server responded.
          *
          * Therefore this is NOT an offline error.
@@ -614,7 +598,6 @@ bool isNetworkError(Object error) {
 
   return false;
 }
-
 
 String _getMediaTypeFromFile(File file) {
   final path = file.path.toLowerCase();

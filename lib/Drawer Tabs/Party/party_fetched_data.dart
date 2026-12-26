@@ -676,7 +676,7 @@ class _PartyFetchedDataState extends State<PartyFetchedData>
                                         .of(context)
                                         .size
                                         .width *
-                                        0.18,
+                                        0.17,
                                     decoration: BoxDecoration(
                                       gradient: GradientColors.primaryGradient,
                                       shape: BoxShape.circle,

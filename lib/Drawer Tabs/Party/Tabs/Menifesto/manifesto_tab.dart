@@ -117,13 +117,8 @@ class _ManifestoTabState extends State<ManifestoTab> {
         .size
         .height;
     return BlocConsumer<ManifestoBloc, ManifestoState>(
-      // ========================================================
-      // LISTENER
-      // ========================================================
       listener: (context, state) {
-        // ------------------------------------------------------
-        // UPLOAD SUCCESS
-        // ------------------------------------------------------
+
 
         if (state.postStatus == ManifestoActionStatus.success) {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -300,21 +295,6 @@ class _ManifestoTabState extends State<ManifestoTab> {
         }
 
         // ------------------------------------------------------
-        // EMPTY
-        // ------------------------------------------------------
-
-        // if (state.manifestos.isEmpty) {
-        //   return const Center(
-        //     child: Padding(
-        //       padding: EdgeInsets.all(30),
-        //       child: Text(
-        //         "No manifesto found",
-        //       ),
-        //     ),
-        //   );
-        // }
-
-        // ------------------------------------------------------
         // MANIFESTO LIST
         // ------------------------------------------------------
         final years = _availableYears(state.manifestos);
@@ -332,7 +312,7 @@ class _ManifestoTabState extends State<ManifestoTab> {
               .surface,
           child: Column(
             children: [
-              SizedBox(height: h * 0.01),
+              SizedBox(height: h*0.022),
               SizedBox(
                 height: w * 0.1,
                 child: ListView(
@@ -367,8 +347,8 @@ class _ManifestoTabState extends State<ManifestoTab> {
 
                   physics: const NeverScrollableScrollPhysics(),
 
-                  padding: EdgeInsets.only(
-                      top: h * 0.013, right: w * 0.013, left: w * 0.013),
+                  padding: EdgeInsets.symmetric(
+                      vertical: h*0.02),
                   itemCount:
                   filteredManifestos.length +
                       (state.isLoadingMore && _selectedYear == null ? 1 : 0),

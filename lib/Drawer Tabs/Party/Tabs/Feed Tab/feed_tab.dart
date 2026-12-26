@@ -74,6 +74,7 @@ class _FeedTabState extends State<FeedTab> {
   ///-------------------Politician Checking-------------
   Future<void> checkPolitician() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     isPolitician = prefs.getString("role") == "ROLE_POLITICIAN";
   }
 
@@ -140,6 +141,14 @@ class _FeedTabState extends State<FeedTab> {
   @override
   void dispose() {
     widget.scrollController.removeListener(_onScroll);
+
+    // Cancel all pending feed visibility timers.
+    for (final timer in _viewTimers.values) {
+      timer.cancel();
+    }
+
+    _viewTimers.clear();
+
     super.dispose();
   }
 
@@ -153,7 +162,7 @@ class _FeedTabState extends State<FeedTab> {
 
   void _onFeedVisibilityChanged(int? postId, double visibleFraction) {
     if (postId == null) return;
-
+    if (!mounted) return;
     final feedState = context.read<FeedBloc>().state;
 
     // Already successfully reported.
@@ -623,7 +632,6 @@ class _FeedTabState extends State<FeedTab> {
                                 LikeButton(
                                   key: ValueKey('like_${feed.id}'),
                                   feedId: feed.id,
-                                  reacted: feed.reacted ?? false,
                                 ),
                                 SizedBox(width: w * 0.08),
                                 Padding(
@@ -658,88 +666,89 @@ class _FeedTabState extends State<FeedTab> {
   }
 }
 
-class LikeButton extends StatefulWidget {
-  final int? feedId;
-  final bool reacted;
-
-  const LikeButton({super.key, required this.feedId, required this.reacted});
-
-  @override
-  State<LikeButton> createState() => _LikeButtonState();
-}
-
-class _LikeButtonState extends State<LikeButton> {
-  final FeedApis feedApis = FeedApis();
-  late bool isLiked;
-  bool isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    isLiked = widget.reacted;
-  }
-
-  @override
-  void didUpdateWidget(covariant LikeButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.reacted != widget.reacted) {
-      setState(() {
-        isLiked = widget.reacted;
-      });
-    }
-  }
-
-  Future<void> likePost() async {
-    if (widget.feedId == null || isLoading) return;
-
-    final previousLikedState = isLiked;
-
-    setState(() {
-      isLoading = true;
-      isLiked = !previousLikedState;
-    });
-
-    try {
-      final success = await feedApis.likeThePost(widget.feedId!);
-
-      if (!mounted) return;
-
-      if (!success) {
-        setState(() {
-          isLiked = previousLikedState;
-          isLoading = false;
-        });
-        return;
-      }
-
-      setState(() {
-        isLoading = false;
-      });
-    } catch (e) {
-      debugPrint("Error liking/unliking post: $e");
-
-      if (!mounted) return;
-
-      setState(() {
-        isLiked = previousLikedState;
-        isLoading = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: likePost,
-      child: Center(
-        child: Icon(
-          Icons.thumb_up,
-          size: MediaQuery.of(context).size.height * 0.028,
-          color: isLiked
-              ? Color(0xFFFE3A31)
-              : ColorScheme.of(context).onSurface.withValues(alpha: 0.22),
-        ),
-      ),
-    );
-  }
-}
+//
+// class LikeButton extends StatefulWidget {
+//   final int? feedId;
+//   final bool reacted;
+//
+//   const LikeButton({super.key, required this.feedId, required this.reacted});
+//
+//   @override
+//   State<LikeButton> createState() => _LikeButtonState();
+// }
+//
+// class _LikeButtonState extends State<LikeButton> {
+//   final FeedApis feedApis = FeedApis();
+//   late bool isLiked;
+//   bool isLoading = false;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     isLiked = widget.reacted;
+//   }
+//
+//   @override
+//   void didUpdateWidget(covariant LikeButton oldWidget) {
+//     super.didUpdateWidget(oldWidget);
+//     if (oldWidget.reacted != widget.reacted) {
+//       setState(() {
+//         isLiked = widget.reacted;
+//       });
+//     }
+//   }
+//
+//   Future<void> likePost() async {
+//     if (widget.feedId == null || isLoading) return;
+//
+//     final previousLikedState = isLiked;
+//
+//     setState(() {
+//       isLoading = true;
+//       isLiked = !previousLikedState;
+//     });
+//
+//     try {
+//       final success = await feedApis.likeThePost(widget.feedId!);
+//
+//       if (!mounted) return;
+//
+//       if (!success) {
+//         setState(() {
+//           isLiked = previousLikedState;
+//           isLoading = false;
+//         });
+//         return;
+//       }
+//
+//       setState(() {
+//         isLoading = false;
+//       });
+//     } catch (e) {
+//       debugPrint("Error liking/unliking post: $e");
+//
+//       if (!mounted) return;
+//
+//       setState(() {
+//         isLiked = previousLikedState;
+//         isLoading = false;
+//       });
+//     }
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return InkWell(
+//       onTap: likePost,
+//       child: Center(
+//         child: Icon(
+//           Icons.thumb_up,
+//           size: MediaQuery.of(context).size.height * 0.028,
+//           color: isLiked
+//               ? Color(0xFFFE3A31)
+//               : ColorScheme.of(context).onSurface.withValues(alpha: 0.22),
+//         ),
+//       ),
+//     );
+//   }
+// }

@@ -16,6 +16,7 @@ class FeedState extends Equatable{
   final Set<int> viewedPostIds;
   final Set<int> reportingViewIds;
   final DateTime? lastFetchedAt;
+  final Set<int> likingPostIds;
   const FeedState({
     this.isLoading=false,
     this.isError=false,
@@ -31,6 +32,7 @@ class FeedState extends Equatable{
     this.viewedPostIds = const {},
     this.reportingViewIds = const {},
     this.lastFetchedAt,
+    this.likingPostIds = const {},
 });
   FeedState copyWith({
     bool? isLoading,
@@ -49,6 +51,7 @@ class FeedState extends Equatable{
     Set<int>? viewedPostIds,
     Set<int>? reportingViewIds,
     DateTime? lastFetchedAt,
+    Set<int>? likingPostIds,
 }){
     return FeedState(
       isLoading: isLoading??this.isLoading,
@@ -65,6 +68,7 @@ class FeedState extends Equatable{
       viewedPostIds: viewedPostIds ?? this.viewedPostIds,
       reportingViewIds: reportingViewIds ?? this.reportingViewIds,
       lastFetchedAt: lastFetchedAt ?? this.lastFetchedAt,
+      likingPostIds: likingPostIds ?? this.likingPostIds,
     );
   }
   factory FeedState.initial()=> FeedState();
@@ -85,5 +89,6 @@ class FeedState extends Equatable{
         viewedPostIds,
         reportingViewIds,
         lastFetchedAt,
+        likingPostIds,
       ];
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Feed%20Tab/feed_event.dart';
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/Tabs/Feed%20Tab/feed_state.dart';
 
 import '../Event Tab/event_modal.dart';
+import 'feed_bloc.dart';
 
 String getTimeAgo(DateTime? timestamp) {
   if (timestamp == null) return "";
@@ -37,6 +41,7 @@ String getTimeAgo(DateTime? timestamp) {
   final years = difference.inDays ~/ 365;
   return "$years ${years == 1 ? 'year' : 'years'}";
 }
+
 class ShowingTaggedPersons extends StatelessWidget {
   final List<Tagged>? tagged;
 
@@ -45,10 +50,8 @@ class ShowingTaggedPersons extends StatelessWidget {
     this.tagged,
   });
 
-  void _showAllTaggedPersons(
-      BuildContext context,
-      List<Tagged> tagged,
-      ) {
+  void _showAllTaggedPersons(BuildContext context,
+      List<Tagged> tagged,) {
     showModalBottomSheet(
       context: context,
       builder: (context) {
@@ -69,8 +72,14 @@ class ShowingTaggedPersons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = MediaQuery.of(context).size.height;
-    final w = MediaQuery.of(context).size.width;
+    final h = MediaQuery
+        .of(context)
+        .size
+        .height;
+    final w = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     if (tagged == null || tagged!.isEmpty) {
       return const SizedBox.shrink();
@@ -144,6 +153,59 @@ class ShowingTaggedPersons extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+///-------------------------------Like Button
+class LikeButton extends StatelessWidget {
+  final int? feedId;
+
+  const LikeButton({super.key, required this.feedId});
+
+  @override
+  Widget build(BuildContext context) {
+    if (feedId == null) return _buildLikeIcon(context, false);
+    return BlocBuilder<FeedBloc, FeedState>(
+        buildWhen: (previous, current) {
+          final previousFeed = previous.feeds
+              .where((feed) => feed.id == feedId)
+              .firstOrNull;
+          final currentFeed = current.feeds
+              .where((feed) => feed.id == feedId)
+              .firstOrNull;
+          return previousFeed?.reacted != currentFeed?.reacted ||
+              previousFeed?.likeCount != currentFeed?.likeCount ||
+              previous.likingPostIds.contains(feedId) !=
+                  current.likingPostIds.contains(feedId);
+        },
+        builder: (context, state) {
+          final feed = state.feeds
+              .where((feed) => feed.id == feedId)
+              .firstOrNull;
+          final isLiked = feed?.reacted ?? false;
+          final isLiking = state.likingPostIds.contains(feedId);
+          return InkWell(
+            onTap: feed == null || isLiking ? null : () {
+              context.read<FeedBloc>().add(LikeFeedEvent(postId: feedId!),
+              );
+            },
+            child:  Center(
+              child: _buildLikeIcon(context, isLiked),
+            ),
+          );
+        }
+    );
+  }
+  Widget _buildLikeIcon(BuildContext context, bool isLiked) {
+    return Icon(
+      Icons.thumb_up,
+      size: MediaQuery.of(context).size.height * 0.028,
+      color: isLiked
+          ? const Color(0xFFFE3A31)
+          : ColorScheme.of(context)
+          .onSurface
+          .withValues(alpha: 0.22),
     );
   }
 }

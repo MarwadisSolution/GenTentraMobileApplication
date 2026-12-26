@@ -138,7 +138,7 @@ class DevelopmentBloc
     ));
 
     try {
-      final years = await developmentApis.getYears();
+      final years = await developmentApis.getYears(event.fromWhichPage, event.id);
 
       emit(state.copyWith(
         availableYears: years,

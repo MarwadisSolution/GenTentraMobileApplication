@@ -219,9 +219,6 @@ class _EventTabState extends State<EventTab> {
               ),
             ),
           );
-
-          // Consume the message so it cannot appear again
-          // when another state change happens.
           context.read<EventsBloc>().add(ClearJoinMessageEvent());
         }
 
@@ -249,9 +246,6 @@ class _EventTabState extends State<EventTab> {
               content: Text("Event deleted successfully"),
             ),
           );
-
-          // Consume delete success message so it cannot appear again
-          // when another BLoC state change happens.
           context.read<EventsBloc>().add(ClearDeleteMessageEvent());
         }
 
@@ -327,9 +321,9 @@ class _EventTabState extends State<EventTab> {
 
           child: Column(
             children: [
-              SizedBox(height: h * 0.01),
+              SizedBox(height: h * 0.022),
               buildEventTabs(context, state),
-              SizedBox(height: h * 0.01),
+              SizedBox(height: h * 0.02),
               filteredEvents.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.symmetric(

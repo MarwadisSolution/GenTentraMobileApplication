@@ -65,7 +65,13 @@ class _DevelopmentTabState extends State<DevelopmentTab> {
 
   Future<void> checkPolitician() async {
     final prefs = await SharedPreferences.getInstance();
-    isPolitician = prefs.getString("role") == "ROLE_POLITICIAN";
+    if (!mounted) return;
+    setState(() {
+      isPolitician = prefs.getString("role") == "ROLE_POLITICIAN";
+    });
+
+
+
   }
 
   Future<void> isAdminChecking() async {
@@ -115,7 +121,7 @@ class _DevelopmentTabState extends State<DevelopmentTab> {
     isAdminChecking();
     checkPolitician();
     context.read<DevelopmentBloc>().add(
-      const LoadDevelopmentYearsEvent(),
+       LoadDevelopmentYearsEvent(fromWhichPage: widget.fromWhichPage, id:widget.id ),
     );
     if(widget.isVisible){
       WidgetsBinding.instance.addPostFrameCallback((_){
@@ -222,7 +228,7 @@ void _cancelViewTimer(int postId){
   Widget build(BuildContext context) {
     final w = MediaQuery.of(context).size.width;
     final h = MediaQuery.of(context).size.height;
-
+print("Which pge:- ${widget.fromWhichPage}");
     return BlocConsumer<DevelopmentBloc, DevelopmentState>(
       listener: (context, state) {
         if (state.isError) {
@@ -272,7 +278,7 @@ void _cancelViewTimer(int postId){
         }
         return Column(
           children: [
-            SizedBox(height: h*0.01,),
+            SizedBox(height: h*0.022,),
             buildDevelopmentYearTabs(context, state),
 
             ListView.builder(
@@ -284,7 +290,7 @@ void _cancelViewTimer(int postId){
                 itemBuilder:(context, index){
                   if(index>=visibleDevelopments.length){
                     return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20),
+                      padding: EdgeInsets.symmetric(vertical: h*0.02),
                       child: Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,

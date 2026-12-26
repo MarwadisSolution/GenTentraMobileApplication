@@ -112,6 +112,13 @@ class ReportFeedViewEvent extends FeedEvent {
   @override
   List<Object?> get props => [postId];
 }
-
+class LikeFeedEvent extends FeedEvent{
+  final int postId;
+  const LikeFeedEvent({
+   required this.postId,
+});
+  @override
+  List<Object?>get props =>[postId];
+}
 
 

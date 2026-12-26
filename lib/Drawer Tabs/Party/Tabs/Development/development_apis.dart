@@ -144,7 +144,6 @@ class DevelopmentApis {
       },
     );
 
-    print("POLITICIAN RESPONSE: ${response.data["data"]}");
 
     final items = response.data["data"]["items"] as List;
 
@@ -166,12 +165,18 @@ class DevelopmentApis {
   }
   
   ///--------------Get year in which development is done
-  Future<List<String>> getYears() async {
+  Future<List<String>> getYears(String fromWhichPage,  int id) async {
     try {
-      final response = await _dio.get(
-        "$api/api/v1/developments/years",
-      );
-
+      final response;
+      if (fromWhichPage == 'Party') {
+        response = await _dio.get(
+          "$api/api/v1/developments/parties/$id/years",
+        );
+      } else {
+        response = await _dio.get(
+          "$api/api/v1/developments/politicians/$id/years",
+        );
+      }
       if (response.statusCode == 200 ||
           response.statusCode == 201) {
         final List<dynamic> data =

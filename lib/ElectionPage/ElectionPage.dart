@@ -149,7 +149,7 @@ class _ElectionPageState extends State<ElectionPage>
                                           activeLabel,
                                           style: TextStyle(
                                             fontSize:
-                                                w * 0.055,
+                                                w * 0.05,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),

@@ -142,7 +142,6 @@ class _LeadershipTabState extends State<LeadershipTab> {
                           borderRadius: BorderRadius.circular(w * 0.05),
                           child: InkWell(
                             onTap: () {
-                              print("saaaaaaaasssssssssssssssssssssssssssssssss");
                               PoliticianPageData.navigateTo(
                                 context,
                                 politicianId: leader.politicianId,
@@ -493,6 +492,13 @@ class _LeadershipTabState extends State<LeadershipTab> {
                       ),
                     ),
                   ),
+                ),
+              ),
+              Container(
+                height: h * 0.008,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: ColorScheme.of(context).onSurface.withValues(alpha: 0.08),
                 ),
               ),
             ],

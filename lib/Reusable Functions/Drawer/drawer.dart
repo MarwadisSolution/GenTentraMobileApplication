@@ -6,6 +6,9 @@ import 'package:gen_tentra_mobile_application/Reusable%20Functions/reusable_func
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Drawer Tabs/CountryPage/Country_screen.dart';
+import '../../Login Page/Login Bloc/login_bloc.dart';
+import '../../Login Page/Login Bloc/login_modal.dart';
+import '../../Login Page/Sign up/signup_page.dart';
 import '../../Login Page/login_apis.dart';
 import '../../UserProfile/UserProfile_Api.dart';
 import '../../UserProfile/UserProfile_Screen.dart';
@@ -61,43 +64,54 @@ class _DrawerPageState extends State<DrawerPage> {
                     left: MediaQuery.of(context).size.width * 0.06,
                     bottom: MediaQuery.of(context).size.height * 0.03,
                   ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 25,
-                        backgroundColor: Colors.white,
-                        backgroundImage: profile?["avatarUrl"] != null
-                            ? NetworkImage("$api${profile!["avatarUrl"]}")
-                            : null,
-                        child: profile?["avatarUrl"] == null
-                            ? const Icon(Icons.person)
-                            : null,
-                      ),
-                      Expanded(
-                        child: ListTile(
-                          title: Text(
-                            profile == null ? "-" : profile!["firstName"] ?? "",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize:
-                                  (MediaQuery.of(context).size.width * 0.06)
-                                      .clamp(14.0, 18.0),
-                              letterSpacing: 0.31,
-                              color: ColorScheme.of(context).surface,
+                  child: InkWell(
+                    onTap: () {
+                  final navigator = Navigator.of(context);
+                  navigator.pop();
+                  navigator.push(
+                  MaterialPageRoute<void>(
+                  builder: (_) => const UserProfileScreen(),
+                  ),
+                  );
+                  },
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 25,
+                          backgroundColor: Colors.white,
+                          backgroundImage: profile?["avatarUrl"] != null
+                              ? NetworkImage("$api${profile!["avatarUrl"]}")
+                              : null,
+                          child: profile?["avatarUrl"] == null
+                              ? const Icon(Icons.person)
+                              : null,
+                        ),
+                        Expanded(
+                          child: ListTile(
+                            title: Text(
+                              profile == null ? "-" : profile!["firstName"] ?? "",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize:
+                                    (MediaQuery.of(context).size.width * 0.06)
+                                        .clamp(14.0, 18.0),
+                                letterSpacing: 0.31,
+                                color: ColorScheme.of(context).surface,
+                              ),
                             ),
-                          ),
-                          subtitle: Text(
-                            profile == null ? "-" : profile!["city"] ?? "",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w300,
-                              fontSize: 12,
-                              letterSpacing: 0.31,
-                              color: ColorScheme.of(context).surface,
+                            subtitle: Text(
+                              profile == null ? "-" : profile!["city"] ?? "",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w300,
+                                fontSize: 12,
+                                letterSpacing: 0.31,
+                                color: ColorScheme.of(context).surface,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
 
@@ -250,26 +264,31 @@ class _DrawerPageState extends State<DrawerPage> {
                                   MediaQuery.of(context).size.width * 0.09,
                             ),
 
-                            if (_showProfileSettings) ...[
-                              drawerItem(
-                                "Settings",
-                                isBold: state.selectedIndex == 10,
-                                onTapping: () {
-                                  final navigator = Navigator.of(context);
-                                  navigator.pop();
-                                  navigator.push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const UserProfileScreen(),
+                            drawerItem(
+                              "Settings",
+                              isBold: state.selectedIndex == 10,
+                              onTapping: () async {
+                                final prefs =
+                                await SharedPreferences.getInstance();
+
+                                await prefs.clear();
+
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => BlocProvider(
+                                      create: (_) => LoginBloc(
+                                        LoginRepository(LoginApi()),
+                                      ),
+                                      child: const SignupPage(),
                                     ),
-                                  );
-                                },
-                              ),
-                              Divider(
-                                color: Color(0xFFBCBCBC),
-                                indent: MediaQuery.sizeOf(context).width * 0.042,
-                                endIndent: MediaQuery.sizeOf(context).width * 0.09,
-                              ),
-                            ],
+                                  ),
+                                );
+                                // context.read<DrawerBloc>().add(
+                                //   SelectDrawerItemEvent(10),
+                                // );
+                              },
+                            ),
                           ],
                         ),
                       ),

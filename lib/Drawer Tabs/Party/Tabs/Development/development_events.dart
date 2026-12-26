@@ -32,7 +32,13 @@ class LoadDevelopmentEvent extends DevelopmentEvent {
 ///--------------Year wise filtering
 
 class LoadDevelopmentYearsEvent extends DevelopmentEvent {
-  const LoadDevelopmentYearsEvent();
+  final String fromWhichPage;
+  final int id;
+  const LoadDevelopmentYearsEvent({
+    required this.fromWhichPage, required this.id
+});
+  @override
+  List<Object?> get props =>[fromWhichPage, id];
 }
 class YearWiseDevelopmentEvent extends DevelopmentEvent {
   final String year;
