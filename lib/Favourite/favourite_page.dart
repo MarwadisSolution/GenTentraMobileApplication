@@ -173,9 +173,6 @@ Text(""),///-------------------------Only used for making cards alignment proper
     });
   }
 
-  // bool _isLoadingParty = false;
-  // bool _isLoadingPoliticians = false;
-  // bool _isLoadingState = false;
   late Future<List<FavouritePageModal>> favouriteFuture;
   late Future<List<FavouritePageModal>> favouritePoliticians;
   late Future<List<FavouriteStateModal>> favouriteStates;

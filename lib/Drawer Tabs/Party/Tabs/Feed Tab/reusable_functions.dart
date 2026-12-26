@@ -310,8 +310,8 @@ class _TaggedPeopleDialogContentState
               ),
               title: Text(
                 person.name ?? "",
-                style: const TextStyle(
-                  fontSize: 14,
+                style:  TextStyle(
+                  fontSize: MediaQuery.of(context).size.width*0.04,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -359,8 +359,8 @@ class _TaggedPeopleDialogContentState
                           color: const Color(0xFFFF2164),
                           fontWeight: FontWeight.w500,
                           fontSize:
-                          (MediaQuery.of(context).size.width * 0.04)
-                              .clamp(14.0, 16.0),
+                          MediaQuery.of(context).size.width * 0.04
+
                         ),
                       ),
                     ],
@@ -411,8 +411,8 @@ class _TaggedPeopleDialogContentState
                           color: ColorScheme.of(context).surface,
                           fontWeight: FontWeight.w500,
                           fontSize:
-                          (MediaQuery.of(context).size.width * 0.04)
-                              .clamp(14.0, 16.0),
+                          MediaQuery.of(context).size.width * 0.04
+
                         ),
                       ),
                     ],
@@ -590,9 +590,9 @@ class FeedMediaWidget<T> extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     "+$overlayCount",
-                    style: const TextStyle(
+                    style:  TextStyle(
                       color: Colors.white,
-                      fontSize: 22,
+                      fontSize: MediaQuery.of(context).size.width*0.055,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

@@ -110,9 +110,11 @@ class _GeographyMapState extends State<GeographyMap> {
                       ),
                     ),
                   ),
-                  if (selected != null)
+                  if (selected != null)...[
                     _buildSelectedInfoCard(screen, selected),
-                ],
+                SizedBox(height: h*0.03,),
+                  ]
+                    ],
               );
             },
           ),

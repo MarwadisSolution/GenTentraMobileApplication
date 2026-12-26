@@ -294,7 +294,7 @@ class _ElectionPageState extends State<ElectionPage>
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: (w * 0.042).clamp(15.0, 19.0),
+                        fontSize: (w * 0.045),
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF1A1A1A),
                       ),
@@ -303,7 +303,7 @@ class _ElectionPageState extends State<ElectionPage>
                     Text(
                       description,
                       style: TextStyle(
-                        fontSize: (w * 0.034).clamp(12.0, 15.0),
+                        fontSize: (w * 0.04),
                         fontWeight: FontWeight.w400,
                         color: const Color(0xFF666666),
                         height: 1.35,
@@ -361,13 +361,13 @@ class _ElectionPageState extends State<ElectionPage>
       labelColor: Colors.black,
       unselectedLabelColor: const Color(0xFF666666),
       labelStyle: TextStyle(
-        fontSize: (w * 0.034).clamp(12.0, 15.0),
+        fontSize: w * 0.04,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.3,
       ),
       unselectedLabelStyle: TextStyle(
-        fontSize: (w * 0.034).clamp(12.0, 15.0),
-        fontWeight: FontWeight.w500,
+        fontSize: w * 0.04,
+        fontWeight: FontWeight.w400,
         letterSpacing: 0.3,
       ),
       tabs: const [

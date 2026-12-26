@@ -108,7 +108,9 @@ class _LeadershipTabState extends State<LeadershipTab> {
     return Column(
       children: [
         SizedBox(
-          height: h * (480 / 736),
+          height: w * (339.0 / 280.0),
+    // final double cardWidth = screenWidth * (280.0 / 375.0);
+    // final double cardImageHeight = cardWidth * (339.0 / 280.0);,
           child: PageView.builder(
             scrollDirection: Axis.horizontal,
             pageSnapping: true,

@@ -1,5 +1,3 @@
-
-
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,6 +9,50 @@ import '../Login Page/politician_link.dart';
 import '../Reusable Functions/reusable_functions.dart' show api;
 import 'UserProfile_Data.dart';
 import 'UserProfile_Modal.dart';
+
+// class UserProfileApi {
+//   final Dio _dio = apiClient;
+//
+//   Future<UserProfileModal> fetchUserProfile(int id) async {
+//     try {
+//       final response = await _dio.get(
+//         "$api/api/v1/profile/politicians/$id/full",
+//       );
+//       if (response.statusCode == 200 || response.statusCode == 201) {
+//         return UserProfileModal.fromJson(response.data["data"]);
+//       }
+//       print(response.data);
+//       throw Exception("Failed to fetch user profile");
+//     } catch (e) {
+//       print("Fetch User Profile Error: $e");
+//       rethrow;
+//     }
+//   }
+//
+//   Future<String> patchPoliticianData(int id, FormData data) async {
+//     try {
+//       final response = await _dio.patch(
+//         "$api/api/v1/profile/politicians/$id/save-all",
+//         data: data,
+//       );
+//       if(response.statusCode!=200 || response.statusCode!=201){
+//         pragma(response.data);
+//         return "Failed to update user profile";
+//       }
+//       return "Successfully updated";
+//
+//     }
+//     on DioException catch(e){
+//       final msg = e.response?.data?["error"]?["message"];
+//
+//       return msg?.toString() ??
+//           (e.message ?? "Failed to update user profile");
+//     }
+//     catch (e) {
+//       return e.toString();
+//     }
+//   }
+// }
 
 
 class UserProfileException implements Exception {

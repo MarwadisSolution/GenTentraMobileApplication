@@ -544,8 +544,8 @@ class EventTabStrip extends StatelessWidget {
                           fontSize:   w * 0.04,
 
                           fontWeight:
-                              isSelected ? FontWeight.w700 : FontWeight.w400,
-                          letterSpacing: 0.3,
+                              isSelected ? FontWeight.w600 : FontWeight.w400,
+                          // letterSpacing: 0.3,
                           color: isSelected
                               ? Colors.black
                               : const Color(0xFF666666),

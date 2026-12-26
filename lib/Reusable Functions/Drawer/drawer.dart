@@ -50,6 +50,8 @@ class _DrawerPageState extends State<DrawerPage> {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       child: BlocBuilder<DrawerBloc, DrawerState>(
         builder: (context, state) {
+          final w= MediaQuery.of(context).size.width;
+          final h= MediaQuery.of(context).size.height;
           return Container(
             decoration: const BoxDecoration(
               gradient: GradientColors.primaryGradient,
@@ -93,8 +95,8 @@ class _DrawerPageState extends State<DrawerPage> {
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize:
-                                    (MediaQuery.of(context).size.width * 0.06)
-                                        .clamp(14.0, 18.0),
+                                    MediaQuery.of(context).size.width * 0.06,
+
                                 letterSpacing: 0.31,
                                 color: ColorScheme.of(context).surface,
                               ),
@@ -103,7 +105,7 @@ class _DrawerPageState extends State<DrawerPage> {
                               profile == null ? "-" : profile!["city"] ?? "",
                               style: TextStyle(
                                 fontWeight: FontWeight.w300,
-                                fontSize: 12,
+                                fontSize: w*0.038,
                                 letterSpacing: 0.31,
                                 color: ColorScheme.of(context).surface,
                               ),
@@ -140,6 +142,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(0),
                                 );
                               },
+                              context: context
                             ),
                             drawerItem(
                               "Country/State",
@@ -155,6 +158,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   ),
                                 );
                               },
+                                context: context
                             ),
                             drawerItem(
                               "Partys",
@@ -170,6 +174,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   ),
                                 );
                               },
+                                context: context
                             ),
                             drawerItem(
                               "Start Campaign", // "Start Campaign",
@@ -179,6 +184,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(3),
                                 );
                               },
+                                context: context
                             ),
                             Divider(
                               color: Color(0xFFBCBCBC),
@@ -195,6 +201,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(4),
                                 );
                               },
+                                context: context
                             ),
                             drawerItem(
                               "Birthdays",
@@ -204,6 +211,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(5),
                                 );
                               },
+                                context: context
                             ),
                             Divider(
                               color: Color(0xFFBCBCBC),
@@ -220,6 +228,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(6),
                                 );
                               },
+                                context: context
                             ),
                             drawerItem(
                               "Make a Donation",
@@ -229,6 +238,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(7),
                                 );
                               },
+                                context: context
                             ),
                             Divider(
                               color: Color(0xFFBCBCBC),
@@ -246,6 +256,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(8),
                                 );
                               },
+                                context: context
                             ),
                             drawerItem(
                               "Make a Donation",
@@ -255,6 +266,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                   SelectDrawerItemEvent(9),
                                 );
                               },
+                                context: context
                             ),
                             Divider(
                               color: Color(0xFFBCBCBC),
@@ -288,6 +300,7 @@ class _DrawerPageState extends State<DrawerPage> {
                                 //   SelectDrawerItemEvent(10),
                                 // );
                               },
+                                context: context
                             ),
                           ],
                         ),
@@ -308,6 +321,7 @@ Widget drawerItem(
   String title, {
   bool isBold = false,
   VoidCallback? onTapping,
+      required BuildContext context,
 }) {
   return ListTile(
     dense: true,
@@ -320,7 +334,7 @@ Widget drawerItem(
               title,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
-                fontSize: 16,
+                fontSize: MediaQuery.of(context).size.width*0.045,
                 letterSpacing: 0.31,
               ),
             ),
@@ -330,7 +344,7 @@ Widget drawerItem(
             style: TextStyle(
               color: Colors.black,
               fontWeight: FontWeight.w400,
-              fontSize: 16,
+              fontSize: MediaQuery.of(context).size.width*0.045,
               letterSpacing: 0.31,
             ),
           ),

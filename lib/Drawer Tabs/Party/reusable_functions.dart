@@ -700,11 +700,11 @@ final w=MediaQuery.of(context).size.width;
                         children: [
                           Text(
                             widget.partyData["name"] ?? "",
-                            style: const TextStyle(
-                              fontSize: 16,
+                            style:  TextStyle(
+                              fontSize: w*0.045,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.25,
-                              height: 1.2,
+                              height: 1,
                             ),
                           ),
                           SizedBox(height: MediaQuery.of(context).size.height*0.004),
@@ -714,7 +714,7 @@ final w=MediaQuery.of(context).size.width;
                                Text(
                                 "Headquarters - ",
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: w*0.04,
                                   fontWeight: FontWeight.w400,
                                   letterSpacing: 0.25,
                                   color: Color(0xFF666666),
@@ -725,8 +725,8 @@ final w=MediaQuery.of(context).size.width;
                                   widget.partyData["state"] ?? "",
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 14,
+                                  style:  TextStyle(
+                                    fontSize: w*0.04,
                                     fontWeight: FontWeight.w400,
                                     letterSpacing: 0.25,
                                     color: Color(0xFF666666),
@@ -753,7 +753,7 @@ final w=MediaQuery.of(context).size.width;
                           PartyPageData.view,
                           style: TextStyle(
                             fontWeight: FontWeight.w400,
-                            fontSize: 11,
+                            fontSize: w*0.038,
                             letterSpacing: 0.22,
                             color: Color(0xFF666666),
                           ),
@@ -762,7 +762,7 @@ final w=MediaQuery.of(context).size.width;
                           viewCount,
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 24,
+                            fontSize: w*0.06,
                             letterSpacing: 0.3,
                             color: Color(0xFF333333),
                           ),
@@ -777,7 +777,7 @@ final w=MediaQuery.of(context).size.width;
                           PartyPageData.followers,
                           style: TextStyle(
                             fontWeight: FontWeight.w400,
-                            fontSize: 11,
+                            fontSize: w*0.038,
                             letterSpacing: 0.22,
                             color: Color(0xFF666666),
                           ),
@@ -786,7 +786,7 @@ final w=MediaQuery.of(context).size.width;
                           formatFollowCount(followCount),
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            fontSize: 24,
+                            fontSize: w*0.06,
                             letterSpacing: 0.3,
                             color: Color(0xFF333333),
                           ),

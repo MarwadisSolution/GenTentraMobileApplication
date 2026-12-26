@@ -1,0 +1,6 @@
+font size = 12 use -> MediaQuery.of(context).size.width*0.038
+font size = 14 use -> MediaQuery.of(context).size.width*0.04
+font size = 16 use -> MediaQuery.of(context).size.width*0.045
+font size = 18 use -> MediaQuery.of(context).size.width*0.048
+font size = 24 use -> MediaQuery.of(context).size.width*0.06
+font size = 22 use -> MediaQuery.of(context).size.width*0.055

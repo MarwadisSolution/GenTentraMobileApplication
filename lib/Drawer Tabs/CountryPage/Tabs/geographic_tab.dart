@@ -128,7 +128,7 @@ class CountryGeoPage extends StatelessWidget {
               Text(
                 value,
                 style: TextStyle(
-                  fontSize: (w * 0.045).clamp(14.0, 16.0),
+                  fontSize: (w * 0.045),
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFF1E1E1E),
                   letterSpacing: 0.31,

@@ -152,14 +152,14 @@ class CountryPlacesToVisitPage extends StatelessWidget {
 
           // Description.
           if (place.description?.trim().isNotEmpty == true) ...[
-            SizedBox(height: h * 0.006),
+            SizedBox(height: h * 0.005),
             Text(
               place.description!.trim(),
               style: TextStyle(
                 fontSize: (w * (15.0 / 375.0)).clamp(14.0, 16.0),
                 fontWeight: FontWeight.w400,
                 color: const Color(0xFF555555),
-                height: 1.45,
+                height: 1.25,
               ),
             ),
           ],

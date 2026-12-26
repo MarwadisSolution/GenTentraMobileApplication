@@ -112,7 +112,7 @@ Future<void>_openParty(dynamic party)async{
                       ReusableSliverAppBar(
                         title: "PARTY'S",
                           automaticallyImplyLeading: true,
-                          height: h*0.07
+                          height: h * 0.05,
                       ),
                       SliverFillRemaining(
                         child: Stack(
@@ -160,7 +160,8 @@ Future<void>_openParty(dynamic party)async{
                                                 padding:  EdgeInsets.only(
                                                     right: MediaQuery.of(context).size.width*0.025,
                                                     left: MediaQuery.of(context).size.width*0.025,
-                                                    top: MediaQuery.of(context).size.height*0.025),
+                                                   // top: MediaQuery.of(context).size.height*0.025
+                                                  ),
                                                 child: GridView.builder(
                                                   controller: _scrollController,
                                                   physics: const AlwaysScrollableScrollPhysics(),

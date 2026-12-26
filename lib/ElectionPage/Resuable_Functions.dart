@@ -199,8 +199,9 @@ class ElectionCard extends StatelessWidget {
                                     ElectionPageData.resultsAction,
                                     style: TextStyle(
                                       color: const Color(0xFFFE3A31),
-                                      fontSize: w * 0.04,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: w * 0.038,
+                                      fontWeight: FontWeight.w400,
+                                      letterSpacing: 0.22,
 
                                     ),
                                   ),
@@ -219,7 +220,7 @@ class ElectionCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: w * 0.047,
+                          fontSize: w * 0.048,
                           fontWeight: FontWeight.w700,
                           color: Colors.black,
                         ),
@@ -243,14 +244,14 @@ class ElectionCard extends StatelessWidget {
                       Row(children: [
                         Text("${election.seat} ",
                           style: TextStyle(
-                            fontSize:w * 0.047,
+                            fontSize:w * 0.048,
                             fontWeight: FontWeight.w700,
                             color: Colors.black,
                           ),),
                         Text(
                            ElectionPageData.seatsLabel,
                           style: TextStyle(
-                            fontSize: w * 0.045,
+                            fontSize: w * 0.035,
                             fontWeight: FontWeight.w400,
                             color: const Color(0xFF666666),
                           ),
