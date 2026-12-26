@@ -29,20 +29,20 @@ class _DrawerPageState extends State<DrawerPage> {
   @override
   void initState() {
     super.initState();
-    loadProfile();
+   // loadProfile();
   }
 
-  Future<void> loadProfile() async {
-    final session = await SharedPreferences.getInstance();
-    final account = await api.profileData(
-      forceRefresh: UserProfileApi.canAccess(session),
-    );
-    if (!mounted) return;
-    setState(() {
-      profile = account;
-      _showProfileSettings = UserProfileApi.canAccess(session, account: account);
-    });
-  }
+  // Future<void> loadProfile() async {
+  //   final session = await SharedPreferences.getInstance();
+  //   final account = await api.profileData(
+  //     forceRefresh: UserProfileApi.canAccess(session),
+  //   );
+  //   if (!mounted) return;
+  //   setState(() {
+  //     profile = account;
+  //     _showProfileSettings = UserProfileApi.canAccess(session, account: account);
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
