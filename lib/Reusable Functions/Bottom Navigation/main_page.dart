@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../ElectionPage/ElectionPage.dart';
-import '../../EventPage/ElectionPage.dart';
+import '../../EventPage/EventPage.dart';
 import '../../Favourite/favourite_page.dart';
 import '../../Home Page/home_page.dart';
 import '../Drawer/drawer.dart';

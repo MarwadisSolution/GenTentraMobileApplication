@@ -7,7 +7,7 @@ import '../Drawer Tabs/Party/Tabs/Event Tab/apis.dart';
 import '../Login Page/Refresh Token/refresh_token.dart';
 import '../Login Page/login_apis.dart';
 import '../Reusable Functions/reusable_functions.dart';
-import 'ElectionPage_Modal.dart';
+import 'EventPage_Modal.dart';
 
 class EventPageApi {
   final Dio _dio = apiClient;

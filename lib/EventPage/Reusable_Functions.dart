@@ -5,9 +5,9 @@ import 'package:intl/intl.dart';
 
 import '../Drawer Tabs/Party/Tabs/Event Tab/reusable_functions.dart';
 import '../Reusable Functions/reusable_functions.dart';
-import 'ElectionPage_Data.dart';
-import 'ElectionPage_Modal.dart';
-import 'ElectionPage_State.dart';
+import 'EventPage_Data.dart';
+import 'EventPage_Modal.dart';
+import 'EventPage_State.dart';
 
 class EventCalendarFilter extends StatefulWidget {
   final DateTime focusedMonth;

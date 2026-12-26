@@ -1,5 +1,4 @@
-import '../country_model.dart' show civicText;
-import '../reusable_functions.dart';
+import '../Country_reusable_functions.dart' show civicText;
 
 /// [STATE ITEM MODEL]
 /// Data model for state list items matching `GET /api/v1/civic/countries/{countryId}/states`.

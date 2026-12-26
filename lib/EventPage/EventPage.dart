@@ -12,11 +12,11 @@ import '../Drawer Tabs/Party/party_page_data.dart';
 import '../Drawer Tabs/Party/reusable_functions.dart';
 import '../Reusable Functions/reusable_functions.dart';
 import '../Reusable Functions/sliver_app_bar_reusable.dart';
-import 'ElectionPage_Data.dart';
-import 'ElectionPage_Event.dart';
-import 'ElectionPage_Modal.dart';
-import 'ElectionPage_State.dart';
 import 'EventPage_Block.dart';
+import 'EventPage_Data.dart';
+import 'EventPage_Event.dart';
+import 'EventPage_Modal.dart';
+import 'EventPage_State.dart';
 import 'EventPage_api.dart';
 import 'Reusable_Functions.dart';
 

@@ -1,4 +1,4 @@
-import 'ElectionPage_Modal.dart';
+import 'EventPage_Modal.dart';
 
 abstract class EventsPageEvent {}
 

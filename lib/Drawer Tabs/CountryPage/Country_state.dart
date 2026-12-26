@@ -1,7 +1,7 @@
 // Country Profile State
 // Represents immutable UI states for the Country Profile Screen.
 
-import 'country_model.dart';
+import 'Country_model.dart';
 
 /// Enum representing the current loading state.
 enum CountryProfileStatus { initial, loading, success, failure }

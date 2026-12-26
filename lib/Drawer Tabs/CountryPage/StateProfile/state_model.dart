@@ -1,5 +1,5 @@
-import '../country_model.dart';
-import '../reusable_functions.dart';
+import '../Country_model.dart';
+import '../Country_reusable_functions.dart';
 
 int? _parseInt(dynamic value) {
   if (value == null) return null;
@@ -80,15 +80,17 @@ class StateModel {
       );
     }
 
-    // Parse symbols
-    List<SymbolView> symbolsList = [];
-    final rawSymbols = json['symbols'] ?? json['symbol'];
-    if (rawSymbols != null && rawSymbols is List) {
-      symbolsList = rawSymbols
-          .whereType<Map>()
-          .map((e) => SymbolView.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    }
+    final stateId = _parseInt(json['id']);
+    final rawSymbols = json['symbols'];
+    final symbolsList = <SymbolView>[
+      if (rawSymbols is List)
+        for (final row in rawSymbols.whereType<Map>())
+          if ((row['ownerType'] == null ||
+                  civicText(row['ownerType'])?.toUpperCase() == 'STATE') &&
+              (row['ownerId'] == null ||
+                  (stateId != null && _parseInt(row['ownerId']) == stateId)))
+            SymbolView.fromJson(Map<String, dynamic>.from(row)),
+    ];
 
     // Parse leaders
     final leadersList = NationalLeader.fromGovPostGroups(json['govPosts']);
@@ -119,7 +121,7 @@ class StateModel {
     final rawName = civicText(json['name']) ?? '';
 
     return StateModel(
-      id: _parseInt(json['id']) ?? 0,
+      id: stateId ?? 0,
       countryId: _parseInt(json['countryId']),
       code: civicText(json['code']),
       registrationCode: civicText(json['registrationCode']),
@@ -133,7 +135,7 @@ class StateModel {
       info: civicText(json['info']),
       cultureAndTradition: civicText(json['cultureAndTradition']),
       economy: civicText(json['economy']),
-      symbolInfo: civicText(json['symbolInfo']),
+      symbolInfo: civicRichText(json['symbolInfo']),
       districtsCount: civicText(json['districtsCount']) ?? civicText(json['districts']),
       spokenLanguage: civicText(json['spokenLanguage']) ?? civicText(json['language']),
       rulingParty: civicText(json['rulingParty']) ?? civicText(json['party']),
@@ -222,6 +224,7 @@ class StateModel {
       registrationCode: registrationCode,
       population: population,
       info: info,
+      symbolInfo: symbolInfo,
       cultureAndTradition: cultureAndTradition,
       economy: economy,
       bannerImages: bannerImages,
