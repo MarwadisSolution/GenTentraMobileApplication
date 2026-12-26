@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../Reusable Functions/rich_text_editor.dart';
-import '../country_page_data.dart';
+import '../Country_page_data.dart';
 
 /// [INFO TAB PAGE] Renders civic information, key details, national leadership,
 /// and cabinet ministers for the country.

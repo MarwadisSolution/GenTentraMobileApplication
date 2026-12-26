@@ -9,7 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Reusable Functions/reusable_functions.dart';
-import 'country_page_data.dart' show CountryPageData;
+import 'Country_page_data.dart' show CountryPageData;
 String? civicText(Object? value) {
   if (value is! String && value is! num) return null;
   final text = value.toString().trim();

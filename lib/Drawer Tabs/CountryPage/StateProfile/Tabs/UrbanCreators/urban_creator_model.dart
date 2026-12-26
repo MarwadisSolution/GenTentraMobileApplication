@@ -1,5 +1,4 @@
-import '../../../country_model.dart' show civicText, civicMediaUrls;
-import '../../../reusable_functions.dart';
+import '../../../Country_reusable_functions.dart' show civicText, civicMediaUrls;
 
 class UrbanCreator {
   final int id;

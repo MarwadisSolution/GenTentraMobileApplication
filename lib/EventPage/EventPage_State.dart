@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'ElectionPage_Modal.dart';
+import 'EventPage_Modal.dart';
 
 enum EventsPageStatus {
   initial,

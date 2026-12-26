@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../Reusable Functions/reusable_functions.dart';
 import '../../../Reusable Functions/rich_text_editor.dart';
-import '../country_model.dart';
-import '../reusable_functions.dart';
+import '../Country_model.dart';
+import '../Country_reusable_functions.dart';
 
 /// Uses the description, label, and media of each symbol independently.
 class CountryFlagPage extends StatelessWidget {

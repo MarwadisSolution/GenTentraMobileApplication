@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../Favourite/favourite_api.dart';
-import '../country_page_data.dart';
+import '../Country_page_data.dart';
 
 class StateProfileScreen extends StatelessWidget {
   final int stateId;

@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../Reusable Functions/Drawer/profile_data_cache.dart';
-import 'ElectionPage_Event.dart';
-import 'ElectionPage_Modal.dart';
-import 'ElectionPage_State.dart';
+import 'EventPage_Event.dart';
+import 'EventPage_Modal.dart';
+import 'EventPage_State.dart';
 import 'EventPage_api.dart';
 
 class EventsPageBloc extends Bloc<EventsPageEvent, EventsPageState> {

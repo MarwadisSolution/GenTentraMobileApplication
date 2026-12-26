@@ -5,7 +5,7 @@ import 'StateProfile/Tabs/UrbanCreators/urban_creator_model.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'country_model.dart';
+import 'Country_model.dart';
 import 'StateProfile/state_item_model.dart';
 import 'StateProfile/state_model.dart';
 

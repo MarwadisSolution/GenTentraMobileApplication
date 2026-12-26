@@ -4,21 +4,21 @@
 import 'package:flutter/material.dart';
 import 'Tabs/flag_emblem_tab.dart';
 import 'Tabs/geographic_tab.dart';
-import 'Tabs/info_tab.dart';
+import 'Tabs/country_info_tab.dart';
 import 'Tabs/places_to_visit_tab.dart';
-import 'country_model.dart';
-import 'country_screen.dart';
+import 'Country_model.dart';
+import 'Country_screen.dart';
 import 'StateProfile/state_screen.dart';
 
 // [BARREL EXPORTS] Allows external files to import all CountryPage components via this single file.
-export 'country_api.dart';
-export 'country_bloc.dart';
-export 'country_event.dart';
-export 'country_model.dart';
-export 'country_screen.dart';
-export 'country_state.dart';
-export 'reusable_functions.dart';
-export 'Tabs/info_tab.dart';
+export 'Country_api.dart';
+export 'Country_bloc.dart';
+export 'Country_event.dart';
+export 'Country_model.dart';
+export 'Country_screen.dart';
+export 'Country_state.dart';
+export 'Country_reusable_functions.dart';
+export 'Tabs/country_info_tab.dart';
 export 'Tabs/flag_emblem_tab.dart';
 export 'Tabs/geographic_tab.dart';
 export 'Tabs/places_to_visit_tab.dart';

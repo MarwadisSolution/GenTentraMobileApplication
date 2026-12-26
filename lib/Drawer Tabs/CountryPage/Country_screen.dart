@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../Favourite/favourite_api.dart';
 import '../../Reusable Functions/reusable_functions.dart';
-import 'country_page_data.dart';
+import 'Country_page_data.dart';
 
 class CountryProfileScreen extends StatelessWidget {
   final int countryId;
