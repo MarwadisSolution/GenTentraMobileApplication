@@ -4,6 +4,7 @@ import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_dat
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_modal.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/reusable_functions.dart';
 
+import '../../../../Reusable Functions/leadership_card_sizes.dart';
 import '../../PoliticianProfile/politician_page_data.dart';
 import 'member_directory.dart';
 
@@ -25,6 +26,14 @@ class LeadershipTab extends StatefulWidget {
 }
 
 class _LeadershipTabState extends State<LeadershipTab> {
+  final _leaderController = PageController(viewportFraction: 0.85);
+
+  @override
+  void dispose() {
+    _leaderController.dispose();
+    super.dispose();
+  }
+
   String _getLeaderSurname(LeaderModel leader) {
     if (leader.surname != null && leader.surname!.trim().isNotEmpty) {
       return leader.surname!.trim();
@@ -59,17 +68,45 @@ class _LeadershipTabState extends State<LeadershipTab> {
     return name;
   }
 
+  Widget _buildLeaderPortrait(LeaderModel leader, {bool featured = false}) {
+    final width = MediaQuery.sizeOf(context).width;
+    final imagePath = leader.coverImage?.isNotEmpty == true
+        ? leader.coverImage
+        : leader.imagePath;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(width * (featured ? 0.05 : 0.04)),
+      child: InkWell(
+        onTap: () {
+          PoliticianPageData.navigateTo(
+            context,
+            politicianId: leader.politicianId,
+            photoUrl: leader.imagePath,
+            name: leader.name,
+          );
+        },
+        child: imagePath == null || imagePath.isEmpty
+            ? ColoredBox(
+                color: Colors.grey.shade200,
+                child: Center(
+                  child: Icon(
+                    Icons.person,
+                    size: width * (featured ? 0.6 : 0.4),
+                    color: Colors.grey,
+                  ),
+                ),
+              )
+            : buildImageWidget(imagePath, fit: BoxFit.cover),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final w = size.width;
     final h = size.height;
 
-    final imageWidth = w >= 900
-        ? 220.0
-        : w >= 600
-        ? 180.0
-        : w * (280 / 360);
+    final cardSizes = LeadershipCardSizes(w);
 
     if (widget.leaders.isEmpty) {
       return Padding(
@@ -107,81 +144,21 @@ class _LeadershipTabState extends State<LeadershipTab> {
 
     return Column(
       children: [
-        SizedBox(
-          height: h * (480 / 736),
-          child: PageView.builder(
-            scrollDirection: Axis.horizontal,
-            pageSnapping: true,
-            controller: PageController(
-              viewportFraction: 0.85,
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: SizedBox(
+            height: cardSizes.featuredImageHeight,
+            child: PageView.builder(
+              controller: _leaderController,
+              itemCount: leaders.length,
+              itemBuilder: (context, index) => Padding(
+                padding: EdgeInsets.symmetric(horizontal: w * 0.017),
+                child: _buildLeaderPortrait(leaders[index], featured: true),
+              ),
             ),
-            itemCount: leaders.length,
-            // separatorBuilder: (_, __) => SizedBox(width: w * 0.025),
-            itemBuilder: (context, index) {
-              final leader = leaders[index];
-              String? imagePath = leader.imagePath;
-              final coverImage=leader.coverImage;
-
-              if(coverImage!.isNotEmpty || coverImage!=""){
-
-                imagePath=coverImage;
-              }
-              return Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: w * 0.017,
-                  vertical: 10,
-                ),
-                child: SizedBox(
-                  width: imageWidth,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      // Leader image.
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(w * 0.05),
-                          child: InkWell(
-                            onTap: () {
-                              PoliticianPageData.navigateTo(
-                                context,
-                                politicianId: leader.politicianId,
-                                photoUrl: leader.imagePath,
-                                name: leader.name,
-                              );
-                            },
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: imagePath == null || imagePath.isEmpty
-                                  ? ColoredBox(
-                                      color: Colors.grey.shade200,
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.person,
-                                          size: w * 0.6,
-                                          color: Colors.grey,
-                                        ),
-                                      ),
-                                    )
-                                  : buildImageWidget(
-                                      imagePath,
-
-                                      fit: BoxFit.cover,
-
-                                    ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
           ),
         ),
-
         SizedBox(height: h * 0.01),
-        //widget.leaders.length>1?
         GridView.builder(
           padding: EdgeInsets.symmetric(
             horizontal: w * 0.025,
@@ -192,9 +169,8 @@ class _LeadershipTabState extends State<LeadershipTab> {
 
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 127,
-            mainAxisExtent: w*0.65,
+            mainAxisExtent: cardSizes.memberCardHeight,
             crossAxisSpacing: w * 0.03,
-            //mainAxisSpacing: w * 0.15,
           ),
 
           // Always show up to 14 members + 1 View More card.
@@ -220,8 +196,8 @@ class _LeadershipTabState extends State<LeadershipTab> {
                     );
                   },
                   child: Container(
-                    width: w*0.7 ,
-                    height: w*0.5,
+                    width: double.infinity,
+                    height: cardSizes.memberImageHeight,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(w * 0.04),
                       border: Border.all(color: const Color(0xFFFD8454)),
@@ -255,47 +231,14 @@ class _LeadershipTabState extends State<LeadershipTab> {
               );
             }
 
-            // Your existing member card code starts here.
             final leader = secondLeaders[index];
-            String? imagePath = leader.imagePath;
-            final coverImage=leader.coverImage;
-                if(coverImage!.isNotEmpty || coverImage!=""){
-                  imagePath=coverImage;
-                }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                InkWell(
-                  onTap: () {
-                    PoliticianPageData.navigateTo(
-                      context,
-                      politicianId: leader.politicianId,
-                      photoUrl: leader.imagePath,
-                      name: leader.name,
-                    );
-                  },
-                  child: SizedBox(
-                    width:w*0.5,
-                    height:w*0.5,
-                    // width: (w * 0.353).clamp(90.0, 127.0),
-                    // height: ((w * 0.353).clamp(90.0, 127.0)) * (105 / 100),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(w * 0.04),
-                      child: imagePath == null || imagePath.isEmpty
-                          ? ColoredBox(
-                              color: Colors.grey.shade200,
-                              child: Center(
-                                child: Icon(
-                                  Icons.person,
-                                  size: w * 0.4,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            )
-                          : buildImageWidget(imagePath,  width:w*0.4,
-                        height:w*0.4, fit: BoxFit.cover,),
-                    ),
-                  ),
+                SizedBox(
+                  width: double.infinity,
+                  height: cardSizes.memberImageHeight,
+                  child: _buildLeaderPortrait(leader),
                 ),
                 SizedBox(height: w * 0.02),
                 Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../Reusable Functions/page_tab_bar.dart';
 import '../Reusable Functions/reusable_functions.dart';
 import '../Reusable Functions/sliver_app_bar_reusable.dart';
 import 'ElectionPage_Block.dart';
@@ -272,7 +273,15 @@ class _ElectionPageState extends State<ElectionPage>
   Widget _buildElectionScrollView(ElectionState state, double w, double h) {
     final label = state.activeLabel;
     final description = state.activeDescription;
-    final tabs = _buildElectionTabs(w, h);
+    final tabs = buildPageTabBar(
+      context,
+      controller: _tabController,
+      onTap: (index) => _electionBloc.add(ChangeElectionTabEvent(index)),
+      tabs: const [
+        Tab(text: ElectionPageData.upcomingTab),
+        Tab(text: ElectionPageData.pastResultTab),
+      ],
+    );
 
     return NestedScrollView(
       physics: const _ElectionHeaderPhysics(),
@@ -340,40 +349,6 @@ class _ElectionPageState extends State<ElectionPage>
         ],
 //>>>>>>> origin/Punit3
       ),
-    );
-  }
-
-  TabBar _buildElectionTabs(double w, double h) {
-    return TabBar(
-      controller: _tabController,
-      onTap: (index) {
-        _electionBloc.add(ChangeElectionTabEvent(index));
-      },
-      isScrollable: true,
-      tabAlignment: TabAlignment.start,
-      padding: EdgeInsets.symmetric(horizontal: w * 0.01),
-      labelPadding: EdgeInsets.symmetric(horizontal: w * 0.045),
-      overlayColor: WidgetStateProperty.all(Colors.transparent),
-      indicatorColor: const Color(0xFFFE3A31),
-      indicatorSize: TabBarIndicatorSize.label,
-      indicatorWeight: (h * 0.003).clamp(2.0, 3.5),
-      dividerColor: ColorScheme.of(context).onSurface.withValues(alpha: 0.15),
-      labelColor: Colors.black,
-      unselectedLabelColor: const Color(0xFF666666),
-      labelStyle: TextStyle(
-        fontSize: (w * 0.034).clamp(12.0, 15.0),
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.3,
-      ),
-      unselectedLabelStyle: TextStyle(
-        fontSize: (w * 0.034).clamp(12.0, 15.0),
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0.3,
-      ),
-      tabs: const [
-        Tab(text: ElectionPageData.upcomingTab),
-        Tab(text: ElectionPageData.pastResultTab),
-      ],
     );
   }
 

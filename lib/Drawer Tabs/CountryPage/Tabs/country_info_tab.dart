@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../Reusable Functions/leadership_card_sizes.dart';
 import '../../../Reusable Functions/rich_text_editor.dart';
 import '../Country_page_data.dart';
 
@@ -328,7 +329,6 @@ class CountryInfoPage extends StatelessWidget {
         required List<NationalLeader> leaders,
         bool showPartyLogo = true,
       }) {
-    print(title);
     final Map<String, int> leaderOrder = {
       'PRIME MINISTER': 0,
       'PRESIDENT': 1,
@@ -350,7 +350,7 @@ class CountryInfoPage extends StatelessWidget {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     final double cardWidth = screenWidth * (280.0 / 375.0);
-    final double cardImageHeight = cardWidth * (339.0 / 280.0);
+    final cardImageHeight = LeadershipCardSizes(screenWidth).featuredImageHeight;
     final double listHeight = cardWidth * (396.0 / 280.0);
     final double cardRadius = cardWidth * (20.0 / 280.0);
     final double cardMarginRight = screenWidth * (16.0 / 375.0);
@@ -542,6 +542,7 @@ class CountryInfoPage extends StatelessWidget {
       ) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
+    final cardSizes = LeadershipCardSizes(screenWidth);
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
@@ -572,8 +573,7 @@ class CountryInfoPage extends StatelessWidget {
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: screenWidth * 0.026,
-              mainAxisSpacing: screenHeight * 0.016,
-              childAspectRatio: 0.59,
+              mainAxisExtent: cardSizes.memberCardHeight,
             ),
             itemCount: cabinets.length,
             itemBuilder: (context, index) {
@@ -582,25 +582,20 @@ class CountryInfoPage extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
+                  SizedBox(
+                    width: double.infinity,
+                    height: cardSizes.memberImageHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(ministerRadius),
+                      child: ColoredBox(
                         color: minister.backgroundColor,
-                        borderRadius: BorderRadius.circular(ministerRadius),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(ministerRadius),
                         child: minister.imageUrl.isNotEmpty
-                            ? CivicPortrait(
-                          minister.imageUrl,
-                          fit: BoxFit.cover,
-                        )
+                            ? CivicPortrait(minister.imageUrl, fit: BoxFit.cover)
                             : const SizedBox.shrink(),
                       ),
                     ),
                   ),
-                  SizedBox(height: screenHeight * 0.007),
+                  SizedBox(height: screenWidth * 0.02),
                   Text(
                     minister.firstName,
                     maxLines: 1,

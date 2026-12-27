@@ -11,31 +11,34 @@ import 'bottom_navigation_page.dart';
 class MainPage extends StatelessWidget {
   MainPage({super.key});
 
-  final GlobalKey<ScaffoldState> scaffoldKey =
-  GlobalKey<ScaffoldState>();
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: scaffoldKey,
-      drawer: const DrawerPage(),
-      extendBody: true,
-      body: BlocBuilder<BottomNavBloc, BottomNavState>(
-        builder: (context, state) {
-          return IndexedStack(
+    return BlocBuilder<BottomNavBloc, BottomNavState>(
+      builder: (context, state) {
+        final isFavourite = state.selectedIndex == 1;
+        const navigation = BottomNavigationPage();
+        return Scaffold(
+          key: scaffoldKey,
+          drawer: const DrawerPage(),
+          extendBody: true,
+          body: IndexedStack(
             index: state.selectedIndex,
             children: [
               HomePage(scaffoldKey: scaffoldKey),
-              FavouritePage(scaffoldKey: scaffoldKey),
+              FavouritePage(
+                scaffoldKey: scaffoldKey,
+                bottomNavigationBar: isFavourite ? navigation : null,
+              ),
               const SizedBox.shrink(),
               EventPage(scaffoldKey: scaffoldKey),
               ElectionPage(scaffoldKey: scaffoldKey),
             ],
-          );
-        },
-      ),
-
-      bottomNavigationBar: const BottomNavigationPage(),
+          ),
+          bottomNavigationBar: isFavourite ? null : navigation,
+        );
+      },
     );
   }
 }

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_fetched_data.dart' show PartyFetchedData;
-import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_apis.dart' show PartyPageApis;
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_fetched_data.dart'
+    show PartyFetchedData;
+import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_apis.dart'
+    show PartyPageApis;
 import 'package:gen_tentra_mobile_application/Favourite/favourite_data.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/sliver_app_bar_reusable.dart';
 
-import '../../Reusable Functions/reusable_functions.dart';
+import '../Reusable Functions/reusable_functions.dart';
 import '../Drawer Tabs/CountryPage/StateProfile/state_screen.dart';
 import '../Drawer Tabs/Party/PoliticianProfile/politician_profile_screen.dart';
 import 'favourite_api.dart';
@@ -13,156 +15,91 @@ import 'favourite_page_modal.dart';
 
 class FavouritePage extends StatefulWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
+  final Widget? bottomNavigationBar;
 
-  const FavouritePage({super.key, required this.scaffoldKey});
+  const FavouritePage({
+    super.key,
+    required this.scaffoldKey,
+    this.bottomNavigationBar,
+  });
 
   @override
   State<FavouritePage> createState() => _FavouritePageState();
 }
 
 class _FavouritePageState extends State<FavouritePage> {
-  late double w = MediaQuery.of(context).size.width;
-  late double h = MediaQuery.of(context).size.height;
+  Widget _buildViewMoreCard(String section, double width) {
+    const accent = Color(0xFFFE3A31);
+    final isParty = section == 'PARTY';
+    final isState = section == 'STATE';
+    final expanded = expandedSection == section;
+    final arrow = RotatedBox(
+      quarterTurns: expanded ? 2 : 0,
+      child: SvgPicture.asset(FavouritePageData.downArrow),
+    );
+    final labelStyle = TextStyle(
+      fontSize: (width * (isState ? 0.077 : 0.118)).clamp(11.0, 16.0),
+      letterSpacing: 0.22,
+      color: accent,
+    );
 
-  Widget _buildViewMoreCard({required String section}) {
     return InkWell(
-      onTap: () {
-        toggleSection(section);
-      },
-      child: Column(
-        children: [
-          section == "PARTY"
-              ? Padding(
-                padding:  EdgeInsets.only(top: h*0.01),
-                child: Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Color(0xFFFE3A31)),
-                    ),
-                    child: CircleAvatar(
-                      radius: w * 0.1,
-                      backgroundColor: Colors.transparent,
-
-                      child: expandedSection == section
-                          ?
-                          Transform.rotate(
-                              angle: 3.14,
-                              child: SvgPicture.asset(FavouritePageData.downArrow))
-                          : SvgPicture.asset(FavouritePageData.downArrow),
-                    ),
-                  ),
-              )
-              : section == "POLITICIAN"
-              ? Container(
-                  width: w * 0.55,
-                  height: w * 0.4,
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    border: Border.all(color: Color(0xFFFE3A31)),
-                    borderRadius: BorderRadius.circular(w * 0.04),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Padding(
-                        padding:  EdgeInsets.only(right: w*0.03),
-                        child: Align(
-                          alignment: Alignment.topRight,
-                          child: expandedSection == section
-                              ?
-                          Transform.rotate(
-                              angle: 3.14,
-                              child: SvgPicture.asset(FavouritePageData.downArrow))
-
-                              : SvgPicture.asset(FavouritePageData.downArrow),
+      onTap: () => toggleSection(section),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(top: isParty || isState ? 8 : 0),
+          child: Container(
+            height:
+                width *
+                (isParty
+                    ? 0.68
+                    : isState
+                    ? 0.73
+                    : 1.34),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              shape: isParty ? BoxShape.circle : BoxShape.rectangle,
+              border: Border.all(color: accent),
+              borderRadius: isParty
+                  ? null
+                  : BorderRadius.circular(width * 0.12),
+            ),
+            child: isParty
+                ? Center(child: arrow)
+                : Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Align(alignment: Alignment.topRight, child: arrow),
+                        const Spacer(),
+                        SvgPicture.asset(
+                          isState
+                              ? FavouritePageData.statesFav
+                              : FavouritePageData.politiciansFav,
                         ),
-                      ),
-                      SizedBox(height: h * 0.03),
-                      SvgPicture.asset(FavouritePageData.politiciansFav),
-                      SizedBox(height: h * 0.01),
-                      Text(
-                        "View",
-                        style: TextStyle(
-                          fontWeight: FontWeight.w400,
-                          fontSize: w * 0.035,
-                          letterSpacing: 0.22,
-                          color: Color(0xFFFE3A31),
-                        ),
-                      ),
-                      Text("All Favorite", style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        fontSize: w * 0.035,
-                        letterSpacing: 0.22,
-                        color: Color(0xFFFE3A31),
-                      ),
-                      )
-                    ],
-                  ),
-                ):Padding(
-                  padding:  EdgeInsets.only(top:h*0.01),
-                  child: Container(
-                              height: w * 0.33,
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                border: Border.all(color: Color(0xFFFE3A31)),
-                                borderRadius: BorderRadius.circular(w * 0.04),
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                  Padding(
-                    padding:  EdgeInsets.only(right: w*0.03),
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: expandedSection == section
-                          ?
-                      Transform.rotate(
-                          angle: 3.14,
-                          child: SvgPicture.asset(FavouritePageData.downArrow))
-
-                          : SvgPicture.asset(FavouritePageData.downArrow),
-                    ),
-                  ),
-                  SizedBox(height: h * 0.03),
-                  SvgPicture.asset(FavouritePageData.statesFav),
-                  SizedBox(height: h * 0.01),
-                  Text(
-                    "View",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: w * 0.035,
-                      letterSpacing: 0.22,
-                      color: Color(0xFFFE3A31),
-                    ),
-                  ),
-                  Text("All Favorite", style: TextStyle(
-                    fontWeight: FontWeight.w400,
-                    fontSize: w * 0.035,
-                    letterSpacing: 0.22,
-                    color: Color(0xFFFE3A31),
-                  ),
-                    ),
-                                ],
-                              ),
+                        const SizedBox(height: 6),
+                        Flexible(
+                          flex: 3,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('View', style: labelStyle),
+                                Text('All Favorite', style: labelStyle),
+                              ],
                             ),
-                ),
-          SizedBox(height: h * 0.01),
-Text(""),///-------------------------Only used for making cards alignment proper.
-        ],
+                          ),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
       ),
     );
-  }
-
-  int getVisibleItemCount(int totalItems, String section) {
-    if (section == "STATE") {
-      return totalItems > 3
-          ? (expandedSection == section ? totalItems + 1 : 4)
-          : totalItems;
-    }
-
-    return totalItems > 5
-        ? (expandedSection == section ? totalItems + 1 : 6)
-        : totalItems;
   }
 
   String? expandedSection;
@@ -173,9 +110,6 @@ Text(""),///-------------------------Only used for making cards alignment proper
     });
   }
 
-  // bool _isLoadingParty = false;
-  // bool _isLoadingPoliticians = false;
-  // bool _isLoadingState = false;
   late Future<List<FavouritePageModal>> favouriteFuture;
   late Future<List<FavouritePageModal>> favouritePoliticians;
   late Future<List<FavouriteStateModal>> favouriteStates;
@@ -186,6 +120,10 @@ Text(""),///-------------------------Only used for making cards alignment proper
   @override
   void initState() {
     super.initState();
+    _loadFavourites();
+  }
+
+  void _loadFavourites() {
     favouriteFuture = favouriteApi.getDataOfFavourite<FavouritePageModal>(
       "PARTY",
       FavouritePageModal.fromJson,
@@ -201,123 +139,266 @@ Text(""),///-------------------------Only used for making cards alignment proper
   }
 
   Future<void> refreshFavourite() async {
-    setState(() {
-      favouriteFuture = favouriteApi.getDataOfFavourite<FavouritePageModal>(
-        "PARTY",
-        FavouritePageModal.fromJson,
-      );
-      favouritePoliticians = favouriteApi
-          .getDataOfFavourite<FavouritePageModal>(
-            "POLITICIAN",
-            FavouritePageModal.fromJson,
-          );
-      favouriteStates = favouriteApi.getDataOfFavourite<FavouriteStateModal>(
-        "STATE",
-        FavouriteStateModal.fromJson,
-      );
-    });
+    setState(_loadFavourites);
+    await Future.wait([favouriteFuture, favouritePoliticians, favouriteStates]);
   }
 
   @override
   Widget build(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    final h = MediaQuery.of(context).size.height;
-    final isMobile = w < 600;
-    final isTablet = w >= 600 && w < 900;
-    final isDesktop = w >= 900;
-
-    final gridCountForParties = isDesktop
+    final size = MediaQuery.sizeOf(context);
+    final w = size.width;
+    final h = size.height;
+    final partyColumns = w >= 900
         ? 6
-        : isTablet
+        : w >= 600
         ? 5
         : 3;
-    final gridCountForStates = isDesktop
+    final stateColumns = w >= 900
         ? 5
-        : isTablet
+        : w >= 600
         ? 4
         : 2;
+    final surface = ColorScheme.of(context).surface;
+
     return Scaffold(
-      body: Stack(
-        children: [
-          RefreshIndicator(
-            color: const Color(0xFFFE3A31),
-            backgroundColor: ColorScheme.of(context).surface,
-            strokeWidth: 2.5,
-            onRefresh: refreshFavourite,
-            child: CustomScrollView(
-              slivers: [
-                ReusableSliverAppBar(
-                  title: "MY FAVOURITE",
-                  automaticallyImplyLeading: false,
-                  height: h * 0.055,
-                  onMenuTap: () {
-                    widget.scaffoldKey.currentState?.openDrawer();
-                  },
+      backgroundColor: surface,
+      body: RefreshIndicator(
+        color: const Color(0xFFFE3A31),
+        backgroundColor: surface,
+        strokeWidth: 2.5,
+        onRefresh: refreshFavourite,
+        child: CustomScrollView(
+          primary: false,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            ReusableSliverAppBar(
+              title: "MY FAVOURITE",
+              pinned: false,
+              automaticallyImplyLeading: false,
+              height: h * 0.055,
+              onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
+            ),
+            SliverToBoxAdapter(
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
                 ),
-                SliverToBoxAdapter(
-                  child: Stack(
-                    children: [
-                      Container(
-                        height: h * 0.08,
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient:
-                              GradientColorsForBellowAppbar.gradientBelowAppbar,
-                        ),
-                      ),
-                      Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: ColorScheme.of(context).surface,
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(w * 0.04),
-                            topRight: Radius.circular(w * 0.04),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: h * 0.02,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
-                                  child: _buildPartySection(w, h, gridCountForParties)),
-                              SizedBox(height: h * 0.025),
-                              Container(
-                                color: const Color(0xFF000000).withValues(alpha: 0.08),
-                                width: w,
-                                height: h * 0.009,
-                              ),
-                              SizedBox(height: h * 0.025),
-
-
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
-                                child: _buildPoliticianSection(w, h, gridCountForParties),
-                              ),
-                              SizedBox(height: h * 0.025),
-                              Container(
-                                color: const Color(0xFF000000).withValues(alpha: 0.08),
-                                width: w,
-                                height: h * 0.009,
-                              ),
-                              SizedBox(height: h * 0.025),
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: w * 0.04,),
-                                child: _buildStateSection(w, h, gridCountForStates),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                child: Container(
+                  height: h * 0.02,
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(w * 0.04),
+                    ),
                   ),
                 ),
-                SliverToBoxAdapter(child: SizedBox(height: h * 0.045)),
-              ],
+              ),
+            ),
+            _buildSection(
+              section: 'PARTY',
+              title: "My Favorite Party's",
+              emptyMessage: 'No favorite Party yet!',
+              future: favouriteFuture,
+              columns: partyColumns,
+              aspectRatio: 0.95,
+              itemBuilder: _buildPartyCard,
+            ),
+            _sectionDivider(h),
+            _buildSection(
+              section: 'POLITICIAN',
+              title: 'My Favorite Politicians',
+              emptyMessage: 'No favorite Leader yet!',
+              future: favouritePoliticians,
+              columns: partyColumns,
+              aspectRatio: 0.5,
+              itemBuilder: _buildPoliticianCard,
+            ),
+            _sectionDivider(h),
+            _buildSection(
+              section: 'STATE',
+              title: 'My Favorite States',
+              emptyMessage: 'No favorite State yet!',
+              future: favouriteStates,
+              columns: stateColumns,
+              aspectRatio: 1,
+              itemBuilder: _buildStateCard,
+            ),
+            // Keep navigation at the bottom on short pages and after the last
+            // card on long pages, in the same scroll view as the header.
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: h * 0.02,
+                    bottom: MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: widget.bottomNavigationBar,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _sectionDivider(double h) => SliverToBoxAdapter(
+    child: Container(
+      margin: EdgeInsets.symmetric(vertical: h * 0.025),
+      height: h * 0.009,
+      color: Colors.black.withValues(alpha: 0.08),
+    ),
+  );
+
+  Widget _buildSection<T>({
+    required String section,
+    required String title,
+    required String emptyMessage,
+    required Future<List<T>> future,
+    required int columns,
+    required double aspectRatio,
+    required Widget Function(T item, double width) itemBuilder,
+  }) {
+    final size = MediaQuery.sizeOf(context);
+    final w = size.width;
+    final h = size.height;
+    final previewCount = section == 'STATE' ? 3 : 5;
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: w * 0.04),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: section == 'PARTY' ? 12 : h * 0.025,
+              ),
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: w * 0.045,
+                ),
+              ),
+            ),
+          ),
+          FutureBuilder<List<T>>(
+            future: future,
+            builder: (context, snapshot) {
+              if (!snapshot.hasData &&
+                  snapshot.connectionState == ConnectionState.waiting) {
+                return const SliverToBoxAdapter(
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Color(0xFFFE3A31),
+                    ),
+                  ),
+                );
+              }
+              final favourites = snapshot.data ?? [];
+              if (favourites.isEmpty) {
+                return SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: h * 0.05),
+                    child: Column(
+                      children: [
+                        Text(
+                          emptyMessage,
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: w * 0.05,
+                            letterSpacing: 0.31,
+                          ),
+                        ),
+                        Text(
+                          "Tap the heart icon on a party to see it here.",
+                          style: TextStyle(
+                            fontSize: w * 0.045,
+                            letterSpacing: 0.31,
+                            color: ColorScheme.of(
+                              context,
+                            ).onSurface.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        SvgPicture.asset(FavouritePageData.favIcon),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              final canExpand = favourites.length > previewCount;
+              final visibleCount = canExpand && expandedSection != section
+                  ? previewCount
+                  : favourites.length;
+              return SliverGrid.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 5,
+                  mainAxisSpacing: section == 'POLITICIAN' ? 0 : 5,
+                  childAspectRatio: aspectRatio,
+                ),
+                itemCount: visibleCount + (canExpand ? 1 : 0),
+                itemBuilder: (context, index) => LayoutBuilder(
+                  builder: (context, constraints) => index == visibleCount
+                      ? _buildViewMoreCard(section, constraints.maxWidth)
+                      : itemBuilder(favourites[index], constraints.maxWidth),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPartyCard(FavouritePageModal party, double width) {
+    return InkWell(
+      onTap: () async {
+        favouriteApi.favOrderChanging(party.id);
+        final partyData = await apiServiceParty.fetchPartySingleWithId(
+          party.id,
+        );
+
+        if (!mounted) return;
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PartyFetchedData(partyData: partyData),
+          ),
+        );
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: CircleAvatar(
+              radius: width * 0.37,
+              backgroundColor: ColorScheme.of(context).surface,
+              child: ClipOval(
+                child: SizedBox.expand(
+                  child: party.partySymbolUrl.isNotEmpty
+                      ? buildImageWidget(
+                          party.partySymbolUrl,
+                          fit: BoxFit.cover,
+                        )
+                      : const Icon(Icons.image),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            party.partyInitial,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: (width * 0.134).clamp(12.0, 18.0),
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -325,394 +406,126 @@ Text(""),///-------------------------Only used for making cards alignment proper
     );
   }
 
-  Widget _buildPartySection(double w, double h, int crossAxisCount) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "My Favorite Party's",
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: w * 0.045),
-        ),
-
-        SizedBox(height: 12),
-
-        FutureBuilder<List<FavouritePageModal>>(
-          future: favouriteFuture,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(   strokeWidth: 2.5,
-                color: Color(0xFFFE3A31),));
-            }
-
-            final favourites = snapshot.data ?? [];
-
-            if (favourites.isEmpty) {
-              return  Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: h*0.05,),
-                  Text("No favorite Party yet!",style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: w*0.05,
-                    letterSpacing: 0.31
-                  ),),
-                  Text("Tap the heart icon on a party to see it here.",style: TextStyle(
-                    fontSize: w*0.045,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.31,
-                    color: ColorScheme.of(context).onSurface.withOpacity(0.6),
-                  ),),
-                  SvgPicture.asset(FavouritePageData.favIcon),
-                  SizedBox(height: h*0.05,),
-                ],
-              );
-            }
-
-            final visibleCount = getVisibleItemCount(
-              favourites.length,
-              "PARTY",
-            );
-
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 5,
-                mainAxisSpacing: 5,
-                childAspectRatio: 0.95,
+  Widget _buildPoliticianCard(FavouritePageModal politician, double width) {
+    final fontSize = (width * 0.134).clamp(12.0, 18.0);
+    final names = politician.name.trim().split(RegExp(r'\s+'));
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PoliticianProfileScreen(
+              politicianId: politician.id,
+              photoUrl: politician.partySymbolUrl,
+              name: politician.partyInitial,
+            ),
+          ),
+        );
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: SizedBox(
+              width: double.infinity,
+              height: width * 1.34,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(width * 0.12),
+                child: politician.partySymbolUrl.isEmpty
+                    ? ColoredBox(
+                        color: Colors.grey.shade200,
+                        child: Icon(
+                          Icons.person,
+                          size: width,
+                          color: Colors.grey,
+                        ),
+                      )
+                    : buildImageWidget(
+                        politician.partySymbolUrl,
+                        fit: BoxFit.cover,
+                      ),
               ),
-              itemCount: visibleCount,
-              itemBuilder: (context, index) {
-                // Sixth item: View More
-                if (favourites.length > 5 && index == visibleCount - 1) {
-                  return _buildViewMoreCard(section: "PARTY");
-                }
-
-                final party = favourites[index];
-
-                return InkWell(
-                  onTap: () async {
-                    favouriteApi.favOrderChanging(party.id);
-                    print("done");
-                    final partyData = await apiServiceParty
-                        .fetchPartySingleWithId(party.id);
-
-                    if (!mounted) return;
-
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PartyFetchedData(partyData: partyData),
-                      ),
-                    );
-                  },
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircleAvatar(
-                        radius: w * 0.11,
-                        backgroundColor: ColorScheme.of(context).surface,
-                        child: ClipOval(
-                          child: SizedBox.expand(
-                            child: party.partySymbolUrl.isNotEmpty
-                                ? buildImageWidget(
-                                    party.partySymbolUrl,
-                                    fit: BoxFit.cover,
-                                  )
-                                : const Icon(Icons.image),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: h * 0.01),
-                      Text(
-                        party.partyInitial,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: w * 0.04,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  ///--------------------------------Politicians
-  Widget _buildPoliticianSection(double w, double h, int crossAxisCount) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "My Favorite Politicians",
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: w * 0.045),
-        ),
-        SizedBox(height: h * 0.025),
-        FutureBuilder<List<FavouritePageModal>>(
-          future: favouritePoliticians,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(   strokeWidth: 2.5,
-                color: Color(0xFFFE3A31),));
-            }
-
-            final favourites = snapshot.data ?? [];
-
-            if (favourites.isEmpty) {
-              return Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text.rich(
+            TextSpan(
               children: [
-                SizedBox(height: h*0.05,),
-                Text("No favorite Leader yet!",style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: w*0.05,
-                    letterSpacing: 0.31
-                ),),
-                Text("Tap the heart icon on a party to see it here.",style: TextStyle(
-                  fontSize: w*0.045,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.31,
-                  color: ColorScheme.of(context).onSurface.withOpacity(0.6),
-                ),),
-                SvgPicture.asset(FavouritePageData.favIcon),
-                SizedBox(height: h*0.05,),
-              ],
-              );
-            }
+                TextSpan(
+                  text: names.first,
 
-            final visibleCount = getVisibleItemCount(
-              favourites.length,
-              "POLITICIAN",
-            );
-
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 5,
-                mainAxisSpacing: 0,
-                childAspectRatio: 0.5,
-              ),
-              itemCount: visibleCount,
-              itemBuilder: (context, index) {
-                if (favourites.length > 5 && index == visibleCount - 1) {
-                  return _buildViewMoreCard(section: "POLITICIAN");
-                }
-
-                final politician = favourites[index];
-
-                return InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => PoliticianProfileScreen(
-                          politicianId: politician.id,
-                          photoUrl: politician.partySymbolUrl,
-                          name: politician.partyInitial,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: w * 0.55,
-                        height: w * 0.4,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(w * 0.04),
-                          child: politician.partySymbolUrl.isEmpty
-                              ? ColoredBox(
-                                  color: Colors.grey.shade200,
-                                  child: Icon(
-                                    Icons.person,
-                                    size: w * 0.4,
-                                    color: Colors.grey,
-                                  ),
-                                )
-                              : buildImageWidget(
-                                  politician.partySymbolUrl,
-                                  width: w * 0.4,
-                                  height: w * 0.4,
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
-                      ),
-                      SizedBox(height: h * 0.01),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-
-                              text: politician.name.split(' ').first,
-
-                              style: TextStyle(
-                                fontSize: w * 0.04,
-                                fontWeight: FontWeight.w600,
-                                height: 1.25,
-                              ),
-                            ),
-
-                            TextSpan(
-                              text: '\n${politician.name.split(' ').skip(1).join(' ')}',
-                              style: TextStyle(
-                                fontSize: w * 0.04,
-                                fontWeight: FontWeight.w400,
-                                height: 1.25,
-                                color: Color(0xFF666666)
-                              ),
-                            )
-                          ],
-
-                        ),
-
-                      ),
-
-                    ],
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
                   ),
-                );
-              },
-            );
-          },
-        ),
-      ],
+                ),
+
+                TextSpan(
+                  text: '\n${names.skip(1).join(' ')}',
+                  style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w400,
+                    height: 1.25,
+                    color: Color(0xFF666666),
+                  ),
+                ),
+              ],
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 
-  ///-------------------------States-----------
-  Widget _buildStateSection(double w, double h, int crossAxisCount) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "My Favorite States",
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: w * 0.045),
-        ),
-        SizedBox(height: h * 0.025),
-        FutureBuilder<List<FavouriteStateModal>>(
-          future: favouriteStates,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator(   strokeWidth: 2.5,
-                color: Color(0xFFFE3A31),));
-            }
-
-            final favourites = snapshot.data ?? [];
-
-            if (favourites.isEmpty) {
-              return  Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: h*0.05,),
-                  Text("No favorite State yet!",style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: w*0.05,
-                      letterSpacing: 0.31
-                  ),),
-                  Text("Tap the heart icon on a party to see it here.",style: TextStyle(
-                    fontSize: w*0.045,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.31,
-                    color: ColorScheme.of(context).onSurface.withOpacity(0.6),
-                  ),),
-                  SvgPicture.asset(FavouritePageData.favIcon),
-                  SizedBox(height: h*0.05,),
-                ],
-              );
-            }
-
-            final visibleCount = getVisibleItemCount(
-              favourites.length,
-              "STATE",
-            );
-
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: crossAxisCount,
-                crossAxisSpacing: 5,
-                mainAxisSpacing: 5,
-                childAspectRatio: 1,
+  Widget _buildStateCard(FavouriteStateModal state, double width) {
+    return InkWell(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                StateProfileScreen(stateId: state.id, stateName: state.name),
+          ),
+        );
+      },
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: SizedBox(
+              width: double.infinity,
+              height: width * 0.73,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(width * 0.09),
+                child: state.stateImageUrl.isEmpty
+                    ? ColoredBox(
+                        color: Colors.grey.shade200,
+                        child: Icon(
+                          Icons.image,
+                          size: width * 0.44,
+                          color: Colors.grey,
+                        ),
+                      )
+                    : buildImageWidget(state.stateImageUrl, fit: BoxFit.cover),
               ),
-              itemCount: visibleCount,
-              itemBuilder: (context, index) {
-                if (favourites.length > 3 && index == visibleCount - 1) {
-                  return _buildViewMoreCard(section: "STATE");
-                }
-
-                final state = favourites[index];
-
-                return InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => StateProfileScreen(
-                          stateId: state.id,
-                          stateName: state.name,
-                        ),
-                      ),
-                    );
-                  },
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        height: w * 0.33,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(w * 0.04),
-                          child: state.stateImageUrl.isEmpty
-                              ? ColoredBox(
-                                  color: Colors.grey.shade200,
-                                  child: Icon(
-                                    Icons.image,
-                                    size: w * 0.2,
-                                    color: Colors.grey,
-                                  ),
-                                )
-                              : buildImageWidget(
-                                  state.stateImageUrl,
-                                  width: w * 0.4,
-                                  height: w * 0.4,
-                                  fit: BoxFit.cover,
-                                ),
-                        ),
-                      ),
-                      SizedBox(height: h * 0.01),
-                      Text(
-                        state.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: w * 0.04,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
-        ),
-        SizedBox(height: h * 0.063),
-      ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            state.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: (width * 0.088).clamp(12.0, 18.0),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
