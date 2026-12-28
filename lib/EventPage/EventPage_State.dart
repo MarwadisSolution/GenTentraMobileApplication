@@ -75,11 +75,16 @@ class EventsPageState {
 
   DateTime? get effectiveSelectedDate {
     if (!isDateFilterActive) return null;
+
     if (selectedDate != null) {
-      return DateTime(selectedDate!.year, selectedDate!.month, selectedDate!.day);
+      return DateTime(
+        selectedDate!.year,
+        selectedDate!.month,
+        selectedDate!.day,
+      );
     }
-    final now = DateTime.now();
-    return DateTime(now.year, now.month, now.day);
+
+    return null;
   }
 
   DateTime get effectiveFocusedMonth {

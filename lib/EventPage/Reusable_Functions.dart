@@ -214,7 +214,7 @@ class _EventCalendarFilterState extends State<EventCalendarFilter> {
                       style: TextStyle(
                         fontSize: (w * 0.04),
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFFFE3A31),
+                        color: const Color(0xFF1A1A1A),
                       ),
                     ),
                   ),
@@ -235,10 +235,11 @@ class _EventCalendarFilterState extends State<EventCalendarFilter> {
                     child: Text(
                       'Today',
                       style: TextStyle(
-                        fontSize: (w * 0.03).clamp(11.0, 13.0),
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1A1A),
-                      ),
+    fontSize: (w * 0.04),
+    fontWeight: FontWeight.w600,
+    color: const Color(0xFFFE3A31),
+    ),
+
                     ),
                   ),
                 ),

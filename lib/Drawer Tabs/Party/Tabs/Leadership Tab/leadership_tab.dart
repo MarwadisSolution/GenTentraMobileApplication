@@ -149,39 +149,6 @@ class _LeadershipTabState extends State<LeadershipTab> {
       ),
     );
   }
-  // Widget _buildLeaderPortrait(LeaderModel leader, {bool featured = false}) {
-  //   final width = MediaQuery.sizeOf(context).width;
-  //   final imagePath = leader.coverImage?.isNotEmpty == true
-  //       ? leader.coverImage
-  //       : leader.imagePath;
-  //   return ClipRRect(
-  //     borderRadius: BorderRadius.circular(width * (featured ? 0.05 : 0.04)),
-  //     child: InkWell(
-  //       onTap: () {
-  //         PoliticianPageData.navigateTo(
-  //           context,
-  //           politicianId: leader.politicianId,
-  //           photoUrl: leader.imagePath,
-  //           name: leader.name,
-  //         );
-  //       },
-  //       child: imagePath == null || imagePath.isEmpty
-  //           ? ColoredBox(
-  //               color: Colors.grey.shade200,
-  //               child: Center(
-  //                 child: Icon(
-  //                   Icons.person,
-  //                   size: width * (featured ? 0.6 : 0.4),
-  //                   color: Colors.grey,
-  //                 ),
-  //               ),
-  //             )
-  //           : buildImageWidget(imagePath, fit: BoxFit.cover,
-  //           name: featured==true?  _getLeaderFirstName(leader) :""
-  //       ),
-  //     ),
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +174,6 @@ class _LeadershipTabState extends State<LeadershipTab> {
     final firstGroupLeaders = widget.leaders.first;
     final leaders = firstGroupLeaders.leaders;
 
-    print(leaders.first.surname);
     final List<LeaderModel> secondLeaders = widget.leaders.length > 1
         ? widget.leaders[1].leaders
         : [];
@@ -229,21 +195,11 @@ class _LeadershipTabState extends State<LeadershipTab> {
 
     return Column(
       children: [
-// <<<<<<< HEAD
-//         SizedBox(
-//           height: w * (339.0 / 280.0),
-//     // final double cardWidth = screenWidth * (280.0 / 375.0);
-//     // final double cardImageHeight = cardWidth * (339.0 / 280.0);,
-//           child: PageView.builder(
-//             scrollDirection: Axis.horizontal,
-//             pageSnapping: true,
-//             controller: PageController(
-//               viewportFraction: 0.85,
-// =======
+
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: SizedBox(
-            height: cardSizes.featuredImageHeight,
+            height: cardSizes.featuredImageHeight+25,
             child: PageView.builder(
               controller: _leaderController,
               itemCount: leaders.length,
@@ -251,7 +207,6 @@ class _LeadershipTabState extends State<LeadershipTab> {
                 padding: EdgeInsets.symmetric(horizontal: w * 0.017),
                 child: _buildLeaderPortrait(leaders[index], featured: true),
               ),
-//>>>>>>> origin/Punit
             ),
           ),
         ),
@@ -334,7 +289,7 @@ class _LeadershipTabState extends State<LeadershipTab> {
               children: [
                 SizedBox(
                   width: double.infinity,
-                  height: cardSizes.memberImageHeight,
+                  height: cardSizes.memberImageHeight-28,
                   child: _buildLeaderPortrait(leader),
                 ),
                 SizedBox(height: w * 0.02),

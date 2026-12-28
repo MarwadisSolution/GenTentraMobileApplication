@@ -565,7 +565,7 @@ class _EventPageState extends State<EventPage> {
                   _emptyMessageForState(state),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: (w * 0.038).clamp(13.0, 16.0),
+                    fontSize: (w * 0.045),
                     color: const Color(0xFF666666),
                   ),
                 ),
