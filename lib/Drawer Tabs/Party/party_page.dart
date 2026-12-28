@@ -112,7 +112,7 @@ Future<void>_openParty(dynamic party)async{
                       ReusableSliverAppBar(
                         title: "PARTY'S",
                           automaticallyImplyLeading: true,
-                          height: h * 0.05,
+                          height: 1
                       ),
                       SliverFillRemaining(
                         child: Stack(

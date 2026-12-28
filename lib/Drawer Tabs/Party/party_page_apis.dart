@@ -70,7 +70,6 @@ class PartyPageApis{
           )
               .toList();
         }
-
         if(fullParty['politicians'].isNotEmpty){
           memberDirectory = (fullParty['politicians'] as List? ?? []).map(
                 (e) => MemberDirectoryModel.fromJson(

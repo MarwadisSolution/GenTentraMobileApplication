@@ -1635,9 +1635,8 @@ class ReusableEventCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: hasPoster
-                  ? math.max(authorSize, titleLine * titleLines)
-                  : null,
+              height:
+                  null,
               margin: EdgeInsets.fromLTRB(w * 0.042, w * 0.038, w * 0.042, 0),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -1721,7 +1720,7 @@ class ReusableEventCard extends StatelessWidget {
             // LOCATION
             // ======================================
             Container(
-              height: hasPoster ? detailLine * addressLines : null,
+              height: null,
               margin: EdgeInsets.only(
                 top: h * 0.011,
                 left: w * 0.055,

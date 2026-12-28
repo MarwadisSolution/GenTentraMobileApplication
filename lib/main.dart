@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:gen_tentra_mobile_application/Reusable%20Functions/offline_screen.dart';
 import 'package:gen_tentra_mobile_application/Services/deep_link_service.dart';
 import 'package:gen_tentra_mobile_application/splash_screen.dart';
 
 import 'Drawer Tabs/Party/Tabs/Feed Tab/Offline/network_sync_manager.dart';
 
-final GlobalKey<NavigatorState> navigatorKey =
-GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   NetworkSyncManager.instance.start();
 
-  runApp(
-    const MyApp(),
-  );
+  runApp(const MyApp());
 }
-class MyApp extends StatefulWidget {
 
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   @override
@@ -24,21 +23,27 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  final _offlineScreen = OfflineScreenController();
+
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    DeepLinkService.instance.initialize(navigatorKey: navigatorKey,);
+    _offlineScreen.start();
+    DeepLinkService.instance.initialize(navigatorKey: navigatorKey);
   }
+
   @override
   void dispose() {
+    _offlineScreen.dispose();
     DeepLinkService.instance.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-        navigatorKey: navigatorKey,
+      navigatorKey: navigatorKey,
+      builder: _offlineScreen.build,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -54,12 +59,8 @@ class _MyAppState extends State<MyApp> {
           surface: Color(0xFFFFFFFF),
           onSurface: Color(0xFF000000),
         ),
-        
       ),
-       home:
-       //AddFeed()
-       SplashScreen()
-
+      home: const SplashScreen(),
     );
   }
 }

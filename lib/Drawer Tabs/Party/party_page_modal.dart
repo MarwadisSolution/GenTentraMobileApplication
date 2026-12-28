@@ -260,7 +260,7 @@ class LeaderModel{
       id: json['id'] ?? json['json'],
       politicianId: (json["politicianId"] ?? json["id"] ?? 0 as num).toInt(),
       imagePath: rawImg?.toString(),
-      name: json["name"] ?? "",
+      name: json["fullName"] ?? "",
       surname: (json["surname"] ?? json["lastName"])?.toString(),
       designation: json["designation"] ?? "",
       coverImage: (json["coverImage"]??"").toString(),

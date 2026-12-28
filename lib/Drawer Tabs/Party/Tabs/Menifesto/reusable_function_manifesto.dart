@@ -73,7 +73,7 @@ bool mounted,
                 Text(
                   "${PartyPageData.manifestoCard} ${manifesto.year}",
                   style: TextStyle(
-                    fontSize: h * 0.025,
+                    fontSize: w * 0.045,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -81,7 +81,7 @@ bool mounted,
                   "View",
                   style: TextStyle(
                     fontWeight: FontWeight.w400,
-                    fontSize: h * 0.019,
+                    fontSize: w * 0.038,
                     color: Color(0xFF666666),
                   ),
                 ),

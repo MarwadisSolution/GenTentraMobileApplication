@@ -260,72 +260,138 @@ Widget buildImageWidget(
       double? width,
       double? height,
       BoxFit fit = BoxFit.fill,
+      String? name,
+      BuildContext? context,
     }) {
   final path = imagePath.trim();
 
+  Widget image;
+
   // Empty image path.
   if (path.isEmpty) {
-    return _imagePlaceholder(width: width, height: height);
-  }
-
-  // Network image check: complete URL or any server-relative path.
-  final isNetwork = path.startsWith('http://') ||
-      path.startsWith('https://') ||
-      path.startsWith('/') ||
-      path.startsWith('api/') ||
-      path.startsWith('uploads/') ||
-      path.startsWith('media/') ||
-      path.startsWith('images/');
-
-  if (isNetwork) {
-    String imageUrl = path;
-    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-      if (imageUrl.startsWith('/')) {
-        imageUrl = '$api$imageUrl';
-      } else {
-        imageUrl = '$api/$imageUrl';
-      }
-    }
-
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
+    image = _imagePlaceholder(
       width: width,
       height: height,
-      fit: fit,
-      placeholder: (context, url) => _imagePlaceholder(
-        width: width,
-        height: height,
-      ),
-      errorWidget: (context, url, error) => Image.network(
-        imageUrl,
+    );
+  } else {
+    // Network image check.
+    final isNetwork = path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('/') ||
+        path.startsWith('api/') ||
+        path.startsWith('uploads/') ||
+        path.startsWith('media/') ||
+        path.startsWith('images/');
+
+    if (isNetwork) {
+      String imageUrl = path;
+
+      if (!imageUrl.startsWith('http://') &&
+          !imageUrl.startsWith('https://')) {
+        if (imageUrl.startsWith('/')) {
+          imageUrl = '$api$imageUrl';
+        } else {
+          imageUrl = '$api/$imageUrl';
+        }
+      }
+
+      image = CachedNetworkImage(
+        imageUrl: imageUrl,
         width: width,
         height: height,
         fit: fit,
-        errorBuilder: (_, _, _) => _imagePlaceholder(
+        placeholder: (context, url) => _imagePlaceholder(
           width: width,
           height: height,
-          showError: true,
         ),
-      ),
-      fadeInDuration: Duration.zero,
-      fadeOutDuration: Duration.zero,
-    );
-  }
-
-
-  return Image.file(
-    File(path),
-    width: width,
-    height: height,
-    fit: fit,
-    cacheWidth: 600,
-    errorBuilder: (context, error, stackTrace) {
-      return _imagePlaceholder(
+        errorWidget: (context, url, error) => Image.network(
+          imageUrl,
+          width: width,
+          height: height,
+          fit: fit,
+          errorBuilder: (_, _, _) => _imagePlaceholder(
+            width: width,
+            height: height,
+            showError: true,
+          ),
+        ),
+        fadeInDuration: Duration.zero,
+        fadeOutDuration: Duration.zero,
+      );
+    } else {
+      image = Image.file(
+        File(path),
         width: width,
         height: height,
-        showError: true,
+        fit: fit,
+        cacheWidth: 600,
+        errorBuilder: (context, error, stackTrace) {
+          return _imagePlaceholder(
+            width: width,
+            height: height,
+            showError: true,
+          );
+        },
       );
-    },
+    }
+  }
+
+  // If name is not provided, show only the image.
+  if (name == null || name.trim().isEmpty) {
+    return image;
+  }
+
+  final double screenWidth = MediaQueryData.fromView(
+    WidgetsBinding.instance.platformDispatcher.views.first,
+  ).size.width;
+
+  // Badge dimensions.
+  final double badgeBottom = (height ?? 0) * (20.0 / 339.0);
+  final double badgeRight = (width ?? 0) * (20.0 / 280.0);
+
+  final double badgeHorizontalPadding =
+      (width ?? 0) * (12.0 / 280.0);
+
+  final double badgeVerticalPadding =
+      (height ?? 0) * (5.0 / 339.0);
+
+  final double badgeRadius = (width ?? 0) * (14.0 / 280.0);
+
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      // Image.
+      image,
+
+      // Name badge inside image.
+      Positioned(
+        bottom: badgeBottom+10,
+        right: badgeRight+20,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: badgeHorizontalPadding+10,
+            vertical: badgeVerticalPadding+5,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(
+              20,
+            ),
+          ),
+          child: Text(
+            name.trim(),
+            style: TextStyle(
+              // fontSize: (screenWidth * (15.0 / 375.0))
+              //     .clamp(14.0, 16.0),
+              // fontWeight: FontWeight.w700,
+       color: Colors.white,
+              fontSize: (screenWidth * (13.0 / 375.0)),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    ],
   );
 }
 
@@ -348,6 +414,26 @@ Widget _imagePlaceholder({
     ),
   );
 }
+
+// Widget _imagePlaceholder({
+//   double? width,
+//   double? height,
+//   bool showError = false,
+// }) {
+//   return SizedBox(
+//     width: width,
+//     height: height,
+//     child: ColoredBox(
+//       color: Colors.grey.shade200,
+//       child: Center(
+//         child: Icon(
+//           showError ? Icons.image : Icons.person_outline,
+//           color: Colors.grey,
+//         ),
+//       ),
+//     ),
+//   );
+// }
 
 Future<void> launchWebsite(String url) async {
   if (url.trim().isEmpty || url == '-') return;

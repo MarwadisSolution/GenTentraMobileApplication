@@ -34,6 +34,24 @@ android {
     }
 }
 
+// flutter run requests a single CPU architecture. Avoid transferring the other
+// plugins' native binaries over wireless ADB for that debug build.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val abis = mapOf(
+            "android-arm" to "armeabi-v7a",
+            "android-arm64" to "arm64-v8a",
+            "android-x64" to "x86_64",
+        )
+        val target = providers.gradleProperty("target-platform").orNull
+        if (target in abis && !project.hasProperty("split-per-abi")) {
+            for ((platform, abi) in abis) {
+                if (platform != target) variant.packaging.jniLibs.excludes.add("lib/$abi/**")
+            }
+        }
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

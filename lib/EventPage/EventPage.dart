@@ -561,37 +561,13 @@ class _EventPageState extends State<EventPage> {
             Center(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: w * 0.08),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _emptyMessageForState(state),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: (w * 0.038).clamp(13.0, 16.0),
-                        color: const Color(0xFF666666),
-                      ),
-                    ),
-                    if (state.effectiveSelectedDate != null &&
-                        state.selectedTab != EventsTabKind.past) ...[
-                      SizedBox(height: h * 0.015),
-                      TextButton(
-                        onPressed: () {
-                          _eventsPageBloc.add(
-                            SelectEventDateFilterEvent(null),
-                          );
-                        },
-                        child: Text(
-                          EventsPageData.allDates,
-                          style: TextStyle(
-                            fontSize: (w * 0.035).clamp(12.0, 15.0),
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFFFE3A31),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  _emptyMessageForState(state),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: (w * 0.038).clamp(13.0, 16.0),
+                    color: const Color(0xFF666666),
+                  ),
                 ),
               ),
             ),

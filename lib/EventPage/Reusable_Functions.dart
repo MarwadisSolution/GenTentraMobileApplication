@@ -4,6 +4,7 @@ import 'package:gen_tentra_mobile_application/Favourite/favourite_data.dart';
 import 'package:intl/intl.dart';
 
 import '../Drawer Tabs/Party/Tabs/Event Tab/reusable_functions.dart';
+import '../Reusable Functions/page_tab_bar.dart';
 import '../Reusable Functions/reusable_functions.dart';
 import 'EventPage_Data.dart';
 import 'EventPage_Modal.dart';
@@ -508,66 +509,74 @@ class EventTabStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final w = size.width;
-    final h = size.height;
-
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: ColorScheme.of(context).onSurface.withValues(alpha: 0.12),
-            width: 1,
-          ),
-        ),
-      ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: w * 0.025),
-        child: Row(
-          children: tabs.map((tab) {
-            final bool isSelected = tab == selectedTab;
-            return InkWell(
-              onTap: () => onTabSelected(tab),
-              overlayColor: WidgetStateProperty.all(Colors.transparent),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: w * 0.035),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: h * 0.012),
-                      child: Text(
-                        _tabTitle(tab),
-                        style: TextStyle(
-                          fontSize:   w * 0.04,
-
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w400,
-                          // letterSpacing: 0.3,
-                          color: isSelected
-                              ? Colors.black
-                              : const Color(0xFF666666),
-                        ),
-                      ),
-                    ),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      height: (h * 0.003).clamp(2.0, 3.5),
-                      width: w * 0.12,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? const Color(0xFFFE3A31)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(w * 0.01),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
+// <<<<<<< HEAD
+//       decoration: BoxDecoration(
+//         border: Border(
+//           bottom: BorderSide(
+//             color: ColorScheme.of(context).onSurface.withValues(alpha: 0.12),
+//             width: 1,
+//           ),
+//         ),
+//       ),
+//       child: SingleChildScrollView(
+//         scrollDirection: Axis.horizontal,
+//         padding: EdgeInsets.symmetric(horizontal: w * 0.025),
+//         child: Row(
+//           children: tabs.map((tab) {
+//             final bool isSelected = tab == selectedTab;
+//             return InkWell(
+//               onTap: () => onTabSelected(tab),
+//               overlayColor: WidgetStateProperty.all(Colors.transparent),
+//               child: Padding(
+//                 padding: EdgeInsets.symmetric(horizontal: w * 0.035),
+//                 child: Column(
+//                   mainAxisSize: MainAxisSize.min,
+//                   children: [
+//                     Padding(
+//                       padding: EdgeInsets.symmetric(vertical: h * 0.012),
+//                       child: Text(
+//                         _tabTitle(tab),
+//                         style: TextStyle(
+//                           fontSize:   w * 0.04,
+//
+//                           fontWeight:
+//                               isSelected ? FontWeight.w600 : FontWeight.w400,
+//                           // letterSpacing: 0.3,
+//                           color: isSelected
+//                               ? Colors.black
+//                               : const Color(0xFF666666),
+//                         ),
+//                       ),
+//                     ),
+//                     AnimatedContainer(
+//                       duration: const Duration(milliseconds: 180),
+//                       height: (h * 0.003).clamp(2.0, 3.5),
+//                       width: w * 0.12,
+//                       decoration: BoxDecoration(
+//                         color: isSelected
+//                             ? const Color(0xFFFE3A31)
+//                             : Colors.transparent,
+//                         borderRadius: BorderRadius.circular(w * 0.01),
+//                       ),
+//                     ),
+//                   ],
+//                 ),
+//               ),
+//             );
+//           }).toList(),
+// =======
+      child: DefaultTabController(
+        // My Events can appear or disappear when user access loads.
+        key: ValueKey(tabs.length),
+        length: tabs.length,
+        initialIndex: tabs.indexOf(selectedTab),
+        child: buildPageTabBar(
+          context,
+          tabs: [for (final tab in tabs) Tab(text: _tabTitle(tab))],
+          onTap: (index) => onTabSelected(tabs[index]),
+//>>>>>>> origin/Punit
         ),
       ),
     );

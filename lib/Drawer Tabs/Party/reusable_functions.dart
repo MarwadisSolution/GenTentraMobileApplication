@@ -156,7 +156,7 @@ class ReusableFilterChip extends StatelessWidget {
             fontSize: h * 0.018,
             fontWeight: isSelected
                 ? FontWeight.w600
-                : FontWeight.w500,
+                : FontWeight.w400,
           ),
         ),
       ),
