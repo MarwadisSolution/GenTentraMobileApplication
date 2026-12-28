@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ViewportOffset;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_fetched_data.dart'
     show PartyFetchedData;
@@ -7,7 +8,6 @@ import 'package:gen_tentra_mobile_application/Drawer%20Tabs/Party/party_page_api
 import 'package:gen_tentra_mobile_application/Favourite/favourite_data.dart';
 import 'package:gen_tentra_mobile_application/Reusable%20Functions/sliver_app_bar_reusable.dart';
 
-import '../Reusable Functions/Bottom Navigation/bottom_navigation_page.dart';
 import '../Reusable Functions/reusable_functions.dart';
 import '../Drawer Tabs/CountryPage/StateProfile/state_screen.dart';
 import '../Drawer Tabs/Party/PoliticianProfile/politician_profile_screen.dart';
@@ -147,6 +147,50 @@ class _FavouritePageState extends State<FavouritePage> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    return Scaffold(
+      backgroundColor: ColorScheme.of(context).surface,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
+        ),
+        child: Viewport(
+          // Keep the Party page header and curve fixed while the list scrolls.
+          offset: ViewportOffset.zero(),
+          slivers: [
+            ReusableSliverAppBar(
+              title: 'MY FAVOURITE',
+              automaticallyImplyLeading: false,
+              height: 1,
+              onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
+            ),
+            SliverFillRemaining(
+              child: Padding(
+                padding: EdgeInsets.only(top: size.height * 0.02),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(25),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Theme(
+                    data: Theme.of(context).copyWith(
+                      splashFactory: NoSplash.splashFactory,
+                      highlightColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                    ),
+                    child: _buildFavouriteList(size),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: widget.bottomNavigationBar,
+    );
+  }
+
+  Widget _buildFavouriteList(Size size) {
     final w = size.width;
     final h = size.height;
     final partyColumns = w >= 900
@@ -159,75 +203,48 @@ class _FavouritePageState extends State<FavouritePage> {
         : w >= 600
         ? 4
         : 2;
-    final surface = ColorScheme.of(context).surface;
 
-    return Scaffold(
-      backgroundColor: surface,
-      body: RefreshIndicator(
-        color: const Color(0xFFFE3A31),
-        backgroundColor: surface,
-        strokeWidth: 2.5,
-        onRefresh: refreshFavourite,
-        child: CustomScrollView(
-          primary: false,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            ReusableSliverAppBar(
-              title: "MY FAVOURITE",
-              pinned: true,
-              automaticallyImplyLeading: false,
-              height: h * 0.055,
-              onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
-            ),
-            SliverToBoxAdapter(
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
-                ),
-                child: Container(
-                  height: h * 0.02,
-                  decoration: BoxDecoration(
-                    color: surface,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(w * 0.04),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            _buildSection(
-              section: 'PARTY',
-              title: "My Favorite Party's",
-              emptyMessage: 'No favorite Party yet!',
-              future: favouriteFuture,
-              columns: partyColumns,
-              aspectRatio: 0.95,
-              itemBuilder: _buildPartyCard,
-            ),
-            _sectionDivider(h),
-            _buildSection(
-              section: 'POLITICIAN',
-              title: 'My Favorite Politicians',
-              emptyMessage: 'No favorite Leader yet!',
-              future: favouritePoliticians,
-              columns: partyColumns,
-              aspectRatio: 0.5,
-              itemBuilder: _buildPoliticianCard,
-            ),
-            _sectionDivider(h),
-            _buildSection(
-              section: 'STATE',
-              title: 'My Favorite States',
-              emptyMessage: 'No favorite State yet!',
-              future: favouriteStates,
-              columns: stateColumns,
-              aspectRatio: 1,
-              itemBuilder: _buildStateCard,
-            ),
-          ],
-        ),
+    return RefreshIndicator(
+      color: const Color(0xFFFE3A31),
+      backgroundColor: ColorScheme.of(context).surface,
+      strokeWidth: 2.5,
+      onRefresh: refreshFavourite,
+      child: CustomScrollView(
+        primary: false,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: h * 0.02)),
+          _buildSection(
+            section: 'PARTY',
+            title: "My Favorite Party's",
+            emptyMessage: 'No favorite Party yet!',
+            future: favouriteFuture,
+            columns: partyColumns,
+            aspectRatio: 0.95,
+            itemBuilder: _buildPartyCard,
+          ),
+          _sectionDivider(h),
+          _buildSection(
+            section: 'POLITICIAN',
+            title: 'My Favorite Politicians',
+            emptyMessage: 'No favorite Leader yet!',
+            future: favouritePoliticians,
+            columns: partyColumns,
+            aspectRatio: 0.5,
+            itemBuilder: _buildPoliticianCard,
+          ),
+          _sectionDivider(h),
+          _buildSection(
+            section: 'STATE',
+            title: 'My Favorite States',
+            emptyMessage: 'No favorite State yet!',
+            future: favouriteStates,
+            columns: stateColumns,
+            aspectRatio: 1,
+            itemBuilder: _buildStateCard,
+          ),
+        ],
       ),
-      bottomNavigationBar: const BottomNavigationPage(),
     );
   }
 
@@ -293,6 +310,7 @@ class _FavouritePageState extends State<FavouritePage> {
                       children: [
                         Text(
                           emptyMessage,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
                             fontSize: w * 0.05,
@@ -301,6 +319,7 @@ class _FavouritePageState extends State<FavouritePage> {
                         ),
                         Text(
                           "Tap the heart icon on a party to see it here.",
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: w * 0.045,
                             letterSpacing: 0.31,
