@@ -148,7 +148,8 @@ class _FavouritePageState extends State<FavouritePage> {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     return Scaffold(
-      backgroundColor: ColorScheme.of(context).surface,
+      extendBody: true,
+      backgroundColor: Colors.transparent,
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: GradientColorsForBellowAppbar.gradientBelowAppbar,
@@ -160,26 +161,21 @@ class _FavouritePageState extends State<FavouritePage> {
             ReusableSliverAppBar(
               title: 'MY FAVOURITE',
               automaticallyImplyLeading: false,
-              height: 1,
+              height: MediaQuery.of(context).size.height*0.06,
               onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
             ),
             SliverFillRemaining(
-              child: Padding(
-                padding: EdgeInsets.only(top: size.height * 0.02),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(25),
+              child: Material(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(MediaQuery.of(context).size.width * 0.06)),
+                clipBehavior: Clip.antiAlias,
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                    splashFactory: NoSplash.splashFactory,
+                    highlightColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      splashFactory: NoSplash.splashFactory,
-                      highlightColor: Colors.transparent,
-                      hoverColor: Colors.transparent,
-                    ),
-                    child: _buildFavouriteList(size),
-                  ),
+                  child: _buildFavouriteList(size),
                 ),
               ),
             ),
@@ -243,6 +239,7 @@ class _FavouritePageState extends State<FavouritePage> {
             aspectRatio: 1,
             itemBuilder: _buildStateCard,
           ),
+          SliverToBoxAdapter(child: SizedBox(height: h * 0.092)),
         ],
       ),
     );

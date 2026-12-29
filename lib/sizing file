@@ -4,3 +4,5 @@ font size = 16 use -> MediaQuery.of(context).size.width*0.045
 font size = 18 use -> MediaQuery.of(context).size.width*0.048
 font size = 24 use -> MediaQuery.of(context).size.width*0.06
 font size = 22 use -> MediaQuery.of(context).size.width*0.055
+
+Each page ke ending mai jis mai navigator bar ho  SizedBox(height: h*0.063,) lagana hai

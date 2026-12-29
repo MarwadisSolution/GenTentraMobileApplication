@@ -413,12 +413,8 @@ class _EventPageState extends State<EventPage> {
                       overscroll: false,
                       physics: const ClampingScrollPhysics(),
                     ),
-// <<<<<<< HEAD
-//                     child: _buildEventsScrollView(state, w, h),
-// //>>>>>>> origin/Punit3
-// =======
+
                     child: _buildEventsLayout(state, w, h),
-// >>>>>>> origin/Punit3
                   ),
                 ),
               ),
@@ -439,16 +435,16 @@ class _EventPageState extends State<EventPage> {
           automaticallyImplyLeading: false,
           height: h * 0.06,
           onMenuTap: () => widget.scaffoldKey.currentState?.openDrawer(),
-          actions: [
-            IconButton(
-              onPressed: () => _openCreateEvent(state.userAccess),
-              icon: SvgPicture.asset(EventsPageData.plusIcon),
-            ),
-            IconButton(
-              onPressed: () {},
-              icon: SvgPicture.asset(EventsPageData.bellIcon),
-            ),
-          ],
+          // actions: [
+          //   IconButton(
+          //     onPressed: () => _openCreateEvent(state.userAccess),
+          //     icon: SvgPicture.asset(EventsPageData.plusIcon),
+          //   ),
+          //   IconButton(
+          //     onPressed: () {},
+          //     icon: SvgPicture.asset(EventsPageData.bellIcon),
+          //   ),
+          // ],
         ),
         SliverFillRemaining(
           child: Material(

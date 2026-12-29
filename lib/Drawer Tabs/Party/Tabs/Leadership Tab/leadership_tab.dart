@@ -220,9 +220,10 @@ class _LeadershipTabState extends State<LeadershipTab> {
           physics: const NeverScrollableScrollPhysics(),
 
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 127,
-            mainAxisExtent: cardSizes.memberCardHeight,
+             maxCrossAxisExtent: 127,
+            mainAxisExtent: w*0.6,
             crossAxisSpacing: w * 0.03,
+            mainAxisSpacing: 0
           ),
 
           // Always show up to 14 members + 1 View More card.
